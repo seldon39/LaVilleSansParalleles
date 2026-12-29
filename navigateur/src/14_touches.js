@@ -1,0 +1,14 @@
+// ---------------------------------------------------------------------------------------------
+// Commandes modifiables : pour chaque action, les touches du clavier (désignées par leur place, « code ») et les boutons
+// de la manette (désignés par leur numéro). Chaque action garde toujours au moins une commande : on échange, on n'efface pas.
+// ---------------------------------------------------------------------------------------------
+const TOUCHES={avant:['KeyW','ArrowUp'],arriere:['KeyS','ArrowDown'],gauche:['KeyA'],droite:['KeyD'],tourneG:['ArrowLeft'],tourneD:['ArrowRight'],hautR:['PageUp'],basR:['PageDown'],court:['ShiftLeft','ShiftRight'],agir:['KeyE','Space'],carte:['KeyM','KeyB'],cours:['KeyC'],outil:['KeyT'],menu:['Tab']},
+  BOUTONS={court:[10],agir:[0,2],carte:[3,8],cours:[5],outil:[4],menu:[9]},
+  ACTIONS={avant:['Avancer','Walk forward'],arriere:['Reculer','Walk back'],gauche:['Pas à gauche','Step left'],droite:['Pas à droite','Step right'],tourneG:['Tourner à gauche','Turn left'],tourneD:['Tourner à droite','Turn right'],hautR:['Lever les yeux','Look up'],basR:['Baisser les yeux','Look down'],court:['Courir','Run'],agir:['Agir','Act'],carte:['Sortir la carte','Take out the map'],cours:['Cours (exploration)','Lessons (exploration)'],outil:['Instrument (exploration)','Tool (exploration)'],menu:['Menu','Menu']};
+// une nouvelle commande pour « action » ; si une autre action l'utilisait, elle reçoit en échange l'ancienne
+function affecte(table,action,x){const av=table[action].slice(),o={};for(const a in table)o[a]=table[a].slice();
+  for(const a in o)if(a!==action&&o[a].includes(x)){o[a]=o[a].filter(y=>y!==x);if(!o[a].length)o[a]=[av.find(y=>y!==x)??av[0]];}
+  o[action]=[x];return o;}
+const lisTable=(def,t)=>{const o={},vus=new Set();let ok=!!t;for(const a in def){const l=ok&&Array.isArray(t[a])&&t[a].length?t[a]:null;if(!l||l.some(x=>vus.has(x)))ok=false;else l.forEach(x=>vus.add(x));o[a]=l;}if(!ok)for(const a in def)o[a]=def[a].slice();return o;};   // une sauvegarde incomplète ou contradictoire rend les commandes d'origine
+const NOMS_T={Space:['Espace','Space'],ArrowUp:['↑','↑'],ArrowDown:['↓','↓'],ArrowLeft:['←','←'],ArrowRight:['→','→'],ShiftLeft:['Maj','Shift'],ShiftRight:['Maj droite','Right Shift'],ControlLeft:['Ctrl','Ctrl'],ControlRight:['Ctrl droite','Right Ctrl'],AltLeft:['Alt','Alt'],AltRight:['Alt Gr','Alt Gr'],Tab:['Tab','Tab'],Enter:['Entrée','Enter'],Backspace:['Retour','Backspace'],PageUp:['Page haut','Page Up'],PageDown:['Page bas','Page Down'],Home:['Début','Home'],End:['Fin','End'],Insert:['Inser','Insert'],Delete:['Suppr','Delete'],CapsLock:['Verr. maj','Caps Lock']};
+function nomTouche(code,L,noms,plan){if(NOMS_T[code])return NOMS_T[code][L];const p=plan&&plan.get(code)||noms&&noms[code];if(p)return p.toUpperCase();const m=/^(?:Key|Digit)(.)$/.exec(code);return m?m[1]:code.replace(/^Numpad/,L?'Num ':'Pavé ');}

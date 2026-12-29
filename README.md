@@ -1,0 +1,60 @@
+# La Ville sans parallèles
+
+*The City Without Parallels — in English and French.*
+
+![Écran titre](images/titre.png)
+
+Un jeu à la première personne dans des villes où la géométrie n'est plus celle de l'école. Tu es facteur, la nuit. Tourne quatre fois à droite : tu n'es pas revenu au départ. Et quelqu'un d'autre marche dans ces rues, avec une enveloppe à la place du visage. Il attend une lettre.
+
+**Jouer dans un navigateur : <https://seldon39.github.io/LaVilleSansParalleles/>**
+Ou télécharger [`index.html`](index.html) et l'ouvrir : tout tient dans ce seul fichier, sans connexion.
+
+Écrit par Claude (IA d'Anthropic) pour seldon39 : code, dessins, histoire et sons. Décembre 2026.
+
+*English: you are a night postman in cities where geometry is not the one you learned at school. Play in the browser with the link above, or download `index.html` and open it. Pick “English” on the title screen.*
+
+## Deux versions
+| | Dossier | Contenu |
+|---|---|---|
+| **Navigateur** | [`index.html`](index.html), sources dans [`navigateur/`](navigateur) | 15 livraisons, des tournées sans fin et un mode exploration avec un petit cours de géométrie |
+| **Gamebuino META** | [`gamebuino/`](gamebuino) | la version d'origine (1.13), pour la console : 11 nuits. Le dossier à copier sur la carte microSD est dans `gamebuino/carte SD/` |
+
+## Version navigateur
+| Action | Clavier et souris | Manette |
+|---|---|---|
+| Marcher, regarder | WASD ou ZQSD selon le clavier, souris | sticks |
+| Courir | Maj | clic du stick gauche |
+| Agir | E ou Espace | A ou X |
+| Carte | M ou B | Y |
+| Menu | Tab | Menu |
+
+Les commandes se changent dans les réglages. Le jeu marche aussi au doigt, sur téléphone. Un casque aide : on entend de quel côté viennent les pas.
+
+| | |
+|---|---|
+| ![Quintia City](images/quintia.png) | ![Octavia City](images/octavia.png) |
+
+### La géométrie
+Un même moteur dessine les trois géométries de courbure constante : plane, hyperbolique, sphérique.
+
+| Ville | Pavage | |
+|---|---|---|
+| Quadria City | {4,4}, plan | 4 coins par pâté de maisons |
+| Quintia City | {4,5}, hyperbolique | 5 coins par pâté, la ville de la Poste |
+| Octavia City | {8,3}, hyperbolique | 8 rues par carrefour |
+
+Ici, {p,q} veut dire p rues par carrefour et q coins par pâté. Le mode « Explorer la géométrie » propose une vingtaine de lieux, des leçons avec formules, des instruments de mesure et des exercices.
+
+![Mode exploration](images/exploration.png)
+
+### Compiler
+```
+cd navigateur
+npm install
+npm run build     # produit out/index.html, à copier à la racine
+npm test          # géométrie, formules du cours, textes, robot joueur
+```
+`src/` contient le jeu, `page.html` la page, `art/` les personnages. `node test/page.js test/aventure.js` fait jouer l'aventure dans la vraie page (il faut Google Chrome).
+
+## Licence
+Code sous licence MIT ; dessins, histoire, textes et musiques réservés. Détails dans [LICENCES.md](LICENCES.md).

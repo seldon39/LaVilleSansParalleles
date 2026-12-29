@@ -1,0 +1,4 @@
+// Une clé d'objet ou une méthode de classe écrite deux fois : la seconde écrase la première sans rien dire.
+const fs=require('fs');let A;for(const p of ['acorn','acorn'])try{A=require(p);break;}catch(e){}if(!A){console.log('acorn absent');process.exit(1);}
+const d=__dirname+'/../src/';let n=0;for(const f of fs.readdirSync(d).filter(f=>f.endsWith('.js'))){const s=fs.readFileSync(d+f,'utf8'),t=A.parse(s,{ecmaVersion:'latest',locations:true,allowReturnOutsideFunction:true});const v=x=>{if(!x||typeof x!=='object')return;if(Array.isArray(x)){x.forEach(v);return;}const l=x.type==='ObjectExpression'?x.properties:x.type==='ClassBody'?x.body:null;if(l){const c=Object.create(null);for(const p of l){if(!p.key||p.computed)continue;const k=(p.static?'static ':'')+(p.kind==='get'||p.kind==='set'?p.kind+' ':'')+(p.key.name??p.key.value);if(c[k]){n++;console.log('DOUBLE',f+':'+p.loc.start.line,k);}c[k]=1;}}for(const k in x)if(k!=='loc')v(x[k]);};v(t);}
+console.log('doubles :',n);

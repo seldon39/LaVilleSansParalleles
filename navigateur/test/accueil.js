@@ -1,0 +1,6 @@
+// L'accueil : vingt minutes de marche, jamais dans un obstacle ni dans un mur, jamais arrêté.
+const g=require('./charge')(9,`Jeu,NUITS,peintMurs,peintSols,PAS,dist,col3`);g.Jeu.tx=g.peintMurs().n;g.Jeu.ts=g.peintSols().n;
+for(const nom of ['ville','sept','etoile','ailleurs']){const j=new g.Jeu(()=>{});j.sansHorloge=1;j.lance('libre',{nom});j.sansHorloge=0;j.titre=1;const M=j.M;let mn=1e9,mur=1e9,cad={},mv=0,arr=0,sautP=0,p0=null,vus=new Set();
+ for(let i=0;i<20*60*60;i++){const c0=j.ici.cle;j.promene();j.t+=g.PAS;const p=g.col3(j.P,2),d=g.dist(M.k,p,[0,0,1])*M.R,o=j.obst(j.ici);if(o){if(!vus.has(j.ici.cle+o)){vus.add(j.ici.cle+o);cad[o]=(cad[o]||0)+1;}mn=Math.min(mn,d-(o==='metro'?1.98:1.15));}
+  if(p0&&j.ici.cle===c0){const s=g.dist(M.k,p,p0)*M.R;if(s<.005)arr++;if(s>.05)console.log('saut',i,s.toFixed(3),o,'de',p0.map(x=>(x*M.R).toFixed(2)).join(),'à',p.map(x=>(x*M.R).toFixed(2)).join());sautP=Math.max(sautP,s);}p0=p;for(const [f,h] of M.murs){const a=Math.asinh(f[0]*p[0]+f[1]*p[1]+(M.k?M.k:0)*0+f[2]*p[2]),b=Math.asinh(h[0]*p[0]+h[1]*p[1]+h[2]*p[2]);const m=Math.min(a,b);if(m>-1)mur=Math.min(mur,-m*M.R);}}
+ console.log(nom,'obstacles contournés',cad,'marge minimale',mn.toFixed(2),'m ; marge aux murs',mur.toFixed(2),'m ; images à l\'arrêt',arr,'; plus grand pas',sautP.toFixed(3),'m');}

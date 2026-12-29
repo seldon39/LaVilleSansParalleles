@@ -1,0 +1,2 @@
+cd "$(dirname "$0")/.."; g++ -O2 -g -w -fsanitize=address,undefined -fno-sanitize=shift -o out/vue tools/vue.cpp && ./out/vue /tmp/a.ppm ${1:-8} 0 ${2:-0}; ./out/vue /tmp/b.ppm ${1:-8} 1 ${2:-0}; python3 tools/planche.py /tmp/a.ppm /tmp/a.png 4 2.5; python3 tools/planche.py /tmp/b.ppm /tmp/b.png 4 2.5; python3 -c "
+import cv2,numpy as np;cv2.imwrite('/tmp/p.png',np.vstack([cv2.imread('/tmp/a.png'),cv2.imread('/tmp/b.png')]))"

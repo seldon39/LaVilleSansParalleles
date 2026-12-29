@@ -1,0 +1,6 @@
+// Ouvre la page construite et joue des scénarios : node page.js scenario.js
+const fs=require('fs'),pp=require('../node_modules/puppeteer-core');
+(async()=>{const b=await pp.launch({executablePath:'/usr/bin/google-chrome',headless:'new',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--autoplay-policy=no-user-gesture-required']});
+const S=eval(fs.readFileSync(process.argv[2],'utf8'));for(const sc of S){const pg=await b.newPage();await pg.setViewport({width:sc.w||1280,height:sc.h||720,deviceScaleFactor:sc.d||1,isMobile:!!sc.m,hasTouch:!!sc.m});let er=0;pg.on('console',m=>{if(m.type()==='error'){er++;console.log('C:',m.text().slice(0,300));}});pg.on('pageerror',e=>{er++;console.log('ERR',e.message.slice(0,200),(e.stack||'').split('\n').slice(1,4).join('|').slice(0,300));});
+if(sc.ls)await pg.evaluateOnNewDocument(s=>{try{localStorage.setItem('ville-sans-paralleles',s);}catch(e){}},JSON.stringify(sc.ls));await pg.goto('file://'+__dirname+'/../out/index.html');await new Promise(r=>setTimeout(r,sc.a||2500));
+const att=ms=>new Promise(r=>setTimeout(r,ms));let i=0;const pho=async n=>{await pg.screenshot({path:`/tmp/v_${n}.png`});};await sc.f(pg,pho,att);console.log(sc.n,'erreurs',er);await pg.close();}await b.close();})();

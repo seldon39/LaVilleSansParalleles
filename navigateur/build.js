@@ -1,0 +1,10 @@
+// Assemble la page : polices et KaTeX intégrés, code du jeu tel quel (non réduit).
+const fs=require('fs'),p=require('path'),nm=x=>p.join(__dirname,'node_modules',x),b64=f=>fs.readFileSync(f).toString('base64');
+const F=[['Limelight','400','normal','@fontsource/limelight/files/limelight-latin-400-normal.woff2'],['Jersey 15','400','normal','@fontsource/jersey-15/files/jersey-15-latin-400-normal.woff2'],['Special Elite','400','normal','@fontsource/special-elite/files/special-elite-latin-400-normal.woff2'],['STIX Two Text','400','normal','@fontsource/stix-two-text/files/stix-two-text-latin-400-normal.woff2'],['STIX Two Text','600','normal','@fontsource/stix-two-text/files/stix-two-text-latin-600-normal.woff2'],['STIX Two Text','400','italic','@fontsource/stix-two-text/files/stix-two-text-latin-400-italic.woff2']];
+const pol=F.map(([n,w,s,f])=>`@font-face{font-family:"${n}";font-weight:${w};font-style:${s};font-display:swap;src:url(data:font/woff2;base64,${b64(nm(f))}) format("woff2")}`).join('\n');
+const garde=/KaTeX_(AMS|Main-Regular|Main-Bold|Main-Italic|Math-Italic|Size[1-4]|Caligraphic-Regular)/;
+let k=fs.readFileSync(nm('katex/dist/katex.min.css'),'utf8').replace(/@font-face\{[^}]*\}/g,m=>{const f=/fonts\/(KaTeX_[\w-]+)\.woff2/.exec(m);if(!f||!garde.test(f[1]))return '';return m.replace(/src:[^;}]*/,`src:url(data:font/woff2;base64,${b64(nm('katex/dist/fonts/'+f[1]+'.woff2'))}) format("woff2")`);});
+const code=fs.readdirSync(p.join(__dirname,'src')).filter(f=>/^\d\d_.*\.js$/.test(f)).sort().map(f=>`// ===== ${f} =====\n`+fs.readFileSync(p.join(__dirname,'src',f),'utf8')).join('\n');
+let h=fs.readFileSync(p.join(__dirname,'page.html'),'utf8');const met=(t,v)=>{h=h.split(t).join('\u0000').replace('\u0000',()=>v);};
+met('/*POLICES*/',pol);met('/*KATEX*/',k);met('/*KATEXJS*/',fs.readFileSync(nm('katex/dist/katex.min.js'),'utf8').replace(/<\/script/g,'<\\/script'));met('/*CODE*/',code.replace(/<\/script/g,'<\\/script'));
+fs.mkdirSync(p.join(__dirname,'out'),{recursive:true});fs.writeFileSync(p.join(__dirname,'out/index.html'),h);console.log('index.html',(h.length/1024|0)+' Ko');

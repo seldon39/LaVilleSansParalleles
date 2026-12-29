@@ -1,0 +1,6 @@
+// Le labyrinthe : taille, distance des lettres au départ (à vol d'oiseau et à pied), variété d'une partie à l'autre.
+const g=require('./charge')(9,`Jeu,NUITS,peintMurs,peintSols,dist,col3`);g.Jeu.tx=g.peintMurs().n;g.Jeu.ts=g.peintSols().n;
+for(const n of [4,6,9]){const D=[],W=[],S=[],V=[],SD=new Set();let nul=0;for(let s=0;s<40;s++){const J=new g.Jeu(()=>{});J.sel=s+1;J.lance(n);const i=g.NUITS[n].o.findIndex(o=>o.t==='trouve'||o.t==='cherche'||o.t==='sortie');while(J.etape<i)J.suivant();S.push(J.reseau.size);
+  const pas=cle=>{const vu=new Map([[J.ici.cle,0]]),l=[J.ici.cle];for(const k of l)for(const v of J.reseau.get(k)||[])if(!vu.has(v)){vu.set(v,vu.get(k)+1);l.push(v);}return vu.get(cle);};
+  const R=J.M.R,a=2*J.M.a*R;const b=J.buts.map(b=>b.etre?{cle:b.etre.a.cle??J.M.P.cle(b.etre.a),d:J.loin(g.col3(b.etre.c.rel,2))}:{cle:b.cle,d:J.loin(J.point(b))});for(const x of b){D.push(x.d);const w=pas(x.cle);if(w===undefined)nul++;else W.push(w*a);}SD.add(b.map(x=>x.cle).join());V.push(pas(J.verte.cle)*a);}
+ const m=l=>l.length?`${Math.min(...l).toFixed(0)}–${Math.max(...l).toFixed(0)} (moy ${(l.reduce((a,b)=>a+b)/l.length).toFixed(0)})`:'—';console.log('nuit',n+1,'salles',m(S),'| but à vol d’oiseau',m(D),'m | à pied',m(W),'m | porte verte à pied',m(V),'| placements différents',SD.size+'/40','| inaccessibles',nul);}

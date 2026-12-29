@@ -1,0 +1,3 @@
+# serie.sh de a : le robot joue toutes les nuits avec plusieurs graines
+cd "$(dirname "$0")/.."; g++ -O2 -w -fpermissive -o out/robot2 tools/robot.cpp; for s in $(seq $1 $2); do timeout 60 ./out/robot2 $s 0 11 > out/r$s.txt 2>&1 || echo "graine $s : $(tail -2 out/r$s.txt | tr '\n' ' ')"; done
+cat $(seq -f out/r%g.txt $1 $2) | awk '/^nuit/{n=$2;if($4=="ok"){k[n]++;t[n]+=substr($7,2);split($0,a,"pris ");p[n]+=a[2]+0;split($0,b,"etoiles ");e[n]+=b[2]}else x[n]++} END{for(i=1;i<=12;i++)printf "nuit %d: %d finies, %d bloquees, %.0f s, pris %.2f fois, etoiles %.1f\n",i,k[i],x[i],t[i]/k[i],p[i]/k[i],e[i]/k[i]}'

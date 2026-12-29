@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>La Ville sans parallèles</title>
+<meta name="claude:search" content="La Ville sans parallèles, jeu écrit pour la console Gamebuino META et jouable ici dans le navigateur. Facteur dans une ville hyperbolique, la nuit, à la première personne : onze missions, des couloirs jaunes façon backrooms, une dernière nuit en cyanotype dans une ville sphérique, et le Destinataire, un ennemi à visage d'enveloppe qu'il faut éviter. Pixel art 160x128, carte de Poincaré, français et anglais.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<style>
+:root{color-scheme:dark;--nuit:#0b1030;--brume:#2a3f78;--aube:#f0a878;--or:#ffd048;--os:#f4efe4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:linear-gradient(#0b0f2a,#1c2252 55%,#4a3f7a 88%,#7a5a86);color:var(--os);font:16px/1.5 "Trebuchet MS",Verdana,sans-serif;display:flex;flex-direction:column;align-items:center;overflow-x:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+main{width:min(100%,960px);display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px 12px 22px;margin:auto}
+#ecran{position:relative;width:min(100%,calc((100vh - 210px)*1.25),800px);min-width:280px;aspect-ratio:5/4;background:#000;border-radius:14px;padding:0;box-shadow:0 0 0 6px #171a2c,0 0 0 8px #454b70,0 18px 50px #0009;overflow:hidden;transition:box-shadow .12s}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+#debut{position:absolute;inset:0;border:0;background:#0b1030b0;color:var(--os);font:inherit;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px}
+#debut b{display:inline-block;background:var(--or);color:#2a1408;padding:12px 26px;border-radius:30px;font-size:21px}
+#touches{display:flex;width:100%;max-width:560px;justify-content:space-between;align-items:center;gap:6px;touch-action:none}
+#croix{position:relative;width:138px;height:138px;border-radius:50%;background:#0b1030a0;border:2px solid #ffffff30;touch-action:none;flex:none}
+#croix i{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:var(--os);opacity:.85}
+.b{border:0;border-radius:50%;width:70px;height:70px;padding:0;flex:none;font:bold 26px "Trebuchet MS",sans-serif;color:#2a1408;background:var(--or);touch-action:none}
+#bb{background:#b9a8ff;margin-top:34px}#bm{width:58px;height:44px;border-radius:22px;font-size:14px;background:#ffffffc8;align-self:flex-end}
+.b.on{filter:brightness(1.35);transform:scale(.94)}
+#ab{display:flex;gap:8px;align-items:flex-start;flex:none}
+p{margin:0;text-align:center;max-width:62ch;text-shadow:0 1px 3px #000a}
+kbd{font:inherit;background:#0b1030a0;border:1px solid #ffffff50;border-radius:6px;padding:1px 7px}
+.doigt{display:block}.clavier{display:none}
+@media(hover:hover) and (pointer:fine){#touches,.doigt{display:none}.clavier{display:block}#ecran{width:min(100%,calc((100vh - 120px)*1.25),900px)}}
+@media(max-height:480px) and (orientation:landscape){main{display:grid;grid-template-columns:auto 1fr auto;gap:10px;padding:6px 10px;width:100%;max-width:none;height:100%;align-items:center}#ecran{grid-column:2;width:min(100%,calc((100vh - 20px)*1.25));justify-self:center}#touches{display:contents}#croix{grid-column:1;grid-row:1}#ab{grid-column:3;grid-row:1;flex-direction:column-reverse}#bb{margin:0}#bm{position:fixed;right:10px;top:8px}main p.doigt,main p.clavier{display:none}}
+:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+</style></head><body><main>
+<div id="ecran"><canvas id="c" width="160" height="128" aria-label="Écran du jeu La Ville sans parallèles"></canvas><button id="debut"><b>Jouer</b></button></div>
+<div id="touches"><div id="croix" aria-label="Direction"><i></i></div><button class="b" id="bm">Pause</button><div id="ab"><button class="b" id="bb">B</button><button class="b" id="ba">A</button></div></div>
+<p class="doigt" id="ad"></p>
+<p class="clavier" id="ac"></p>
+</main><script>
+{
+const OCTETS="@@WASM@@";
+const $=i=>document.getElementById(i),cv=$('c'),cx=cv.getContext('2d'),img=cx.createImageData(160,128);
+let W,keys=0,touch=0,bref=0,actif=false,en=!(navigator.language||'fr').toLowerCase().startsWith('fr');const F=(f,e)=>en?e:f;
+const bin=Uint8Array.from(atob(OCTETS),c=>c.charCodeAt(0));
+WebAssembly.instantiate(bin,{}).then(r=>{
+  W=r.instance.exports;let garde=0;
+  try{const a=JSON.parse(localStorage.getItem('ville2')||'0'),d=new Uint8Array(W.memory.buffer,W.save(),W.saveSize());if(a&&a.length===d.length){d.set(a);garde=1}}catch(e){}
+  W.boot((Date.now()^(Math.random()*1e9))>>>0,garde,en?1:0);en=!!W.lang();textes();W.step(0);dessine();window.__W=W;
+  let der=performance.now(),acc=0;
+  const boucle=t=>{requestAnimationFrame(boucle);let dt=t-der;der=t;if(document.hidden)return;acc+=Math.min(dt,120);let n=0;while(acc>=40&&n<3){acc-=40;n++;const g=W.step(actif?keys|touch|bref:0);bref=0;if(g)sauve();const s=W.son();if(s&255)bruit((s&255)-1,(s>>8)/100)}
+    if(n){if(!!W.lang()!==en){en=!en;textes()}ambiance();dessine()}};
+  requestAnimationFrame(boucle);
+}).catch(e=>{$('debut').textContent=F('Ce navigateur ne peut pas lancer le jeu (','This browser cannot run the game (')+e.message+').'});
+function sauve(){try{localStorage.setItem('ville2',JSON.stringify([...new Uint8Array(W.memory.buffer,W.save(),W.saveSize())]))}catch(e){}}
+function textes(){document.documentElement.lang=F('fr','en');cv.setAttribute('aria-label',F('Écran du jeu','Game screen'));const b=$('debut');if(b&&b.firstElementChild)b.firstElementChild.textContent=F('Jouer','Play');
+  $('ad').textContent=F('Le rond : marcher et tourner. A : agir, et courir en marchant (reste appuyé). B : la carte, ou un indice dans les couloirs. Pause maintenu et le rond vers le haut ou le bas : lever ou baisser les yeux.','The pad: walk and turn. A: act, and run while walking (hold). B: the map, or a hint in the corridors. Hold Pause and push the pad up or down: look up or down.');
+  $('ac').innerHTML=F('<kbd>↑</kbd> <kbd>↓</kbd> marcher, <kbd>←</kbd> <kbd>→</kbd> tourner. <kbd>espace</kbd> : agir, et courir en marchant. <kbd>C</kbd> : la carte, ou un indice dans les couloirs. <kbd>Échap</kbd> : pause ; maintenu avec <kbd>↑</kbd> ou <kbd>↓</kbd> : lever ou baisser les yeux.','<kbd>↑</kbd> <kbd>↓</kbd> walk, <kbd>←</kbd> <kbd>→</kbd> turn. <kbd>space</kbd>: act, and run while walking. <kbd>C</kbd>: the map, or a hint in the corridors. <kbd>Esc</kbd>: pause; hold it with <kbd>↑</kbd> or <kbd>↓</kbd>: look up or down.')}
+textes();
+// les lumières de la console : halo à gauche et à droite de l'écran
+function dessine(){const p=W.pixels();img.data.set(new Uint8ClampedArray(W.memory.buffer,p,160*128*4));cx.putImageData(img,0,0);const c=d=>{const v=W.led(d);return [v&255,v>>8&255,v>>16&255]},g=c(0),d=c(1),h=(q,x)=>q[0]+q[1]+q[2]>12?`,${x}px 0 70px 0 rgb(${q.map(v=>Math.min(255,v*1.7|0)).join(' ')} / ${Math.min(1,.35+(q[0]+q[1]+q[2])/110)})`:'';$('ecran').style.boxShadow='0 0 0 6px #171a2c,0 0 0 8px #454b70,0 18px 50px #0009'+h(g,-34)+h(d,34)}
+// ---- son : vent, boîte à musique à cinq temps (un par coin), pas, sonnettes, cœur
+let ac=null,sec,rev,vent,blanc,batt=0;
+function demarre(){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){ac=null;return}ac.resume();
+  sec=ac.createGain();sec.gain.value=.55;sec.connect(ac.destination);
+  const n=ac.sampleRate*2.6|0,ir=ac.createBuffer(2,n,ac.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2)}
+  rev=ac.createConvolver();rev.buffer=ir;const rg=ac.createGain();rg.gain.value=.5;rev.connect(rg);rg.connect(sec);
+  blanc=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate);{const d=blanc.getChannelData(0);let b=0;for(let i=0;i<d.length;i++){b=.97*b+.03*(Math.random()*2-1);d[i]=b*3+(Math.random()*2-1)*.12}}
+  const s=ac.createBufferSource();s.buffer=blanc;s.loop=true;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=420;f.Q.value=.7;vent=ac.createGain();vent.gain.value=.05;s.connect(f);f.connect(vent);vent.connect(sec);s.start();
+  const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=.07;lg.gain.value=190;l.connect(lg);lg.connect(f.frequency);l.start();
+  neons();prochain=ac.currentTime+.4;setInterval(musique,120)}
+function note(f,t,g,d,type='sine',mouille=.6){const o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.value=f;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+.006);a.gain.exponentialRampToValueAtTime(.0004,t+d);o.connect(a);a.connect(sec);const m=ac.createGain();m.gain.value=mouille;a.connect(m);m.connect(rev);o.start(t);o.stop(t+d+.05);return o}
+const boite=(f,t,g)=>{note(f,t,g,1.9);note(f*2.76,t,g*.22,.5);note(f*5.4,t,g*.08,.18)};
+const H=m=>440*2**((m-69)/12);
+let prochain=0,temps=0;
+// accords de cinq mesures à cinq temps ; la mélodie tourne d'un cran à chaque reprise, comme le pâté de maisons
+const AC=[[50,57,65],[46,53,62],[53,60,69],[48,55,64],[45,52,61]],ME=[[74,null,77,76,72],[74,70,null,69,65],[72,null,69,77,76],[79,76,null,72,74],[73,null,76,81,null]],MI=[[74,null,70,72,76],[74,77,null,79,82],[76,null,79,70,72],[69,72,null,76,74],[76,null,73,69,null]];
+function musique(){if(!ac||ac.state!=='running'||document.hidden||!W)return;const mo=W.mode(),p=W.peur()/15;if(prochain<ac.currentTime)prochain=ac.currentTime+.05;while(prochain<ac.currentTime+.4){
+    if(mo===1||mo===4){const mes=(temps/5|0),t=temps%5,tr=mes/5|0,a=AC[mes%5],m=(mo===4?MI:ME)[mes%5][(t+tr)%5];
+      if(t===0)note(H(a[0]-12),prochain,.10,3.6,'triangle',.4);else if(t===2||t===3)note(H(a[t-1]),prochain,.035,1.8,'triangle');
+      if(m&&(tr%3!==2||t%2===0))boite(H(m+(tr%4===3?12:0)),prochain+Math.random()*.012,.075*(1-.75*p));prochain+=.46}
+    else if(mo===2){if(Math.random()<.16)note(H(49+3*(Math.random()*3|0)),prochain,.05,5,'triangle',1.6);if(Math.random()<.04)boite(H(86+(Math.random()*2|0)),prochain,.02);prochain+=.8}
+    else if(mo===3){const n=[26,0,26,27,0,26,32,0][temps%8];if(n)note(H(n+12),prochain,.16,.35,'sawtooth',.2);if(temps%16===1)note(H(75),prochain,.03,1.4,'sawtooth',1);if(temps%16===9)note(H(76),prochain,.03,1.4,'sawtooth',1);prochain+=.17}
+    else prochain+=.3;temps++}}
+function ambiance(){if(!ac)return;const m=W.mode(),v=W.volume()/6;sec.gain.value=.8*v;const t=ac.currentTime;neon.gain.setTargetAtTime(m===2||(m===3&&couloir)?.028:0,t,.15);if(m===1||m===4)couloir=false;if(m===2)couloir=true;vent.gain.setTargetAtTime(m===2||couloir?.004:m?.05:.01,t,.4);coeur(W.peur()/15)}
+let neon=null,couloir=false;
+function neons(){neon=ac.createGain();neon.gain.value=0;const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=620;f.Q.value=.5;for(const [q,g] of [[100,1],[100.7,.7],[300.4,.35]]){const o=ac.createOscillator(),a=ac.createGain();o.type='sawtooth';o.frequency.value=q;a.gain.value=g;o.connect(a);a.connect(f);o.start()}f.connect(neon);neon.connect(sec)}
+function coup(f0,f1,d,g,type='sine'){const t=ac.currentTime,o=note(f0,t,g,d,type);o.frequency.exponentialRampToValueAtTime(f1,t+d)}
+function souffle(f,d,g,q=1){const t=ac.currentTime,s=ac.createBufferSource(),b=ac.createBiquadFilter(),a=ac.createGain();s.buffer=blanc;b.type='bandpass';b.frequency.value=f;b.Q.value=q;a.gain.setValueAtTime(g,t);a.gain.exponentialRampToValueAtTime(.0005,t+d);s.connect(b);b.connect(a);a.connect(sec);const m=ac.createGain();m.gain.value=.35;a.connect(m);m.connect(rev);s.start(t,Math.random()*2);s.stop(t+d+.05)}
+// dans l'ordre de Synth.h : pas, clic, lettre, coin, gagné, carte, non, vol, vu, ses pas, porte, lampe, craie, miaou
+const SONS=[v=>{souffle((couloir?700:1500)+Math.random()*400,.05,.5*v,1.4);coup(150+Math.random()*20,70,.07,.10*v)},()=>note(H(86),ac.currentTime,.05,.25),()=>souffle(3200,.16,.35,.8),
+  ()=>{const t=ac.currentTime;boite(H(81),t,.12);boite(H(86),t+.09,.10)},()=>{const t=ac.currentTime;[74,78,81,86,90].forEach((m,i)=>boite(H(m),t+i*.085,.13));souffle(900,.12,.5)},()=>souffle(2400,.22,.22,.6),()=>note(H(56),ac.currentTime,.10,.5,'triangle'),
+  ()=>{coup(330,55,.9,.22,'sawtooth');souffle(500,.7,.7)},()=>{const t=ac.currentTime;[50,51,57].forEach(m=>note(H(m),t,.07,2.4,'sawtooth'))},
+  v=>{coup(95,38,.2,.55*v);souffle(260,.10,.8*v,.8)},()=>{coup(120,60,.5,.2,'triangle');souffle(420,.5,.5,.7)},()=>{const t=ac.currentTime;boite(H(69),t,.10);boite(H(76),t+.12,.10);souffle(1800,.3,.15)},()=>souffle(4200,.22,.35,2.5),
+  ()=>{const t=ac.currentTime,o=note(620,t,.10,.42,'triangle');o.frequency.linearRampToValueAtTime(980,t+.14);o.frequency.linearRampToValueAtTime(560,t+.40)}];
+function bruit(n,v){if(ac&&SONS[n])SONS[n](Math.min(1,v||1))}
+function coeur(p){if(p>.12){const t=ac.currentTime;if(t>batt){coup(68,38,.16,.5*Math.min(1,p*1.3));setTimeout(()=>coup(60,36,.14,.35*Math.min(1,p*1.3)),150);batt=t+1.05-.5*p}}}
+$('debut').addEventListener('click',()=>{$('debut').remove();actif=true;demarre()});
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});
+const T={ArrowDown:1,ArrowLeft:2,ArrowRight:4,ArrowUp:8,KeyS:1,KeyA:2,KeyD:4,KeyW:8,Space:16,Enter:16,ShiftLeft:16,ShiftRight:16,KeyC:32,KeyX:32,Tab:32,Escape:64,KeyP:64};
+addEventListener('keydown',e=>{const k=T[e.code];if(k&&actif&&!e.ctrlKey&&!e.metaKey){if(!e.repeat)bref|=k;keys|=k;e.preventDefault()}});
+addEventListener('keyup',e=>{const k=T[e.code];if(k)keys&=~k});
+addEventListener('blur',()=>{keys=0;touch=0});
+const bouton=(id,k)=>{const b=$(id),on=e=>{e.preventDefault();touch|=k;bref|=k;b.classList.add('on');try{b.setPointerCapture(e.pointerId)}catch(x){}},off=()=>{touch&=~k;b.classList.remove('on')};b.addEventListener('pointerdown',on);['pointerup','pointercancel','lostpointercapture'].forEach(n=>b.addEventListener(n,off));b.addEventListener('contextmenu',e=>e.preventDefault())};
+bouton('ba',16);bouton('bb',32);bouton('bm',64);
+const cr=$('croix'),pt=cr.firstElementChild;let pid=null;
+const bouge=e=>{const r=cr.getBoundingClientRect();let x=(e.clientX-r.left)/r.width*2-1,y=(e.clientY-r.top)/r.height*2-1;const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}pt.style.transform=`translate(${x*46}px,${y*46}px)`;touch&=~15;if(x<-.3)touch|=2;if(x>.3)touch|=4;if(y<-.3)touch|=8;if(y>.3)touch|=1};
+cr.addEventListener('pointerdown',e=>{e.preventDefault();pid=e.pointerId;try{cr.setPointerCapture(pid)}catch(x){}bouge(e)});
+cr.addEventListener('pointermove',e=>{if(e.pointerId===pid)bouge(e)});
+['pointerup','pointercancel','lostpointercapture'].forEach(n=>cr.addEventListener(n,()=>{pid=null;touch&=~15;pt.style.transform=''}));
+document.addEventListener('gesturestart',e=>e.preventDefault());
+}
+</script></body></html>

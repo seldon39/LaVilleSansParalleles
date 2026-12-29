@@ -1,0 +1,4 @@
+// Chaque passage à travers une tache de papier peint fait un bruit, et rien d'autre n'en fait.
+const g=require('./charge')(9,`Jeu,PAS,peintMurs,peintSols,mul3,avance`);g.Jeu.tx=g.peintMurs().n;g.Jeu.ts=g.peintSols().n;
+let t=0,l=0,bt=0,bl=0,ferme=0;for(let s=0;s<30;s++)for(let e=0;e<4;e++){let n=0;const J=new g.Jeu(x=>{if(x==='traverse')n++;});J.lance(6);J.rg=s*77+3;J.etape=0;J.suivant();J.homme=null;J.P=J.M.P.rot[e].slice();const c=J.ici;if(e<2&&c.vois[e])J.passages.set(J.cleBord(c,e),'tache');const k=J.passages.get(J.cleBord(c,e));for(let i=0;i<240&&J.ici===c;i++)J.bouge({avant:1},g.PAS);const passe=J.ici!==c;if(k==='tache'){t++;bt+=n===1&&passe;}else if(k==='libre'){l++;bl+=n;}else ferme+=passe;}
+console.log('taches traversées avec un bruit',bt+'/'+t,'· bruits dans les couloirs ouverts',bl+'/'+l,'· murs pleins traversés',ferme);
