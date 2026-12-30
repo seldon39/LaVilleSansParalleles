@@ -105,7 +105,7 @@ precision highp float;in vec2 u;out vec4 o;uniform sampler2D uS;uniform vec2 uD;
 void main(){if(uM<.5){vec4 s=vec4(0);for(int i=0;i<4;i++)for(int j=0;j<4;j++){vec4 t=texture(uS,u+(vec2(i,j)-1.5)*uD);s+=vec4(t.rgb*t.a,1.);}o=vec4(s.rgb/16.,1.);return;}
  vec3 s=vec3(0);float w=0.;for(int i=-5;i<=5;i++){float k=exp(-float(i*i)/9.);s+=texture(uS,u+uD*float(i)).rgb*k;w+=k;}o=vec4(s/w,1.);}`;
 const FFIN=`#version 300 es
-precision highp float;precision highp sampler3D;in vec2 u;out vec4 o;uniform sampler2D uS,uG,uZ;uniform sampler3D uL;uniform vec2 uD;uniform float uPal,uT,uPeur,uFondu,uStyle,uGr,uBlanc;uniform vec3 uFc,uHalo;
+precision highp float;precision highp sampler3D;in vec2 u;out vec4 o;uniform sampler2D uS,uG,uZ;uniform sampler3D uL;uniform vec2 uD;uniform float uPal,uT,uPeur,uFondu,uStyle,uGr,uBlanc,uPaup;uniform vec3 uFc,uHalo;
 float ha(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float bay(ivec2 p){int x=p.x&3,y=p.y&3;int m[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5);return (float(m[y*4+x])+.5)/16.-.5;}
 void main(){vec2 q=u;if(uPeur>0.)q+=(vec2(ha(vec2(floor(u.y*90.),floor(uT*18.))),0.)-.5)*.012*uPeur*step(.72,ha(vec2(floor(u.y*26.),floor(uT*11.))));
@@ -116,6 +116,8 @@ void main(){vec2 q=u;if(uPeur>0.)q+=(vec2(ha(vec2(floor(u.y*90.),floor(uT*18.)))
  if(uHalo.z>.004){vec2 s=v*2.,q2=uHalo.xy*uHalo.xy,p=uHalo.xy/pow(dot(q2,q2),.25),as=vec2(uD.y,uD.x)/min(uD.x,uD.y),e=(s-p)*as,n=normalize(uHalo.xy/as);   // halo rouge flou au bord de l'image, du côté de l'homme (haut : devant ; bas : derrière), étiré le long du bord
   float x=dot(e,n)-.3,y=dot(e,vec2(-n.y,n.x)),h=uHalo.z*exp(-x*x*2.3-y*y*.62);h=clamp(h+bay(ivec2(gl_FragCoord.xy))*.035*step(.02,h),0.,1.);c=mix(c,vec3(.86,.05,.04)+c*.22,h*.86);}
  c+=(ha(gl_FragCoord.xy+fract(uT)*61.)-.5)*uGr;
+ // les paupières : un ovale qui se referme ; tramé au bord, un reste de rouge sombre au dedans
+ if(uPaup>.001){float X=v.x*2.,h=mix(1.75,-.12,uPaup)*sqrt(max(0.,1.-X*X*.62)),n=smoothstep(h-.16,h+.05,abs(v.y*2.)+bay(ivec2(gl_FragCoord.xy))*.09);c=mix(c,vec3(.035,.018,.022),n);}
  o=vec4(mix(mix(c,uFc,uFondu),vec3(1.,.98,.92),uBlanc),1.);}`;
 // palettes : quelques rampes (sombre, moyen, clair) communes, assombries vers la brume du monde
 const RAMPES={base:[[[34,4,12],[206,22,26],[255,92,64]],[[72,60,46],[200,182,142],[255,249,230]],[[72,38,30],[214,150,114],[255,226,198]],[[58,38,8],[232,176,34],[255,238,140]],[[14,18,42],[52,74,140],[150,180,236]],[[14,14,24],[96,98,118],[236,236,240]],[[24,10,14],[164,66,50],[248,170,128]],[[30,20,8],[196,138,56],[255,240,176]],[[10,24,18],[76,136,92],[196,232,176]],[[12,24,30],[62,140,146],[180,236,228]],[[24,16,34],[126,92,166],[226,196,240]],[[36,14,24],[196,110,128],[255,214,214]]],
@@ -206,7 +208,7 @@ class Rendu{
     gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(this.vide);const fl=this.Pf;gl.useProgram(fl.p);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(fl.u.uS,0);const q=(src,dst,dx,dy,m)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,dst.f);gl.viewport(0,0,dst.w,dst.h);gl.bindTexture(gl.TEXTURE_2D,src.t);gl.uniform2f(fl.u.uD,dx,dy);gl.uniform1f(fl.u.uM,m);gl.drawArrays(gl.TRIANGLES,0,3);};
     q(this.fb[0],this.fb[2],1/w,1/h,0);q(this.fb[2],this.fb[3],1/this.fb[2].w,0,1);q(this.fb[3],this.fb[2],0,1/this.fb[2].h,1);
     const z=this.Pz;gl.useProgram(z.p);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);[[this.fb[0].t,'uS'],[this.fb[2].t,'uG'],[this.fb[0].z,'uZ']].forEach(([t,n],i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(z.u[n],i);});gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_3D,this.lut[M.rampe]);gl.uniform1i(z.u.uL,3);
-    gl.uniform2f(z.u.uD,1/w,1/h);gl.uniform1f(z.u.uPal,S.palette?1:0);gl.uniform1f(z.u.uT,S.t%100);gl.uniform1f(z.u.uPeur,S.peur||0);gl.uniform1f(z.u.uFondu,S.fondu||0);gl.uniform3fv(z.u.uHalo,S.halo||[0,0,0]);gl.uniform3fv(z.u.uFc,(S.fonduC||[6,8,20]).map(v=>v/255));gl.uniform1f(z.u.uStyle,st==='envers'||M.encre?2:0);gl.uniform1f(z.u.uGr,S.palette?0:.02);gl.uniform1f(z.u.uBlanc,S.blanc||0);gl.drawArrays(gl.TRIANGLES,0,3);gl.bindVertexArray(null);
+    gl.uniform2f(z.u.uD,1/w,1/h);gl.uniform1f(z.u.uPal,S.palette?1:0);gl.uniform1f(z.u.uT,S.t%100);gl.uniform1f(z.u.uPeur,S.peur||0);gl.uniform1f(z.u.uFondu,S.fondu||0);gl.uniform3fv(z.u.uHalo,S.halo||[0,0,0]);gl.uniform3fv(z.u.uFc,(S.fonduC||[6,8,20]).map(v=>v/255));gl.uniform1f(z.u.uStyle,st==='envers'||M.encre?2:0);gl.uniform1f(z.u.uGr,S.palette?0:.02);gl.uniform1f(z.u.uBlanc,S.blanc||0);gl.uniform1f(z.u.uPaup,S.paup||0);gl.drawArrays(gl.TRIANGLES,0,3);gl.bindVertexArray(null);
     for(const o of dyn)if(!o.garde){this.libre.push(o.g);o.g=null;}
   }
   reserve(o){const gl=this.gl;this.libre=this.libre||[];const v=o.maille.donnees(),l=this.libre.pop()||this.tampon(new Float32Array(12),0,true);gl.bindBuffer(gl.ARRAY_BUFFER,l.b);gl.bufferData(gl.ARRAY_BUFFER,v,gl.DYNAMIC_DRAW);l.n=o.maille.n;return l;}
