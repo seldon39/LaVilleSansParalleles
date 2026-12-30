@@ -19,7 +19,7 @@ function pAiguilles(M,l,D,h,m,g){                                               
   const B=new Maille(M),k=M.k,U=M.U,c=D.cadran;for(let e=0;e<c.n;e++){const R=mul3(tourne(2*Math.PI*e/c.n),avance(k,(c.r+.02)*U)),pt=(x,y)=>leve(k,col3(mul3(R,droite(k,x*U)),2),y*U),nn=plat(col3(R,1).map(t=>-t));
     for(const [a,L,w] of [[h,.42,.045],[m,.66,.03]]){const s=Math.sin(-a),q=Math.cos(a),f=(r,d)=>pt((r*s+d*q)*c.ra/.74,c.y+(r*q-d*s)*c.ra/.74);B.mat(l,g||K_UNI,[30,26,36]);B.quad([f(-.1,-w),f(-.1,w),f(L,w*.4),f(L,-w*.4)],nn,[[0,0],[1,0],[1,1],[0,1]]);}}return B;}
 
-const ECH={homme:.0177,valise:.0177,voyageur:.0177,facteur:.0177,chat:.0142,lettre:.0165,lanterne:.0185,page:.0165};                 // mètres par pixel de l'image
+const ECH={homme:.0177,valise:.0177,voyageur:.0177,facteur:.0177,chat:.0185,lettre:.0165,lanterne:.0185,page:.0165};                 // mètres par pixel de l'image
 function imageDe(M,nom,f,o={}){                                                           // rectangle vertical, pied au point du repère, tourné vers l'avant du repère
   const S=SPRITES,l=S.t[nom],[x,y,w,h]=l[((f%l.length)+l.length)%l.length],e=(o.e||ECH[nom.split('_')[0]]||.01)/1,B=new Maille(M),k=M.k,U=M.U,W=w*e/2,y0=(o.y||0)-(o.pied??.05),y1=y0+h*e,mi=o.miroir;
   B.mat(0,K_SPRITE);const p=(X,Y)=>leve(k,col3(droite(k,X*U),2),Y*U),u0=x/S.w,u1=(x+w)/S.w,v0=y/S.h,v1=(y+h)/S.h,a=mi?u0:u1,b=mi?u1:u0;

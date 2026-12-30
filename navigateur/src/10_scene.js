@@ -25,12 +25,13 @@ function scene(J,R,opt){
   if(Q&&Q.v&&Q.v.m){const v=Q.v,n=v.g==='lettre'?'valise':'voyageur',t=v.g==='recul'?tourne(Math.PI):null;perso(v,n,t?mul3(v.m,t):v.m);if(v.m2)perso(v,n,v.m2);}
   if(Q&&Q.sec.an==='chat')img(mul3(J.ici.rel,avance(k,.1*U)),'chat_assis',Math.floor(J.t*5)&7);
   if(J.homme&&J.homme.c){const h=J.homme;perso(h,h.rouge?'facteur':h.valise?'valise':'homme',h.m);S.feux.push({p:col3(h.m,2),h:2.2,c:[.5,.46,.36],r:5});if(h.et==='suit')S.peur=Math.max(0,1-h.d/30);else S.peur=Math.max(0,.35-h.d/50);
-    // dans les couloirs : une lueur rouge du côté d'où il vient, qui bat à chacun de ses pas (les LED de la console)
-    if(C&&!(h.att>0)&&!h.vient){const a=direction(k,J.P,col3(h.m,2)),x=Math.max(0,1-h.d/25),b=h.et==='fixe'?1:Math.exp(-(J.t-(h.tp??-9))*4.5);S.halo=[Math.sin(a),Math.cos(a),Math.min(1,1.3*Math.pow(x,1.15))*(.38+.62*b)*(h.et==='erre'?.75:1)*(Math.abs(a)<.5&&J.voit(h,30)?.6:1)];}}
+    // une lueur rouge du côté d'où il vient, qui bat à chacun de ses pas (les LED de la console) : toujours dans les couloirs, en ville quand il te cherche
+    if((C||h.et!=='erre')&&!(h.att>0)&&!h.vient&&!h.offert){const a=direction(k,J.P,col3(h.m,2)),x=Math.max(0,1-h.d/25),b=h.et==='fixe'?1:h.et==='ecoute'&&h.t>0?.55:Math.exp(-(J.t-(h.tp??-9))*4.5);S.halo=[Math.sin(a),Math.cos(a),Math.min(1,1.3*Math.pow(x,1.15))*(.38+.62*b)*(h.et==='erre'?.75:1)*(Math.abs(a)<.5&&J.voit(h,30)?.6:1)];}}
   if(J.guide&&J.guide.c){const g=J.guide;if(g.genre==='double'&&g.d<4.5)img(g.m,'facteur_tend',0);else perso(g,'facteur',g.m);}
   if(J.attend&&J.attend.c)img(J.attend.m,'homme_face',0);
   if(J.double&&J.double.et==='miroir'&&J.double.m)img(J.double.m,'facteur_face',J.va>.2?Math.floor(J.mv/Math.PI*4)&7:0);
-  if(J.chat&&J.chat.c){const c=J.chat;if(c.va>.25)perso(c,'chat',c.m);else img(c.m,'chat_assis',Math.floor(J.t*5)&7);}
+  if(J.chat&&J.chat.c){const c=J.chat;S.feux.push({p:col3(c.m,2),h:.5,c:[2.2,1.6,.6],r:5.5});   // le grelot du chat éclaire un peu le sol sous lui
+    if(c.va>.25)perso(c,'chat',c.m);else img(c.m,'chat_assis',Math.floor(J.t*5)&7);}
   for(const b of J.buts||[]){const m=J.rel(b.etre||b);if(!m||b.etre)continue;const c=J.vus_.carte.get(b.cle);
     if(b.genre==='jaune'||b.genre==='passage'){S.poses.push({lot:'jaune',m:mul3(m,M.P.rot[b.j]),on:1});S.feux.push({p:app3(m,b.p),h:2.6,c:[1.2,.9,.25],r:9});}
     else if(b.craie){S.poses.push({lot:'craie',m:mul3(m,M.P.rot[b.j]),on:1});S.feux.push({p:app3(m,b.p),h:2.4,c:[.8,.7,.5],r:6});}

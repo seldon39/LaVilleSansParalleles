@@ -74,6 +74,8 @@ class Son{
     else if(e==='porte'){this.bruit(t,.7,.16,260,6,s,'bandpass',420);this.bruit(t+.75,.16,.4,120,1);}
     else if(e==='miaou'){const a=this.ac,o=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain();o.type='sawtooth';o.frequency.setValueAtTime(520,t);o.frequency.linearRampToValueAtTime(760,t+.16);o.frequency.linearRampToValueAtTime(430,t+.5);f.type='bandpass';f.Q.value=5;f.frequency.setValueAtTime(900,t);f.frequency.linearRampToValueAtTime(1700,t+.2);f.frequency.linearRampToValueAtTime(700,t+.5);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.06);g.gain.linearRampToValueAtTime(0,t+.52);o.connect(f);f.connect(g);g.connect(s);g.connect(this.rev);o.start(t);o.stop(t+.6);}
     else if(e==='vu'){this.note(51,t,1.4,.09,'nappe',s);this.note(57,t,1.4,.09,'nappe',s);this.note(63,t,1.6,.08,'nappe',s);this.bruit(t,.9,.12,400,2,this.rev,'bandpass',1800);}
+    else if(e==='entendu'){this.note(45,t,1.1,.13,'nappe',s);this.note(46,t+.05,1.1,.09,'nappe',s);this.bruit(t,.5,.07,240,3,this.rev);}                                    // il a tourné la tête : un frottement sourd
+    else if(e==='perdu'){[57,52,45].forEach((n,i)=>this.note(n,t+i*.34,1.9,.05,'nappe',s));this.bruit(t+.2,1.6,.05,900,.7,this.rev,'bandpass',220);}                       // il renonce : trois notes qui descendent, un souffle
     else if(e==='pris'){this.note(33,t,1.4,.4,'basse',s);this.bruit(t,.8,.3,2600,.6,s,'lowpass',90);}
     else if(e==='gagne'){[62,69,74,77,81,86].forEach((n,i)=>this.note(n,t+i*.11,2,.11,'vibra',s));}
     else if(e==='rate'){[62,58,53].forEach((n,i)=>this.note(n,t+i*.22,1.2,.12,'vibra',s));}
