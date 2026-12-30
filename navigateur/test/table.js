@@ -1,0 +1,4 @@
+// L'appartement : nombre de pièces à traverser entre la table de la lettre et la porte verte, et de l'entrée à la table.
+const g=require('./charge')(9,`Jeu,NUITS,peintMurs,peintSols`);g.Jeu.tx=g.peintMurs().n;g.Jeu.ts=g.peintSols().n;const D={},E={},P={};let n=0,ko=0;
+for(let s=1;s<=400;s++){const j=new g.Jeu(()=>{});j.sel=s;j.lance(7);while(!(j.o&&j.o.t==='salon'))j.suivant();const v=j.verte,t=j.table,d=new Map([[t.cle,0]]),f=[t.cle];for(const k of f)for(const x of j.reseau.get(k))if(!d.has(x)){d.set(x,d.get(k)+1);f.push(x);}const a=d.get(v.cle);D[a]=(D[a]||0)+1;const e=j.pied.get(t.cle);E[e]=(E[e]||0)+1;P[j.piece({cle:t.cle})]=1;n++;if(!(a>=3))ko++;}
+console.log('table → porte verte',JSON.stringify(D),'| entrée → table',JSON.stringify(E),'| pièce de la table',Object.keys(P).join(),'| à moins de trois pièces :',ko+'/'+n);
