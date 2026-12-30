@@ -181,6 +181,7 @@ function peintMurs(){
   add('mverte',T=>{carr(T);T.r(10,8,44,72,[24,54,40]).r(13,12,38,68,[46,150,92],0,0,90).r(31,12,2,68,[24,84,54]);for(const X of [16,35])T.r(X,20,12,24,VERRE,0,0,220);T.r(28,48,2,6,[250,230,140],0,0,255).r(34,48,2,6,[250,230,140],0,0,255).r(14,1,36,8,[16,54,34],0,255,0).r(17,3,30,4,[190,255,210],0,255,0);});
   for(const k in n)if(/^(aff|por)/.test(k))FINS[k]=(x,y)=>.97+grain(x,y,87)*.05;
   for(const k in n)L[n[k]]=double(L[n[k]],k in FINS?FINS[k]:finMur);
+  if(L.length>SOLS)throw new Error('trop de textures de murs : '+L.length);
   return {L,n};
 }
 function peintSols(){
@@ -205,5 +206,6 @@ function peintSols(){
     rond=(x,y)=>{const l=y>>4,X=(x+(l&1)*8)&15,Y=y&15,b=hache(l,(x+(l&1)*8)>>4,2);if(X===15||Y===15)return [34,36,50];return ton([104,106,128],.72+(b%7)*.06+(Y<=1||X<=1?.15:0)-(Y>=13?.14:0)+(grain(x,y,76)-.5)*.10);},
     F={paves:pave,dalles:dalle,rond:rond,herbe:(x,y)=>.86+(hache(x,y>>2,77)%9)*.03,allee:(x,y)=>.88+grain(x,y,78)*.22-(grain(x>>1,y>>1,79)<.05?.16:0)};
   for(const k in n)L[n[k]]=double(L[n[k]],F[k]||((x,y)=>.95+grain(x,y,80)*.09));
+  if(L.length>255-SOLS)throw new Error('trop de textures de sols : '+L.length);
   return {L,n};
 }

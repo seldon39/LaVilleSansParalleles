@@ -2,6 +2,7 @@
 // Maillages. Chaque sommet porte un point et une normale de l'espace courbe à trois dimensions,
 // en coordonnées (x, y, z, w) : y est la hauteur. Un point du sol b monté de h est (C(h)·b, S(h)).
 // ---------------------------------------------------------------------------------------------
+const SOLS=200;                                                                              // une couche de texture à partir de 200 est un sol ; en dessous, un mur ou un objet
 const K_FACADE=0,K_UNI=1,K_SOL=2,K_LAMPE=3,K_FEU=4,K_PLAQUE=5,K_ENCRE=6,K_FEUILLE=7,K_SPRITE=8,K_ENSEIGNE=9,K_PORTE=10;                                       // K_PORTE : les vieilles portes des couloirs, qui gardent la lumière et la palette ambrées
 class Maille{
   constructor(M){this.M=M;this.f=[];this.n=0;this.c=[255,255,255];this.l=0;this.g=K_UNI;}
@@ -99,7 +100,7 @@ class Decor{
       if(!lod){B.mat(T.pignon);const u=.5;w.boite(u,u+.9,-3,-2.2,hR,hR+1.3);B.mat(T.blanc,K_UNI,[150,84,60]);for(const d of [.15,.5])w.boite(u+d,u+d+.22,-2.75,-2.5,hR+1.3,hR+1.75);}
     }
     // terrasse
-    const hR=H+2.3,off=1.3,A=m(0,off),C=m(1,off),l2=this.long(off);B.mat(this.ts.gravier+100);
+    const hR=H+2.3,off=1.3,A=m(0,off),C=m(1,off),l2=this.long(off);B.mat(this.ts.gravier+SOLS);
     if(l2){const n=lod?2:4,up=A.norm(0,0,hR,'h'),lim=this.pan(0)-off,a=i=>A.pt(0,-lim*i/n,hR),b=i=>C.pt(0,-lim*i/n,hR),t=[[0,0],[2,0],[2,2],[0,2]];
       const P=A.pt(l2,0,hR);B.quad([P,a(0),b(0),P],up,t);for(let i=0;i<n;i++)B.quad([a(i),a(i+1),b(i+1),b(i)],up,t);}
   }
@@ -110,7 +111,7 @@ class Decor{
     for(let c=0;c<2;c++){const sg=this.sig[c],ax=M.P.rot[c%M.p]||I3(),rep=mul3(ax,avance(k,M.a)),mil=col3(rep,2),q=col3(mul3(rep,droite(k,sg*s)),2),qc=col3(mul3(rep,droite(k,sg*sc)),2),O=[0,0,1];
       const rgs=ja?1:Math.round(M.a/U/.64)*.64/(M.a/U);                                        // un nombre entier de rangs jusqu'au milieu de la rue, où deux pavages se rejoignent
       const uv=p=>{const l=formeDe(k,[1,0,0],ax),f=forme(l,p),d=app3(inv3(k,ax),p);return [asinK(k,f)/U/5.12,(k<0?Math.atanh(Math.max(-.999999,Math.min(.999999,-d[1]/d[2]))):k>0?Math.atan2(-d[1],d[2]):-d[1])/U/5.12*rgs];};
-      const tri=(a,b,c1,d,l,h,g=K_SOL)=>{B.mat(l+100,g);const P=[a,b,c1,d];B.quad(P.map(p=>leve(k,p,h*U)),P.map(p=>up(p)),P.map(uv));};
+      const tri=(a,b,c1,d,l,h,g=K_SOL)=>{B.mat(l+SOLS,g);const P=[a,b,c1,d];B.quad(P.map(p=>leve(k,p,h*U)),P.map(p=>up(p)),P.map(uv));};
       const axe=p=>{const l=app3(inv3(k,ax),p),x=-l[1]/l[2];return k<0?Math.atanh(Math.min(.9999999,x)):k>0?Math.atan2(-l[1],l[2]):x;},coupe=(A,Z)=>{let lo=0,hi=1;if(place)for(let i=0;i<40;i++){const m=(lo+hi)/2;if(axe(lp(A,Z,m))<M.TB+PLACE*U)lo=m;else hi=m;}return lo;},fa=coupe(O,mil),fc=coupe(Pc,qc),ray=(a,b)=>{let lo=0,hi=1;for(let i=0;i<40;i++){const m=(lo+hi)/2;if(dist(k,O,lp(a,b,m))<M.RE)lo=m;else hi=m;}return hi;},tr=rond?ray(Pc,qc):0,bord=(t,D)=>{const C=lp(Pc,qc,t);return rond&&t<tr?lp(C,D,ray(C,D)):C;},nc=N>3?6:2,pas=(i,f)=>place?i<=3?f*i/3:f+(1-f)*(i-3)/(N-3):rond?i<=nc?tr*i/nc:tr+(1-tr)*(i-nc)/(N-nc):i/N;   // la place : des dalles jusqu'aux barrières
       // la chaussée qui mène à un giratoire : des bandes perpendiculaires à la rue, pour que les rangs de pavés restent droits jusqu'au cercle
       if(rond){const Cr=lp(Pc,qc,tr),x0=axe(Cr),nb=N>3?7:2,nv=N>3?3:1,su=t=>col3(mul3(ax,avance(k,t)),2),bd=i=>{if(i<0){const t=M.RE*.6;return [su(t),col3(mul3(mul3(ax,avance(k,t)),droite(k,sg*dist(k,Cr,su(x0)))),2)];}const C=lp(Pc,qc,tr+(1-tr)*i/nb);return [su(axe(C)),C];};
@@ -130,15 +131,15 @@ class Decor{
     if(place)return;
     if(rond){const n=N>3?9:3,R0=M.IL-.02*U,R1=M.RE-.22*U,rg=Math.max(2,Math.round((R1-R0)/U/.6)),rm=Math.round(rg*.45),ray=r=>R0+(R1-R0)*r/rg,z=[[0,0],[1,0],[1,1],[0,1]];
       for(let i=0;i<n;i++){const a=2*Math.PI/M.p*i/n,b=2*Math.PI/M.p*(i+1)/n,an=(r0,r1,uv)=>{const P=[polaire(k,a,r0),polaire(k,b,r0),polaire(k,b,r1),polaire(k,a,r1)];B.quad(P.map(p=>leve(k,p,.015*U)),P.map(up),uv);};
-        B.mat(this.ts.rond+100,K_SOL);for(const [q0,q1,w] of [[0,rm,1],[rm,rg,2]])for(let q=q0;q<q1;q+=N>3?2:9){const e=Math.min(q1,q+(N>3?2:9));an(ray(q),ray(e),[[i/n*w,q/8],[(i+1)/n*w,q/8],[(i+1)/n*w,e/8],[i/n*w,e/8]]);}
+        B.mat(this.ts.rond+SOLS,K_SOL);for(const [q0,q1,w] of [[0,rm,1],[rm,rg,2]])for(let q=q0;q<q1;q+=N>3?2:9){const e=Math.min(q1,q+(N>3?2:9));an(ray(q),ray(e),[[i/n*w,q/8],[(i+1)/n*w,q/8],[(i+1)/n*w,e/8],[i/n*w,e/8]]);}
         B.mat(this.tx.blanc,K_SOL,[120,118,140]);an(R1,M.RE*1.002,z);}
       return;}
-    const r=Math.min(3.2*U,M.s*.8),n=N>3?6:2;for(let i=0;i<n;i++){const a=2*Math.PI/M.p*i/n,b=2*Math.PI/M.p*(i+1)/n;for(const [r0,r1] of N>3?[[0,r*.5],[r*.5,r]]:[[0,r]]){const P=[polaire(k,a,r0),polaire(k,b,r0),polaire(k,b,r1),polaire(k,a,r1)];B.mat((ja?this.ts.dalles:this.ts.rond)+100,ja?K_UNI:K_SOL);const w=M.p*2;B.quad(P.map(p=>leve(k,p,.015*U)),P.map(up),[[a*w/6.2832,r0/U/5.12],[b*w/6.2832,r0/U/5.12],[b*w/6.2832,r1/U/5.12],[a*w/6.2832,r1/U/5.12]]);}}
+    const r=Math.min(3.2*U,M.s*.8),n=N>3?6:2;for(let i=0;i<n;i++){const a=2*Math.PI/M.p*i/n,b=2*Math.PI/M.p*(i+1)/n;for(const [r0,r1] of N>3?[[0,r*.5],[r*.5,r]]:[[0,r]]){const P=[polaire(k,a,r0),polaire(k,b,r0),polaire(k,b,r1),polaire(k,a,r1)];B.mat((ja?this.ts.dalles:this.ts.rond)+SOLS,ja?K_UNI:K_SOL);const w=M.p*2;B.quad(P.map(p=>leve(k,p,.015*U)),P.map(up),[[a*w/6.2832,r0/U/5.12],[b*w/6.2832,r0/U/5.12],[b*w/6.2832,r1/U/5.12],[a*w/6.2832,r1/U/5.12]]);}}
   }
   // l'îlot d'un petit rond-point de village, un secteur à la fois : des dalles de niveau autour d'une horloge, ou un simple dôme de pavés, que les voitures peuvent mordre
   ilot(B,dome){const M=this.M,k=this.k,U=M.U,R=M.IL,n=6,p=(t,r)=>polaire(k,t,r),r1=R-.2*U,H=dome?r=>(DOME*(1-(r/R)**2)+.05)*U:()=>TROT*U,up=b=>hautVec(k,b,0),z=[[0,0],[1,0],[1,1],[0,1]],w=M.p*2/6.2832;
     for(let i=0;i<n;i++){const a=2*Math.PI/M.p*i/n,b=2*Math.PI/M.p*(i+1)/n,an=(r0,r2,uv)=>{const O=[[a,r0],[b,r0],[b,r2],[a,r2]];B.quad(O.map(([t,r])=>leve(k,p(t,r),H(r))),O.map(([t,r])=>up(p(t,r))),uv?O.map(uv):z);};
-      B.mat((dome?this.ts.rond:this.ts.dalles)+100,dome?K_SOL:K_UNI);const uv=dome?([t,r])=>[t*w,r/U/5.12]:([t,r])=>{const q=p(t,r);return [q[0]/U/5.12,q[1]/U/5.12];};an(0,r1*.55,uv);an(r1*.55,r1,uv);
+      B.mat((dome?this.ts.rond:this.ts.dalles)+SOLS,dome?K_SOL:K_UNI);const uv=dome?([t,r])=>[t*w,r/U/5.12]:([t,r])=>{const q=p(t,r);return [q[0]/U/5.12,q[1]/U/5.12];};an(0,r1*.55,uv);an(r1*.55,r1,uv);
       B.mat(this.tx.blanc,K_SOL,[176,173,190]);an(r1,R);
       B.mat(this.tx.blanc,K_UNI,[112,109,128]);B.quad([leve(k,p(a,R),0),leve(k,p(b,R),0),leve(k,p(b,R),H(R)),leve(k,p(a,R),H(R))],plat(col3(mul3(tourne((a+b)/2),avance(k,R)),1)).map(v=>-v),z);}}
   // la barrière de ville française, au milieu de la chaussée : un cadre vert sombre à croix de Saint-André. On passe de part et d'autre.
@@ -212,7 +213,7 @@ class Decor{
     for(const s of [0,1,2,3])for(const e of M.etages)for(const l of [0,1])this.lot(`mai${s}${e}${l}`,(B,m)=>{const h=2.5+(e-3)*.35;
       for(let c=0;c<2;c++){const w=m(c),N=this.nm;B.mat(s===2?T.haief:T.haie,K_FEUILLE);w.face(0,L,0,h,0,[[0,1],[N,1],[N,0],[0,0]]);const l2=this.long(1.1);if(l2){const w2=m(c,1.1),up=w.norm(L/2,0,h,'h'),n=l?1:3;for(let i=0;i<n;i++)B.quad([w.pt(L*i/n,0,h),w.pt(L*(i+1)/n,0,h),w2.pt(l2*(i+1)/n,0,h),w2.pt(l2*i/n,0,h)],up,[[i*2,0],[i*2+2,0],[i*2+2,.4],[i*2,.4]]);B.quad([w2.pt(0,0,0),w2.pt(l2,0,0),w2.pt(l2,0,h),w2.pt(0,0,h)],w2.norm(l2/2,0,0,'-n'),[[0,1],[N,1],[N,0],[0,0]]);}}
       // pelouse derrière les haies
-      const A=m(0),C=m(1),lim=this.pan(0),n=l?2:4;B.mat(this.ts.herbe+100);const up=A.norm(0,0,0,'h');B.quad([A.pt(L,0,.04),A.pt(0,0,.04),C.pt(0,0,.04),A.pt(L,0,.04)],up,[[0,0],[2,0],[2,2],[0,2]]);for(let i=0;i<n;i++){const a=-lim*i/n,b=-lim*(i+1)/n;B.quad([A.pt(0,a,.04),A.pt(0,b,.04),C.pt(0,b,.04),C.pt(0,a,.04)],up,[[0,0],[2,0],[2,2],[0,2]]);}
+      const A=m(0),C=m(1),lim=this.pan(0),n=l?2:4;B.mat(this.ts.herbe+SOLS);const up=A.norm(0,0,0,'h');B.quad([A.pt(L,0,.04),A.pt(0,0,.04),C.pt(0,0,.04),A.pt(L,0,.04)],up,[[0,0],[2,0],[2,2],[0,2]]);for(let i=0;i<n;i++){const a=-lim*i/n,b=-lim*(i+1)/n;B.quad([A.pt(0,a,.04),A.pt(0,b,.04),C.pt(0,b,.04),C.pt(0,a,.04)],up,[[0,0],[2,0],[2,2],[0,2]]);}
       const arbre=(R,H,r)=>{B.mat(T.blanc,K_UNI,[96,68,48]);this.tour(B,R,6,0,H*.5,.2,.13);this.feuillage(B,R,l?6:9,[[H*.32,r*.45],[H*.5,r],[H*.78,r*.8],[H,r*.12]]);};
       const prof=Math.min(5,lim*.6);if(s===0||s===3)arbre(m(0).rep(L*.55,-prof),e===3?7:8.6,2.1);if(s===1)arbre(m(1).rep(L*.35,-prof*.9),6,1.7);
       if(s===3&&!l){const R=m(0,.55).rep(this.long(.55)*.985,0);B.mat(T.haie,K_FEUILLE);this.tour(B,R,8,h,h+.35,.3,.62);this.tour(B,R,8,h+.35,h+.8,.62,.62);this.tour(B,R,8,h+.8,h+1.2,.62,.1);}});
@@ -302,7 +303,7 @@ class Decor{
     for(let qs=0;qs<(ap?3:1);qs++)this.lot('sol'+(qs||''),(B,m)=>{const moq=qs?this.ts['parquet'+qs]:S.moquette;const up=b=>hautVec(k,b,0),lp=(a,b,t)=>pointK(k,[0,1,2].map(i=>a[i]*(1-t)+b[i]*t)),N=4;
       for(let c=0;c<2;c++){const sg=this.sig[c],ax=M.P.rot[c],rep=mul3(ax,avance(k,M.a)),mil=col3(rep,2),q=col3(mul3(rep,droite(k,sg*M.s)),2),O=[0,0,1],uv=p=>[p[0]/U/2.56,p[1]/U/2.56];
         const J=M.encre?[[0,1,1],[.5,1,1],[1,1,1]]:me?[[0,1,.84],[.34,1,1],[.68,.94,1],[1,.68,.7]]:[[0,1,1],[.45,1,1],[.8,.88,.9],[1,.56,.66]];   // du milieu à la paroi : place, clarté du sol, clarté du plafond (l'ombre de contact au pied et en haut des murs)
-        for(let i=0;i<N;i++)for(let j=0;j<J.length-1;j++){const [b0,s0,h0]=J[j],[b1,s1,h1]=J[j+1],f=(a,b)=>lp(lp(O,mil,a),lp(M.P0,q,a),b),P=[f(i/N,b0),f((i+1)/N,b0),f((i+1)/N,b1),f(i/N,b1)],cl=(a,b)=>[a,a,b,b].map(v=>{v=Math.round(255*v);return [v,v,v];});B.mat(moq+100,K_SOL);B.quad(P.map(p=>leve(k,p,0)),P.map(up),P.map(uv),cl(s0,s1));if(me)continue;B.mat(S.plafond+100);B.quad(P.map(p=>leve(k,p,HM*U)),P.map(p=>up(p).map(t=>-t)),P.map(uv),cl(h0,h1));}}
+        for(let i=0;i<N;i++)for(let j=0;j<J.length-1;j++){const [b0,s0,h0]=J[j],[b1,s1,h1]=J[j+1],f=(a,b)=>lp(lp(O,mil,a),lp(M.P0,q,a),b),P=[f(i/N,b0),f((i+1)/N,b0),f((i+1)/N,b1),f(i/N,b1)],cl=(a,b)=>[a,a,b,b].map(v=>{v=Math.round(255*v);return [v,v,v];});B.mat(moq+SOLS,K_SOL);B.quad(P.map(p=>leve(k,p,0)),P.map(up),P.map(uv),cl(s0,s1));if(me)continue;B.mat(S.plafond+SOLS);B.quad(P.map(p=>leve(k,p,HM*U)),P.map(p=>up(p).map(t=>-t)),P.map(uv),cl(h0,h1));}}
       if(me){   // la voûte carrelée : une demi-ellipse d'un mur à l'autre ; au carrefour les trois berceaux se coupent en arêtes
         const sm=M.s/U,cv=x['cvoute'+d2],arc=[0];for(let j=1;j<VB.length;j++)arc.push(arc[j-1]+Math.hypot((VB[j]-VB[j-1])*sm,voute(VB[j])-voute(VB[j-1])));
         for(let c=0;c<2;c++){const ax=M.P.rot[c],ia=inv3(k,ax),q=col3(mul3(mul3(ax,avance(k,M.a)),droite(k,this.sig[c]*M.s)),2),mil=col3(mul3(ax,avance(k,M.a)),2),O=[0,0,1],n=6;

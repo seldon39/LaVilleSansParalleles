@@ -487,6 +487,7 @@ function peintMurs(){
   add('mverte',T=>{carr(T);T.r(10,8,44,72,[24,54,40]).r(13,12,38,68,[46,150,92],0,0,90).r(31,12,2,68,[24,84,54]);for(const X of [16,35])T.r(X,20,12,24,VERRE,0,0,220);T.r(28,48,2,6,[250,230,140],0,0,255).r(34,48,2,6,[250,230,140],0,0,255).r(14,1,36,8,[16,54,34],0,255,0).r(17,3,30,4,[190,255,210],0,255,0);});
   for(const k in n)if(/^(aff|por)/.test(k))FINS[k]=(x,y)=>.97+grain(x,y,87)*.05;
   for(const k in n)L[n[k]]=double(L[n[k]],k in FINS?FINS[k]:finMur);
+  if(L.length>SOLS)throw new Error('trop de textures de murs : '+L.length);
   return {L,n};
 }
 function peintSols(){
@@ -511,6 +512,7 @@ function peintSols(){
     rond=(x,y)=>{const l=y>>4,X=(x+(l&1)*8)&15,Y=y&15,b=hache(l,(x+(l&1)*8)>>4,2);if(X===15||Y===15)return [34,36,50];return ton([104,106,128],.72+(b%7)*.06+(Y<=1||X<=1?.15:0)-(Y>=13?.14:0)+(grain(x,y,76)-.5)*.10);},
     F={paves:pave,dalles:dalle,rond:rond,herbe:(x,y)=>.86+(hache(x,y>>2,77)%9)*.03,allee:(x,y)=>.88+grain(x,y,78)*.22-(grain(x>>1,y>>1,79)<.05?.16:0)};
   for(const k in n)L[n[k]]=double(L[n[k]],F[k]||((x,y)=>.95+grain(x,y,80)*.09));
+  if(L.length>255-SOLS)throw new Error('trop de textures de sols : '+L.length);
   return {L,n};
 }
 
@@ -519,6 +521,7 @@ function peintSols(){
 // Maillages. Chaque sommet porte un point et une normale de l'espace courbe à trois dimensions,
 // en coordonnées (x, y, z, w) : y est la hauteur. Un point du sol b monté de h est (C(h)·b, S(h)).
 // ---------------------------------------------------------------------------------------------
+const SOLS=200;                                                                              // une couche de texture à partir de 200 est un sol ; en dessous, un mur ou un objet
 const K_FACADE=0,K_UNI=1,K_SOL=2,K_LAMPE=3,K_FEU=4,K_PLAQUE=5,K_ENCRE=6,K_FEUILLE=7,K_SPRITE=8,K_ENSEIGNE=9,K_PORTE=10;                                       // K_PORTE : les vieilles portes des couloirs, qui gardent la lumière et la palette ambrées
 class Maille{
   constructor(M){this.M=M;this.f=[];this.n=0;this.c=[255,255,255];this.l=0;this.g=K_UNI;}
@@ -616,7 +619,7 @@ class Decor{
       if(!lod){B.mat(T.pignon);const u=.5;w.boite(u,u+.9,-3,-2.2,hR,hR+1.3);B.mat(T.blanc,K_UNI,[150,84,60]);for(const d of [.15,.5])w.boite(u+d,u+d+.22,-2.75,-2.5,hR+1.3,hR+1.75);}
     }
     // terrasse
-    const hR=H+2.3,off=1.3,A=m(0,off),C=m(1,off),l2=this.long(off);B.mat(this.ts.gravier+100);
+    const hR=H+2.3,off=1.3,A=m(0,off),C=m(1,off),l2=this.long(off);B.mat(this.ts.gravier+SOLS);
     if(l2){const n=lod?2:4,up=A.norm(0,0,hR,'h'),lim=this.pan(0)-off,a=i=>A.pt(0,-lim*i/n,hR),b=i=>C.pt(0,-lim*i/n,hR),t=[[0,0],[2,0],[2,2],[0,2]];
       const P=A.pt(l2,0,hR);B.quad([P,a(0),b(0),P],up,t);for(let i=0;i<n;i++)B.quad([a(i),a(i+1),b(i+1),b(i)],up,t);}
   }
@@ -627,7 +630,7 @@ class Decor{
     for(let c=0;c<2;c++){const sg=this.sig[c],ax=M.P.rot[c%M.p]||I3(),rep=mul3(ax,avance(k,M.a)),mil=col3(rep,2),q=col3(mul3(rep,droite(k,sg*s)),2),qc=col3(mul3(rep,droite(k,sg*sc)),2),O=[0,0,1];
       const rgs=ja?1:Math.round(M.a/U/.64)*.64/(M.a/U);                                        // un nombre entier de rangs jusqu'au milieu de la rue, où deux pavages se rejoignent
       const uv=p=>{const l=formeDe(k,[1,0,0],ax),f=forme(l,p),d=app3(inv3(k,ax),p);return [asinK(k,f)/U/5.12,(k<0?Math.atanh(Math.max(-.999999,Math.min(.999999,-d[1]/d[2]))):k>0?Math.atan2(-d[1],d[2]):-d[1])/U/5.12*rgs];};
-      const tri=(a,b,c1,d,l,h,g=K_SOL)=>{B.mat(l+100,g);const P=[a,b,c1,d];B.quad(P.map(p=>leve(k,p,h*U)),P.map(p=>up(p)),P.map(uv));};
+      const tri=(a,b,c1,d,l,h,g=K_SOL)=>{B.mat(l+SOLS,g);const P=[a,b,c1,d];B.quad(P.map(p=>leve(k,p,h*U)),P.map(p=>up(p)),P.map(uv));};
       const axe=p=>{const l=app3(inv3(k,ax),p),x=-l[1]/l[2];return k<0?Math.atanh(Math.min(.9999999,x)):k>0?Math.atan2(-l[1],l[2]):x;},coupe=(A,Z)=>{let lo=0,hi=1;if(place)for(let i=0;i<40;i++){const m=(lo+hi)/2;if(axe(lp(A,Z,m))<M.TB+PLACE*U)lo=m;else hi=m;}return lo;},fa=coupe(O,mil),fc=coupe(Pc,qc),ray=(a,b)=>{let lo=0,hi=1;for(let i=0;i<40;i++){const m=(lo+hi)/2;if(dist(k,O,lp(a,b,m))<M.RE)lo=m;else hi=m;}return hi;},tr=rond?ray(Pc,qc):0,bord=(t,D)=>{const C=lp(Pc,qc,t);return rond&&t<tr?lp(C,D,ray(C,D)):C;},nc=N>3?6:2,pas=(i,f)=>place?i<=3?f*i/3:f+(1-f)*(i-3)/(N-3):rond?i<=nc?tr*i/nc:tr+(1-tr)*(i-nc)/(N-nc):i/N;   // la place : des dalles jusqu'aux barrières
       // la chaussée qui mène à un giratoire : des bandes perpendiculaires à la rue, pour que les rangs de pavés restent droits jusqu'au cercle
       if(rond){const Cr=lp(Pc,qc,tr),x0=axe(Cr),nb=N>3?7:2,nv=N>3?3:1,su=t=>col3(mul3(ax,avance(k,t)),2),bd=i=>{if(i<0){const t=M.RE*.6;return [su(t),col3(mul3(mul3(ax,avance(k,t)),droite(k,sg*dist(k,Cr,su(x0)))),2)];}const C=lp(Pc,qc,tr+(1-tr)*i/nb);return [su(axe(C)),C];};
@@ -647,15 +650,15 @@ class Decor{
     if(place)return;
     if(rond){const n=N>3?9:3,R0=M.IL-.02*U,R1=M.RE-.22*U,rg=Math.max(2,Math.round((R1-R0)/U/.6)),rm=Math.round(rg*.45),ray=r=>R0+(R1-R0)*r/rg,z=[[0,0],[1,0],[1,1],[0,1]];
       for(let i=0;i<n;i++){const a=2*Math.PI/M.p*i/n,b=2*Math.PI/M.p*(i+1)/n,an=(r0,r1,uv)=>{const P=[polaire(k,a,r0),polaire(k,b,r0),polaire(k,b,r1),polaire(k,a,r1)];B.quad(P.map(p=>leve(k,p,.015*U)),P.map(up),uv);};
-        B.mat(this.ts.rond+100,K_SOL);for(const [q0,q1,w] of [[0,rm,1],[rm,rg,2]])for(let q=q0;q<q1;q+=N>3?2:9){const e=Math.min(q1,q+(N>3?2:9));an(ray(q),ray(e),[[i/n*w,q/8],[(i+1)/n*w,q/8],[(i+1)/n*w,e/8],[i/n*w,e/8]]);}
+        B.mat(this.ts.rond+SOLS,K_SOL);for(const [q0,q1,w] of [[0,rm,1],[rm,rg,2]])for(let q=q0;q<q1;q+=N>3?2:9){const e=Math.min(q1,q+(N>3?2:9));an(ray(q),ray(e),[[i/n*w,q/8],[(i+1)/n*w,q/8],[(i+1)/n*w,e/8],[i/n*w,e/8]]);}
         B.mat(this.tx.blanc,K_SOL,[120,118,140]);an(R1,M.RE*1.002,z);}
       return;}
-    const r=Math.min(3.2*U,M.s*.8),n=N>3?6:2;for(let i=0;i<n;i++){const a=2*Math.PI/M.p*i/n,b=2*Math.PI/M.p*(i+1)/n;for(const [r0,r1] of N>3?[[0,r*.5],[r*.5,r]]:[[0,r]]){const P=[polaire(k,a,r0),polaire(k,b,r0),polaire(k,b,r1),polaire(k,a,r1)];B.mat((ja?this.ts.dalles:this.ts.rond)+100,ja?K_UNI:K_SOL);const w=M.p*2;B.quad(P.map(p=>leve(k,p,.015*U)),P.map(up),[[a*w/6.2832,r0/U/5.12],[b*w/6.2832,r0/U/5.12],[b*w/6.2832,r1/U/5.12],[a*w/6.2832,r1/U/5.12]]);}}
+    const r=Math.min(3.2*U,M.s*.8),n=N>3?6:2;for(let i=0;i<n;i++){const a=2*Math.PI/M.p*i/n,b=2*Math.PI/M.p*(i+1)/n;for(const [r0,r1] of N>3?[[0,r*.5],[r*.5,r]]:[[0,r]]){const P=[polaire(k,a,r0),polaire(k,b,r0),polaire(k,b,r1),polaire(k,a,r1)];B.mat((ja?this.ts.dalles:this.ts.rond)+SOLS,ja?K_UNI:K_SOL);const w=M.p*2;B.quad(P.map(p=>leve(k,p,.015*U)),P.map(up),[[a*w/6.2832,r0/U/5.12],[b*w/6.2832,r0/U/5.12],[b*w/6.2832,r1/U/5.12],[a*w/6.2832,r1/U/5.12]]);}}
   }
   // l'îlot d'un petit rond-point de village, un secteur à la fois : des dalles de niveau autour d'une horloge, ou un simple dôme de pavés, que les voitures peuvent mordre
   ilot(B,dome){const M=this.M,k=this.k,U=M.U,R=M.IL,n=6,p=(t,r)=>polaire(k,t,r),r1=R-.2*U,H=dome?r=>(DOME*(1-(r/R)**2)+.05)*U:()=>TROT*U,up=b=>hautVec(k,b,0),z=[[0,0],[1,0],[1,1],[0,1]],w=M.p*2/6.2832;
     for(let i=0;i<n;i++){const a=2*Math.PI/M.p*i/n,b=2*Math.PI/M.p*(i+1)/n,an=(r0,r2,uv)=>{const O=[[a,r0],[b,r0],[b,r2],[a,r2]];B.quad(O.map(([t,r])=>leve(k,p(t,r),H(r))),O.map(([t,r])=>up(p(t,r))),uv?O.map(uv):z);};
-      B.mat((dome?this.ts.rond:this.ts.dalles)+100,dome?K_SOL:K_UNI);const uv=dome?([t,r])=>[t*w,r/U/5.12]:([t,r])=>{const q=p(t,r);return [q[0]/U/5.12,q[1]/U/5.12];};an(0,r1*.55,uv);an(r1*.55,r1,uv);
+      B.mat((dome?this.ts.rond:this.ts.dalles)+SOLS,dome?K_SOL:K_UNI);const uv=dome?([t,r])=>[t*w,r/U/5.12]:([t,r])=>{const q=p(t,r);return [q[0]/U/5.12,q[1]/U/5.12];};an(0,r1*.55,uv);an(r1*.55,r1,uv);
       B.mat(this.tx.blanc,K_SOL,[176,173,190]);an(r1,R);
       B.mat(this.tx.blanc,K_UNI,[112,109,128]);B.quad([leve(k,p(a,R),0),leve(k,p(b,R),0),leve(k,p(b,R),H(R)),leve(k,p(a,R),H(R))],plat(col3(mul3(tourne((a+b)/2),avance(k,R)),1)).map(v=>-v),z);}}
   // la barrière de ville française, au milieu de la chaussée : un cadre vert sombre à croix de Saint-André. On passe de part et d'autre.
@@ -729,7 +732,7 @@ class Decor{
     for(const s of [0,1,2,3])for(const e of M.etages)for(const l of [0,1])this.lot(`mai${s}${e}${l}`,(B,m)=>{const h=2.5+(e-3)*.35;
       for(let c=0;c<2;c++){const w=m(c),N=this.nm;B.mat(s===2?T.haief:T.haie,K_FEUILLE);w.face(0,L,0,h,0,[[0,1],[N,1],[N,0],[0,0]]);const l2=this.long(1.1);if(l2){const w2=m(c,1.1),up=w.norm(L/2,0,h,'h'),n=l?1:3;for(let i=0;i<n;i++)B.quad([w.pt(L*i/n,0,h),w.pt(L*(i+1)/n,0,h),w2.pt(l2*(i+1)/n,0,h),w2.pt(l2*i/n,0,h)],up,[[i*2,0],[i*2+2,0],[i*2+2,.4],[i*2,.4]]);B.quad([w2.pt(0,0,0),w2.pt(l2,0,0),w2.pt(l2,0,h),w2.pt(0,0,h)],w2.norm(l2/2,0,0,'-n'),[[0,1],[N,1],[N,0],[0,0]]);}}
       // pelouse derrière les haies
-      const A=m(0),C=m(1),lim=this.pan(0),n=l?2:4;B.mat(this.ts.herbe+100);const up=A.norm(0,0,0,'h');B.quad([A.pt(L,0,.04),A.pt(0,0,.04),C.pt(0,0,.04),A.pt(L,0,.04)],up,[[0,0],[2,0],[2,2],[0,2]]);for(let i=0;i<n;i++){const a=-lim*i/n,b=-lim*(i+1)/n;B.quad([A.pt(0,a,.04),A.pt(0,b,.04),C.pt(0,b,.04),C.pt(0,a,.04)],up,[[0,0],[2,0],[2,2],[0,2]]);}
+      const A=m(0),C=m(1),lim=this.pan(0),n=l?2:4;B.mat(this.ts.herbe+SOLS);const up=A.norm(0,0,0,'h');B.quad([A.pt(L,0,.04),A.pt(0,0,.04),C.pt(0,0,.04),A.pt(L,0,.04)],up,[[0,0],[2,0],[2,2],[0,2]]);for(let i=0;i<n;i++){const a=-lim*i/n,b=-lim*(i+1)/n;B.quad([A.pt(0,a,.04),A.pt(0,b,.04),C.pt(0,b,.04),C.pt(0,a,.04)],up,[[0,0],[2,0],[2,2],[0,2]]);}
       const arbre=(R,H,r)=>{B.mat(T.blanc,K_UNI,[96,68,48]);this.tour(B,R,6,0,H*.5,.2,.13);this.feuillage(B,R,l?6:9,[[H*.32,r*.45],[H*.5,r],[H*.78,r*.8],[H,r*.12]]);};
       const prof=Math.min(5,lim*.6);if(s===0||s===3)arbre(m(0).rep(L*.55,-prof),e===3?7:8.6,2.1);if(s===1)arbre(m(1).rep(L*.35,-prof*.9),6,1.7);
       if(s===3&&!l){const R=m(0,.55).rep(this.long(.55)*.985,0);B.mat(T.haie,K_FEUILLE);this.tour(B,R,8,h,h+.35,.3,.62);this.tour(B,R,8,h+.35,h+.8,.62,.62);this.tour(B,R,8,h+.8,h+1.2,.62,.1);}});
@@ -819,7 +822,7 @@ class Decor{
     for(let qs=0;qs<(ap?3:1);qs++)this.lot('sol'+(qs||''),(B,m)=>{const moq=qs?this.ts['parquet'+qs]:S.moquette;const up=b=>hautVec(k,b,0),lp=(a,b,t)=>pointK(k,[0,1,2].map(i=>a[i]*(1-t)+b[i]*t)),N=4;
       for(let c=0;c<2;c++){const sg=this.sig[c],ax=M.P.rot[c],rep=mul3(ax,avance(k,M.a)),mil=col3(rep,2),q=col3(mul3(rep,droite(k,sg*M.s)),2),O=[0,0,1],uv=p=>[p[0]/U/2.56,p[1]/U/2.56];
         const J=M.encre?[[0,1,1],[.5,1,1],[1,1,1]]:me?[[0,1,.84],[.34,1,1],[.68,.94,1],[1,.68,.7]]:[[0,1,1],[.45,1,1],[.8,.88,.9],[1,.56,.66]];   // du milieu à la paroi : place, clarté du sol, clarté du plafond (l'ombre de contact au pied et en haut des murs)
-        for(let i=0;i<N;i++)for(let j=0;j<J.length-1;j++){const [b0,s0,h0]=J[j],[b1,s1,h1]=J[j+1],f=(a,b)=>lp(lp(O,mil,a),lp(M.P0,q,a),b),P=[f(i/N,b0),f((i+1)/N,b0),f((i+1)/N,b1),f(i/N,b1)],cl=(a,b)=>[a,a,b,b].map(v=>{v=Math.round(255*v);return [v,v,v];});B.mat(moq+100,K_SOL);B.quad(P.map(p=>leve(k,p,0)),P.map(up),P.map(uv),cl(s0,s1));if(me)continue;B.mat(S.plafond+100);B.quad(P.map(p=>leve(k,p,HM*U)),P.map(p=>up(p).map(t=>-t)),P.map(uv),cl(h0,h1));}}
+        for(let i=0;i<N;i++)for(let j=0;j<J.length-1;j++){const [b0,s0,h0]=J[j],[b1,s1,h1]=J[j+1],f=(a,b)=>lp(lp(O,mil,a),lp(M.P0,q,a),b),P=[f(i/N,b0),f((i+1)/N,b0),f((i+1)/N,b1),f(i/N,b1)],cl=(a,b)=>[a,a,b,b].map(v=>{v=Math.round(255*v);return [v,v,v];});B.mat(moq+SOLS,K_SOL);B.quad(P.map(p=>leve(k,p,0)),P.map(up),P.map(uv),cl(s0,s1));if(me)continue;B.mat(S.plafond+SOLS);B.quad(P.map(p=>leve(k,p,HM*U)),P.map(p=>up(p).map(t=>-t)),P.map(uv),cl(h0,h1));}}
       if(me){   // la voûte carrelée : une demi-ellipse d'un mur à l'autre ; au carrefour les trois berceaux se coupent en arêtes
         const sm=M.s/U,cv=x['cvoute'+d2],arc=[0];for(let j=1;j<VB.length;j++)arc.push(arc[j-1]+Math.hypot((VB[j]-VB[j-1])*sm,voute(VB[j])-voute(VB[j-1])));
         for(let c=0;c<2;c++){const ax=M.P.rot[c],ia=inv3(k,ax),q=col3(mul3(mul3(ax,avance(k,M.a)),droite(k,this.sig[c]*M.s)),2),mil=col3(mul3(ax,avance(k,M.a)),2),O=[0,0,1],n=6;
@@ -911,7 +914,7 @@ void main(){
  if(kind==${K_PLAQUE}){a=vec4(texture(uPl,vec2(vUV.x,vUV.y)*vec2(.5,1./32.)+vT.xy).rgb,0.);b=vec4(0,.3,0,1);}
  else if(kind==${K_SPRITE}){vec2 k=(floor(gl_FragCoord.xy/uBloc)+.5)*uBloc-gl_FragCoord.xy;a=texture(uSp,vUV+dFdx(vUV)*k.x+dFdy(vUV)*k.y);   // les personnages gardent un grain de 320 x 256
   if(a.a<.3)discard;b=vec4(0,.1,0,a.a<.9?1.:0.);b.a=b.a;}
- else if(l>=100){vec3 t=vec3(vUV,float(l-100));if(uJoint.w>0.&&(l==int(uJoint.y)||l==int(uJoint.z))){vec2 q=vMod.xz/vMod.w;t.xy=vec2(vT.x*q.x+vT.y*q.y,vT.x*q.y-vT.y*q.x)*uJoint.w;}   // pièces à quatre portes : la texture est posée dans le disque de Klein de la pièce entière
+ else if(l>=${SOLS}){vec3 t=vec3(vUV,float(l-${SOLS}));if(uJoint.w>0.&&(l==int(uJoint.y)||l==int(uJoint.z))){vec2 q=vMod.xz/vMod.w;t.xy=vec2(vT.x*q.x+vT.y*q.y,vT.x*q.y-vT.y*q.x)*uJoint.w;}   // pièces à quatre portes : la texture est posée dans le disque de Klein de la pièce entière
  a=texture(uSA,t);b=texture(uSB,t);}else{vec3 t=vec3(vUV,float(l));a=texture(uA,t);b=texture(uB,t);}
  if(b.b>.5)discard;
  bool encre=kind==${K_SPRITE};
@@ -925,7 +928,7 @@ void main(){
  if(kind==${K_FEUILLE})c*=vT.rgb;
  vec3 am=uAmb;if(kind==${K_FACADE}||kind==${K_FEUILLE})am=mix(uAmb,vec3(dot(uAmb,vec3(.33))),mix(.72,.3,uDel))*mix(1.75,1.55,uDel);                 // la nuit bleuit la rue, mais une façade garde sa couleur, même loin d'une lampe
  vec3 L=am*(.72+.28*n.y)*(1.-uCon);L+=(1.-uCon)*uLune*max(0.,dot(n.xyz,normalize(vec3(.35,.8,.3))));
- bool sol=l>=100||kind==${K_SOL};if(uCon>.5&&l>=100)c*=l==uPav.x||l==uPav.y?vec3(.72,.75,.95):vec3(.77,.77,.90);
+ bool sol=l>=${SOLS}||kind==${K_SOL};if(uCon>.5&&l>=${SOLS})c*=l==uPav.x||l==uPav.y?vec3(.72,.75,.95):vec3(.77,.77,.90);
  // le métro : la lumière d'une section anormale (éteinte, rouge, rosée) ne s'arrête pas au bord de sa salle, elle se fond sur quelques mètres dans le sas
  vec3 at=vec3(1.);float hl=vL.x;if(uMet>.5&&uNZ>0){for(int i=0;i<3;i++){if(i>=uNZ)break;if((int(vL.y+.5)>>i&1)==0)continue;vec4 D=uZP[i]-p;float x=sqrt(max(1e-9,dot(D.xyz,D.xyz)+uK*D.w*D.w))*.5,m=(uK<0.?2.*asinh(x):uK>0.?2.*asin(min(1.,x)):2.*x)*uR;at*=mix(uZC[i].rgb,vec3(1.),smoothstep(uZC[i].w-2.5,uZC[i].w+4.8,m));}
   float lz=max(at.r,max(at.g,at.b));hl*=lz;at/=lz;}
@@ -934,18 +937,18 @@ void main(){
  for(int i=0;i<6;i++){if(i>=uNL)break;if(i<uNP&&vL.y>.5&&int(vL.y+.5)!=i+1)continue;L+=lampe(p,n,uLP[i],uLC[i].rgb,uLC[i].w,uLQ[i]);}
  {float q=d/uMain.w;if(q<1.)L+=uMain.rgb*(uMet>.5?.16:uJau>.5&&kind!=${K_PORTE}?.4:mix(1.,.12,uCon))*(1.-q*q)*(1.-q*q)*(.35+.65*max(0.,-dot(n.xyz,normalize(p.xyz))));}
  bool vieux=uJau>.5&&kind==${K_PORTE};float creux=0.;
- if(uDem>0.){vec4 D=vLp[0]-p;float x=sqrt(max(1e-9,dot(D.xyz,D.xyz)+uK*D.w*D.w))*.5,m=(uK<0.?2.*asinh(x):uK>0.?2.*asin(min(1.,x)):2.*x)*uR/uDem;creux=smoothstep(.42,1.03,m);if(l<100&&vT.w>.35)creux*=vieux?0.:.45;}   // 0 sous le plafonnier, 1 à mi-chemin de la lampe suivante : les deux moitiés du couloir se rejoignent sur la même ombre. Le mur d'une porte en prend moins, et la porte pas du tout
+ if(uDem>0.){vec4 D=vLp[0]-p;float x=sqrt(max(1e-9,dot(D.xyz,D.xyz)+uK*D.w*D.w))*.5,m=(uK<0.?2.*asinh(x):uK>0.?2.*asin(min(1.,x)):2.*x)*uR/uDem;creux=smoothstep(.42,1.03,m);if(l<${SOLS}&&vT.w>.35)creux*=vieux?0.:.45;}   // 0 sous le plafonnier, 1 à mi-chemin de la lampe suivante : les deux moitiés du couloir se rejoignent sur la même ombre. Le mur d'une porte en prend moins, et la porte pas du tout
  if(uJau>.5&&!vieux){   // les couloirs : une pénombre permanente et une nappe chaude sous chaque plafonnier ; quand il lâche, seule la nappe s'éteint. Sept tons, posés par touches (grain peint sur les murs, il ne glisse pas quand on marche)
-  float lu=max(0.,dot(L-am*(.72+.28*n.y),vec3(.3,.45,.25))),lo=1.-smoothstep(.5,1.3,d/uR);vec2 z=vUV*vec2(128.,l>=100?128.:160.);
-  float t=1.3-1.2*creux+5.6*(1.-exp(-(l>=100?2.7:2.6)*lu))+(bruit(vUV*vec2(3.1,2.3)+3.)*.65+bruit(vUV*vec2(8.,6.)+11.)*.35-.5)*1.7*lo+((ha(floor(z))-.5)*.85+(ha(floor(z*.5)+7.)-.5)*.35)*lo;
-  L=(kind==${K_UNI}||l>=100?TJ[int(clamp(t,0.,6.))]:vec3(kind==${K_ENSEIGNE}?1.08:.72+.5*(1.-exp(-lu))));if(kind==${K_UNI}&&l<100)L*=vT.rgb;
+  float lu=max(0.,dot(L-am*(.72+.28*n.y),vec3(.3,.45,.25))),lo=1.-smoothstep(.5,1.3,d/uR);vec2 z=vUV*vec2(128.,l>=${SOLS}?128.:160.);
+  float t=1.3-1.2*creux+5.6*(1.-exp(-(l>=${SOLS}?2.7:2.6)*lu))+(bruit(vUV*vec2(3.1,2.3)+3.)*.65+bruit(vUV*vec2(8.,6.)+11.)*.35-.5)*1.7*lo+((ha(floor(z))-.5)*.85+(ha(floor(z*.5)+7.)-.5)*.35)*lo;
+  L=(kind==${K_UNI}||l>=${SOLS}?TJ[int(clamp(t,0.,6.))]:vec3(kind==${K_ENSEIGNE}?1.08:.72+.5*(1.-exp(-lu))));if(kind==${K_UNI}&&l<${SOLS})L*=vT.rgb;
   if(kind==${K_SOL})L=vec3(.90+.06*float(min(int(clamp(t*.8,0.,6.)),4)));}   // la moquette, gris sombre tirant sur le brun, reçoit une nappe discrète
- if(uJau>.5&&kind!=${K_ENSEIGNE}&&kind!=${K_LAMPE}&&kind!=${K_FEU}&&kind!=${K_PLAQUE}){L*=1.-(vieux?.32:.37)*creux;if(kind==${K_UNI}&&l<100)L*=1.-.24*(1.-smoothstep(.0,.13,vUV.y));}
+ if(uJau>.5&&kind!=${K_ENSEIGNE}&&kind!=${K_LAMPE}&&kind!=${K_FEU}&&kind!=${K_PLAQUE}){L*=1.-(vieux?.32:.37)*creux;if(kind==${K_UNI}&&l<${SOLS})L*=1.-.24*(1.-smoothstep(.0,.13,vUV.y));}
  if(uCon>.5&&!encre){float s=0.;if(e>0.)for(int i=0;i<3;i++)s=max(s,pres(p,vLp[i],vL.z,uQp));s*=e*(uStyle>1.5?.5:1.);float tr=bay4(gl_FragCoord.xy/uBloc)*.7;
-  if(sol){float q=floor((.2+.8*s)*15.+.5+tr)/15.;L=L*.22+(.38+.5*q)*uTeinte+vec3(1.,.765,.416)*max(0.,q-.2)*(l<100?.75:1.75);}
+  if(sol){float q=floor((.2+.8*s)*15.+.5+tr)/15.;L=L*.22+(.38+.5*q)*uTeinte+vec3(1.,.765,.416)*max(0.,q-.2)*(l<${SOLS}?.75:1.75);}
   else{float q=step(0.,dot(n.xyz,vec3(.35,.3,.3)))+4.4*s;int i=int(clamp(floor(q+.5+tr),0.,5.));L=L*.22+FL[i]*mix(uTeinte,vec3(1.),float(i)/5.);}}
  if(uMet>.5&&kind!=${K_FEU}&&kind!=${K_LAMPE}&&kind!=${K_PLAQUE}){   // le métro : deux lignes de tubes éclairent d'un bout à l'autre ; les murs sont vifs à hauteur d'homme, plus gris en bas et au-dessus des rampes, le plafond reste dans l'ombre
-  float al=min(1.,e),h=(1.-vUV.y)*2.8,x=(h-1.95)/1.05,pr=kind==${K_FACADE}?(.40+.44*exp(-x*x))*(1.-.42*smoothstep(2.42,2.72,h)):kind==${K_SOL}?.72:l>=100?.40:mix(.74,.98,smoothstep(0.,.5,-n.y));
+  float al=min(1.,e),h=(1.-vUV.y)*2.8,x=(h-1.95)/1.05,pr=kind==${K_FACADE}?(.40+.44*exp(-x*x))*(1.-.42*smoothstep(2.42,2.72,h)):kind==${K_SOL}?.72:l>=${SOLS}?.40:mix(.74,.98,smoothstep(0.,.5,-n.y));
   L=(uLampe*al*pr*(1.-.14*creux)+am*(.32+.22*(1.-al)))*at+max(vec3(0.),L-am*(.72+.28*n.y))*.85;if(encre)L*=.9;
   float rz=smoothstep(.3,.6,1.-at.g);if(rz>0.)L*=mix(1.,kind==${K_FACADE}?mix(.82,1.12,smoothstep(.1,2.6,h)):kind==${K_SOL}?1.15:n.y<-.02?mix(.8,1.45,clamp((vC.r-.92)/.08,0.,1.)):1.,rz);}      // lampes rouges : un peu plus de lumière près des tubes ; la matière (joints, biseaux, affiches) reste lisible
  if(uDem>0.&&uJau<.5&&uMet<.5&&kind!=${K_FEU}&&kind!=${K_LAMPE}&&kind!=${K_PLAQUE}){   // métro et appartement : la lumière sature en douceur (on garde les joints du carrelage au pied des lampes), puis se creuse entre deux plafonniers
@@ -1102,10 +1105,10 @@ class Rendu{
       gl.bindFramebuffer(gl.FRAMEBUFFER,fb.f);gl.viewport(0,0,fb.w,fb.h);gl.clearColor(...M.brume.map(v=>v/255),0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);if(mi){gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,fb.w,this.ciseau);}
       gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.useProgram(pg.p);tex();gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,mi?this.pl:this.fb[1].t);
       gl.uniform1i(u.uA,0);gl.uniform1i(u.uB,1);gl.uniform1i(u.uSA,2);gl.uniform1i(u.uSB,3);gl.uniform1i(u.uPl,4);gl.uniform1i(u.uRef,5);gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,this.sp);gl.uniform1i(u.uSp,6);
-      gl.uniform4fv(u.uF,uF);gl.uniform4fv(u.uLa,LA);gl.uniform1i(u.uNA,PL?3:1);gl.uniform1f(u.uFo,PL?1.55:(M.habit||'').startsWith('metro')?1.95:M.habit==='appart'?1.75:2.5);gl.uniform1f(u.uDel,PL&&st!=='envers'?1:0);gl.uniform1f(u.uCon,con);gl.uniform1f(u.uJau,jau);gl.uniform1f(u.uDem,st==='couloirs'&&!M.encre?M.a*M.R*1.02:0);gl.uniform1i(u.uNP,S.feuxP||0);gl.uniform1f(u.uCr,.24);gl.uniform1f(u.uMet,(M.habit||'').startsWith('metro')?1:0);gl.uniform2i(u.uPav,100+this.D.ts.paves,100+this.D.ts.rond);{const v=[44,54,98],m=(M.amb[0]+M.amb[1]+M.amb[2])/3,cl=Math.min(1.12,Math.pow(m/65.3,.5))*(S.noir?.62:1);gl.uniform3fv(u.uTeinte,M.amb.map((a,i)=>st==='envers'?1:Math.pow(a/m/(v[i]/65.3),.75)*cl));}gl.uniform1f(u.uK,k);gl.uniform1f(u.uR,M.R);gl.uniform1f(u.uT,S.t%1000);gl.uniform1f(u.uMiroir,mi?1:0);
+      gl.uniform4fv(u.uF,uF);gl.uniform4fv(u.uLa,LA);gl.uniform1i(u.uNA,PL?3:1);gl.uniform1f(u.uFo,PL?1.55:(M.habit||'').startsWith('metro')?1.95:M.habit==='appart'?1.75:2.5);gl.uniform1f(u.uDel,PL&&st!=='envers'?1:0);gl.uniform1f(u.uCon,con);gl.uniform1f(u.uJau,jau);gl.uniform1f(u.uDem,st==='couloirs'&&!M.encre?M.a*M.R*1.02:0);gl.uniform1i(u.uNP,S.feuxP||0);gl.uniform1f(u.uCr,.24);gl.uniform1f(u.uMet,(M.habit||'').startsWith('metro')?1:0);gl.uniform2i(u.uPav,SOLS+this.D.ts.paves,SOLS+this.D.ts.rond);{const v=[44,54,98],m=(M.amb[0]+M.amb[1]+M.amb[2])/3,cl=Math.min(1.12,Math.pow(m/65.3,.5))*(S.noir?.62:1);gl.uniform3fv(u.uTeinte,M.amb.map((a,i)=>st==='envers'?1:Math.pow(a/m/(v[i]/65.3),.75)*cl));}gl.uniform1f(u.uK,k);gl.uniform1f(u.uR,M.R);gl.uniform1f(u.uT,S.t%1000);gl.uniform1f(u.uMiroir,mi?1:0);
       gl.uniform3fv(u.uBrume,(S.brume||M.brume).map(v=>v/255));gl.uniform3fv(u.uAmb,M.amb.map(v=>S.nu?.5+.35*v/255:v/255*(S.noir?.62:1)));gl.uniform3fv(u.uLampe,M.lampe.map(v=>v/255));gl.uniform3fv(u.uLune,(M.sol||[.5,.6,.95]).map(v=>v*M.lune));
       const mo=S.reflets?S.mouille:[0,0,0];gl.uniform4f(u.uDens,S.noir?.05:S.fenetres,mo[0],mo[1],mo[2]);gl.uniform2f(u.uTaille,fb.w,fb.h);gl.uniform1f(u.uStyle,st==='envers'||M.encre?2:st==='couloirs'?1:0);gl.uniform1f(u.uPortee,S.portee||M.portee);gl.uniform1f(u.uPluie,S.pluie?1:0);{const x=M.P.rot[1];gl.uniform4f(u.uRue,x[0],x[3],Ck(k,M.a),Sk(k,M.a));}{const h=M.habit||'',me=h.startsWith('metro'),ts=this.D.ts,ta=st==='couloirs'?Sk(k,M.a)/Ck(k,M.a):0,K=ta/U,[so,pl]=me?['quai','voute']:h==='appart'?['parquet','moulure']:['moquette','plafond'];
-        gl.uniform4f(u.uJoint,me&&M.p===3?ta/8:0,100+ts[so],100+ts[pl],ta&&M.p===4?Math.max(1,Math.round(K/1.28))*.5/ta:0);}gl.uniform1f(u.uBloc,Math.max(1,Math.round(Math.min(fb.w,fb.h)/256)));
+        gl.uniform4f(u.uJoint,me&&M.p===3?ta/8:0,SOLS+ts[so],SOLS+ts[pl],ta&&M.p===4?Math.max(1,Math.round(K/1.28))*.5/ta:0);}gl.uniform1f(u.uBloc,Math.max(1,Math.round(Math.min(fb.w,fb.h)/256)));
       const nl=Math.min(6,S.feux.length),LP=new Float32Array(24),LC=new Float32Array(24);for(let i=0;i<nl;i++){const f=S.feux[i];LP.set(app4(W,leve(k,f.p,f.h*U)),i*4);LC.set([...f.c,f.r],i*4);}{const ch=p=>{const x=p*U*.5;return k<0?4*Math.sinh(x)**2:k>0?4*Math.sin(Math.min(Math.PI/2,x))**2:4*x*x;},LQ=new Float32Array(6);for(let i=0;i<nl;i++)LQ[i]=ch(S.feux[i].r);gl.uniform1fv(u.uLQ,LQ);gl.uniform1f(u.uQp,ch(porteeL));}{const z=S.zones||[],n=Math.min(3,z.length),ZP=new Float32Array(12),ZC=new Float32Array(12);for(let i=0;i<n;i++){ZP.set(app4(W,leve(k,z[i].p,1.5*U)),i*4);ZC.set([...z[i].c,M.a*M.R],i*4);}gl.uniform1i(u.uNZ,n);gl.uniform4fv(u.uZP,ZP);gl.uniform4fv(u.uZC,ZC);}gl.uniform1i(u.uNL,nl);gl.uniform4fv(u.uLP,LP);gl.uniform4fv(u.uLC,LC);gl.uniform4fv(u.uMain,S.main);
       const trace=(l,deb,nb)=>{gl.bindVertexArray(l.va);gl.bindBuffer(gl.ARRAY_BUFFER,this.inst);for(let a=5;a<11;a++)gl.vertexAttribPointer(a,4,gl.FLOAT,false,96,deb*96+(a-5)*16);gl.drawArraysInstanced(gl.TRIANGLES,0,l.n,nb);},
         maille=o=>{if(typeof o!=='string')return o.g;if(mi){if(/^(sol|place|ilot|dome|plaque|objet[34])/.test(o))return null;if(/^mai\d\d0$/.test(o))return this.lots[o.slice(0,-1)+'1'];}return this.lots[o];};          // le reflet, flou et ridé, se contente des maisons simplifiées
