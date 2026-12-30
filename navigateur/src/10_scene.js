@@ -62,15 +62,18 @@ function habille(J,R,S){
     S.piece=new Map();S.feuxP=0;for(const c of S.vis){const h=hache(c.cle,63);if(h%3===0)continue;const m=mul3(c.rel,M.P.rot[(h>>>4)%M.p]),d=c.dv*M.R,f=Math.min(1,(17-d)/5);let ly=0;if(f>0&&S.feuxP<4&&S.feux.length===S.feuxP){const W=M.repMur(M.s,0,1);S.feux.push({p:col3(mul3(m,mul3(mul3(W,avance(k,.5*U)),droite(k,.5*U))),2),h:1.42,c:[3.4*f,2.05*f,.95*f],r:5.2});S.piece.set(c,ly=++S.feuxP);}S.poses.push({lot:'lampad',m,on:1,ly});}
     for(const c of S.vis){const ly=S.piece.get(c)||0,n=J.pied&&J.pied.has(c.cle)?J.pied.get(c.cle):hache(c.cle,7)%4,t=J.piece(c),l=J.meubles(c);for(let j=0;j<M.p;j++)for(let i=0;i<2;i++){const m=mul3(c.rel,M.P.rot[j]);for(const o of l[j*2+i].split('+'))S.poses.push({lot:(o==='por'?'por'+Math.min(3,n):o==='fen'?(J.posee?'fen':'fenj'):o==='trace'?'trace'+t:o)+'_'+i,m,on:1,ly,t:o==='trace'?[1.34,1.3,1.22,.5]:undefined});}}return;}
   const L=J.langue;
-  for(const c of S.vis){const q=Q?J.secDe(c):null,rel=c.rel;
+  for(const c of S.vis){const q=Q?J.secDe(c):null,rel=c.rel,n0=S.poses.length,fin=()=>{for(let i=n0;i<S.poses.length;i++)S.poses[i].qc=c;};
     if(Q&&!q){const s=J.sasDe(c);if(s){const e=3-J.bordDe(c,s.k0)-J.bordDe(c,s.k1);['sasA','sasC','sasB'].forEach((n,i)=>S.poses.push({lot:n,m:mul3(rel,M.P.rot[(e+i)%3]),on:1}));
       // une plaque émaillée, sur le mur, passé la dernière affiche : la direction à suivre
-      const f=s.fl,b=J.bordDe(c,f.k),g=R.plaque(J.T(f.av?Q.o.vers||'dirV':Q.o.de||'dirA'),f.i?6:5,M.encre);S.poses.push({lot:'email_'+f.i,m:mul3(rel,M.P.rot[f.i?(b+2)%3:b]),t:[g.x,g.y,0,.5],on:1});}continue;}
+      const f=s.fl,b=J.bordDe(c,f.k),g=R.plaque(J.T(f.av?Q.o.vers||'dirV':Q.o.de||'dirA'),f.i?6:5,M.encre);S.poses.push({lot:'email_'+f.i,m:mul3(rel,M.P.rot[f.i?(b+2)%3:b]),t:[g.x,g.y,0,.5],on:1});}fin();continue;}
     const an=q?q.sec.an:null,eb=q?J.bordDe(c,q.kb):0,ef=q?J.bordDe(c,q.kf):0;
     for(let j=0;j<M.p;j++)for(let i=0;i<2;i++){let s=((j-eb+M.p)%M.p)*2+i,v='';if(an==='tous')s=q.sec.r;if(an===`affx${s}`)v='x';if(an==='vide')continue;S.poses.push({lot:`aff${v}${s}_${i}`,m:mul3(rel,M.P.rot[j]),on:1,sc:c});}
-    if(!q)continue;const o=Q.o;
-    for(let e=0;e<M.p;e++){const t=J.passages.get(J.cleBord(c,e));if(t!=='verte'&&t!=='entree')continue;const m=mul3(rel,M.P.rot[e]);for(const [t,h,p,r] of [[ESC.T-1,2.4,10,9],[ESC.T-4.6,2.6,3.4,6]])S.feux.push({p:col3(mul3(m,avance(k,M.a+t*U)),2),h:montee(t)+h,c:[p,p*.97,p*.88],r});S.dyn.push({maille:J.D.marches(J.t),m,l:[1,0,99,0],sansReflet:1});if(t==='verte'){const s=R.plaque(L?'EXIT':'SORTIE',2,M.encre);S.poses.push({lot:'escalP',m,t:[s.x,s.y,0,.5],on:1});}}
+    if(!q){fin();continue;}const o=Q.o;
+    for(let e=0;e<M.p;e++){const t=J.passages.get(J.cleBord(c,e));if(t!=='verte'&&t!=='entree')continue;const m=mul3(rel,M.P.rot[e]);for(const [t,h,p,r] of [[ESC.T-1,2.4,10,9],[ESC.T-4.6,2.6,3.4,6]])S.feux.push({p:col3(mul3(m,avance(k,M.a+t*U)),2),h:montee(t)+h,c:[p,p*.97,p*.88],r});S.dyn.push({maille:J.D.marches(J.t),m,l:[1,7,99,0],sansReflet:1});if(t==='verte'){const s=R.plaque(L?'EXIT':'SORTIE',2,M.encre);S.poses.push({lot:'escalP',m,t:[s.x,s.y,0,.5],on:1});}}
     const s=R.plaque(o.calme?(L?'EXIT':'SORTIE'):an==='signe'?(L?'EXIT ∞':'SORTIE ∞'):`${L?'EXIT':'SORTIE'} ${q.n}`,2,M.encre);S.poses.push({lot:'panneau',m:rel,t:[s.x,s.y,0,.5],on:1});
-    if(an==='porte')S.feux.push({p:col3(mul3(rel,mul3(M.P.rot[3-eb-ef],avance(k,M.a-1.3*U))),2),h:2.3,c:[1.5,1.15,.4],r:6});if(an==='rouge')S.feux.push({p:col3(rel,2),h:2.3,c:[2.4,.16,.12],r:14});}
-  if(Q){const l=S.lampe,an=c=>(s=>s&&s.sec.an)(J.secDe(c));S.lampe=c=>{const a=an(c);return a==='noir'?.1:a==='rouge'?.12:l(c);};S.teinte=c=>an(c)==='teinte'?[1,.72,.74]:[1,1,1];}
+    if(an==='porte')S.feux.push({p:col3(mul3(rel,mul3(M.P.rot[3-eb-ef],avance(k,M.a-1.3*U))),2),h:2.3,c:[1.5,1.15,.4],r:6});fin();}
+  // les anomalies de lumière : ce que devient l'éclairage de la section ; le rendu les fond dans les sas voisins
+  if(Q){S.zones=[];S.lampe=()=>.95;for(const c of S.vis){const q=J.secDe(c),a=q&&q.sec.an,z=a==='noir'||a==='lampe'&&J.vacille(c)===0?[.1,.1,.1]:a==='rouge'?[.80,.31,.26]:a==='teinte'?[1,.72,.74]:null;if(a==='rouge'){const A=M.a/U,n=M.s/U*.516,h=HM+voute(.516)-.2;for(let e=0;e<M.p;e++)for(const g of [-1,1])for(let t=2.4;t<A;t+=.95)(S.halos||(S.halos=[])).push({p:col3(mul3(c.rel,mul3(M.P.rot[e],mul3(avance(k,t*U),droite(k,g*n*U)))),2),h,c:[.30,.05,.045],r:1.05});}      // chaque tube rouge a son halo
+      if(z&&S.zones.length<3)S.zones.push({p:col3(c.rel,2),c:z,l:[q.cle,q.A.cle,q.B.cle]});}
+    S.masque=c=>S.zones.reduce((m,z,i)=>m|(z.l.includes(c.cle)?1<<i:0),0);for(const o of S.poses)if(o.qc)o.ly=S.masque(o.qc);}      // une section n'éclaire qu'elle-même et ses deux sas : sur une petite sphère, d'autres salles sont tout près derrière le mur
 }

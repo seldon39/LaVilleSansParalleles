@@ -289,7 +289,7 @@ class Jeu{
   sasDe(c){const q=this.quai;if(!q||q.cle===c.cle)return null;const d=q.dans&&q[q.dans].cle===c.cle?q[q.dans]:q.A.cle===c.cle?q.A:q.B.cle===c.cle?q.B:null;if(d&&!(q.dans&&q.nx[q.dans]&&q.nx[q.dans].cle===c.cle))return d;if(this.secDe(c))return null;for(const s of this.sections())for(const x of [s.A,s.B])if(x.cle===c.cle)return x;return null;}
   versQuai(avance){const q=this.quai,c=this.ici,s=c.cle===q.cle?null:this.sasDe(c);return this.bordDe(c,s?s.k1:avance?q.kf:q.kb);}      // par quel bord sortir d'ici
   tireSection(n){                                                                          // une section : normale, ou avec un seul détail changé ; jamais deux fois le même avant de les avoir tous vus
-    const q=this.quai,s={an:null,v:null},R=this.rdv;if(R&&!R.vu&&n>=R.k){q.suite=1;s.an=s.v='lettre';s.r=0;return s;}const veut=q.suite>=2?false:q.suite<=-2?true:this.al()<.56;q.suite=veut?Math.max(1,q.suite+1):Math.min(-1,q.suite-1);
+    const q=this.quai,s={an:null,v:null},R=this.rdv;if(R&&!R.vu&&n>=R.k&&q.sec.an!=='lettre'){q.suite=1;s.an=s.v='lettre';s.r=0;return s;}const veut=q.suite>=2?false:q.suite<=-2?true:this.al()<.56;q.suite=veut?Math.max(1,q.suite+1):Math.min(-1,q.suite-1);
     if(veut){const L=R?q.o.an.filter(x=>x!=='lettre'):q.o.an;let l=L.filter(x=>!q.vus.includes(x));if(!l.length){q.vus=[];l=L.slice();}s.an=l[Math.floor(this.al()*l.length)];q.vus.push(s.an);}
     if(['lettre','double','recul','immobile'].includes(s.an))s.v=s.an;else if(this.al()<.6)s.v='voyageur';s.r=Math.floor(this.al()*6);return s;}
   prepare(d,c=this.ici){                                                                              // on entre dans le sas d (A : demi-tour, B : on avance) : la section qui attend au bout
@@ -315,9 +315,10 @@ class Jeu{
     const ici=c.cle===q.cle,s=q.sec;
     if(q.dans){const vu=m=>{const p=col3(m,2);return this.loin(p)<16&&Math.abs(ecart(direction(k,this.P,p)))<1.15;},mil=this.loin(col3(c.rel,2))>3.5;      // mil : pas encore au coude du sas ; au-delà, on ne voit rien
       q.vs=q.vs.filter(v=>v.sec!==q.sec||v.g==='immobile'||!(!v.m||!vu(v.m)||mil&&(x=>x>4.5&&x<a)(v.s-3*a)));if(this.homme&&!vu(this.homme.m||c.rel))this.homme=null;}
-    if(ici&&!q.fin){let n=0;for(const d of ['A','B']){const k=d==='A'?q.kb:q.kf,l=this.loin(col3(mul3(c.rel,mul3(M.P.rot[this.bordDe(c,k)],avance(M.k,M.a))),2));   // à six mètres d’un sas, la section qui le suit est déjà prête : on pourrait l'apercevoir du seuil
-      if(d==='A'&&q.anc&&l>6.4){q.anc=null;n=1;}
-      if(l<6.4&&!q.nx[d]&&!(d==='A'&&q.anc)){const v=this.voisin(c,this.bordDe(c,k)),T=this.voisin(v,this.bordDe(v,q[d].k1)).cle,o=q.nx[d==='A'?'B':'A'];if(![q.cle,q.A.cle,q.B.cle,o&&o.cle].includes(T)){const g=[q.vus,q.suite];q.vus=q.vus.slice();q.nx[d]=this.prepare(d,v);[q.vus,q.suite]=g;n=1;}}}
+    // la section qui suit un sas est tirée dès qu'on ne peut rien voir de ce côté : on est dans un autre bras, ou on lui tourne le dos. Sa lumière et ses affiches sont donc là avant le regard.
+    if(ici&&!q.fin){let n=0;const mil=this.loin(col3(c.rel,2));for(const d of ['A','B']){const k=d==='A'?q.kb:q.kf,b=col3(mul3(c.rel,mul3(M.P.rot[this.bordDe(c,k)],avance(M.k,M.a))),2),l=this.loin(b),cache=mil>3.2&&l>a+1||Math.abs(ecart(direction(M.k,this.P,b)))-Math.atan2(M.s/U,l)>1;
+      if(d==='A'&&q.anc&&cache){q.anc=null;n=1;}
+      if((cache||l<6.4)&&!q.nx[d]&&!(d==='A'&&q.anc)){const v=this.voisin(c,this.bordDe(c,k)),T=this.voisin(v,this.bordDe(v,q[d].k1)).cle,o=q.nx[d==='A'?'B':'A'];if(![q.cle,q.A.cle,q.B.cle,o&&o.cle].includes(T)){const g=[q.vus,q.suite];q.vus=q.vus.slice();q.nx[d]=this.prepare(d,v);[q.vus,q.suite]=g;n=1;}}}
       if(n)this.portesQuai();}
     if(ici){q.eb=this.bordDe(c,q.kb);q.ef=this.bordDe(c,q.kf);s.t=(s.t||0)+dt;}
     q.vs=q.vs.filter(v=>{
