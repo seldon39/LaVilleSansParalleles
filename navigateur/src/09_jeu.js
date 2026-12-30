@@ -129,6 +129,9 @@ class Jeu{
     o.sort((a,b)=>a.dv-b.dv);return o;}
   aVue(o){const c=o.c&&this.vus_.carte.get(o.c.cle);return !!(c&&this.direct&&this.direct.has(c.cle));}   // son carrefour est-il dans le champ, au moins en partie ? (pour ne pas le faire surgir ou disparaître sous les yeux)
   voit(o,max){return !!o.c&&o.d<max&&this.degage(this.ici,col3(this.P,2),app3(inv3(this.M.k,this.ici.rel),col3(o.m,2)));}
+  // est-il à l'écran ? Une épaule qui dépasse d'un angle suffit. « champ » : le demi-angle horizontal de l'image, donné par le rendu.
+  aEcran(m,max){const k=this.M.k,U=this.M.U,q=col3(m,2),d=this.loin(q);if(d>max)return false;if(Math.abs(direction(k,this.P,q))-Math.min(.6,.35/Math.max(.5,d))>(this.champ||.9))return false;
+    const V=vise(k,col3(this.P,2),q),i=inv3(k,this.ici.rel),p=col3(this.P,2);return [0,-.32,.32].some(x=>this.degage(this.ici,p,app3(i,col3(mul3(V,mul3(avance(k,Math.max(0,d-.1)*U),droite(k,x*U))),2))));}
   // la même chose pour un corps : le passage est-il assez large pour des épaules ?
   large(c,p,q){const k=this.M.k,V=vise(k,p,q);return [-1,1].every(s=>this.degage(c,col3(mul3(V,droite(k,s*.4*this.M.U)),2),q));}
   // Rien entre p et q (dans le repère de c) ? Exact : le long du segment (1-t)p+tq, la forme de chaque mur est affine en t. On suit le segment de carrefour en carrefour.
@@ -171,18 +174,17 @@ class Jeu{
     return tire(x=>x.n<=(cour?3:2))||this.ici.cle;}
   hommeVit(dt){
     const h=this.homme,M=this.M,cour=!!this.passages;if(!h){if(this.absent>0&&(this.absent-=dt)<=0&&cour)this.poseHomme(4);return;}const la=this.situe(h),pl=la&&this.chem.get(h.c.cle);if(!la||(!cour&&!h.vient&&h.et==='erre'&&!(h.repos>0)&&(!pl||pl.n>4))){h.hors=(h.hors||0)+dt;if(h.hors>4&&!(la&&this.aVue(h))){const v=h.vient;this.poseHomme(3);if(this.homme){this.homme.att=1;this.homme.vient=v;}return;}if(!la)return;}else h.hors=0;
-    if(h.att>0){if(cour&&!h.vient&&h.att>.35&&this.voit(h,24))h.att=.35;h.att-=dt;h.va=0;return;}      // à l'arrêt, il se réveille dès qu'on peut le voir
+    const ecran=cour&&!h.vient&&!h.offert&&!!h.m&&this.aEcran(h.m,42);if(h.att>0){if(ecran)h.att=Math.min(h.att,.1);h.att-=dt;h.va=0;return;}      // à l'arrêt, il se réveille dès qu'on peut le voir
     // Ce qu'il perçoit. La vue : rien entre lui et toi, et, tant qu'il ne te cherche pas, seulement devant lui (ou tout près). L'ouïe : ta course, à travers les murs, mais elle ne lui donne qu'un endroit.
     const k=M.k,R=h.rouge,ville=!cour&&!R,toi=app3(inv3(k,h.c.rel),col3(this.P,2)),az=direction(k,h.P,toi),chasse=h.et==='suit'||h.et==='fixe';
     // En ville, il est aux aguets : il voit de tous côtés et loin, entend de loin, et se souvient longtemps. Dans les couloirs et dans l'envers, on peut se glisser dans son dos.
-    // En intérieur, il voit aussi loin que le joueur le distingue ; et un regard qui s'attarde sur lui finit par le faire se retourner.
-    if(cour&&!chasse&&!h.vient){const sous=h.m&&Math.abs(direction(k,this.P,col3(h.m,2)))<.9&&this.voit(h,24);h.gene=sous?(h.gene||0)+dt:Math.max(0,(h.gene||0)-dt);}else h.gene=0;
-    const vu=!h.offert&&(chasse||h.vient||ville||Math.abs(az)<1.9||h.d<5||h.gene>1.6)&&this.voit(h,cour?(chasse?13:24):R?(chasse?16:20):chasse?28:h.repos>0?14:46),enten=this.court&&h.d<(chasse?(cour?9:13):cour?19:ville?34:24)*(h.repos>0?.5:1);
+    // En intérieur, la règle est simple : s'il est à l'écran, il vous a vu, où qu'il regarde. Hors de l'écran, il lui faut ses propres yeux.
+    const vu=ecran||!h.offert&&(chasse||h.vient||ville||Math.abs(az)<1.9||h.d<(cour?3.5:5))&&this.voit(h,cour?(chasse?13:24):R?(chasse?16:20):chasse?28:h.repos>0?14:46),enten=this.court&&h.d<(chasse?(cour?9:13):cour?19:ville?34:24)*(h.repos>0?.5:1);
     this.calme=vu?0:(this.calme||0)+dt;h.nv=vu?0:(h.nv??9)+dt;if(h.repos>0)h.repos-=dt;let vit=(cour?2:3)+Math.min(cour?.9:ville?2.2:1.6,this.calme/(ville?9:20));
     if(h.vient){vit=3.2;if(h.d<6&&this.voit(h,20)){vit=2.4;}}
     const versToi=()=>{h.va=0;h.P=mul3(h.P,tourne(Math.max(-5*dt,Math.min(5*dt,az))));h.m=mul3(h.c.rel,h.P);h.d=this.loin(col3(h.m,2));};
     if((h.et==='erre'||h.et==='ecoute')&&!h.vient){
-      if(vu){h.et='fixe';h.t=cour?.4:.9;h.halte=0;this.ev('vu');}
+      if(vu){h.et='fixe';h.t=cour?.2:.9;h.halte=0;this.ev('vu');}
       else if(enten){this.repere_(h);if(h.et==='erre'){h.et='ecoute';h.t=.7;h.halte=h.guet=0;this.ev('entendu');}}}
     // « il t'a vu tourner » : pendant une seconde et des poussières après t'avoir perdu de vue, il sait encore où tu vas
     if(h.et==='suit'||h.et==='fixe'){if(vu||enten||h.nv<1.2||!h.tr||this.o.t==='deplie'){this.repere_(h);h.sans=0;h.guet=0;}else h.sans=(h.sans||0)+dt;}
@@ -329,7 +331,7 @@ class Jeu{
       if(v.g==='immobile'){const x=this.vus_.carte.get(v.cle);v.m=x?mul3(x.rel,mul3(mul3(M.P.rot[this.bordDe(x,v.seg[1].i)],avance(k,1.2*U)),tourne(-1.9))):null;return true;}
       v.s+=v.va*dt;if(v.s>(v.moi?-1:-.5))v.va=1.35;v.ph+=v.va*dt*2.6;v.m=this.pas_(v,v.s);v.m2=v.g==='double'?this.pas_(v,v.s-1.6):null;if(!v.m)return false;
       v.d=this.loin(col3(v.m,2));const pp=Math.floor(v.ph/Math.PI+.5);if(pp!==v.pp){v.pp=pp;if(v.d<17)this.ev('pasV',{d:v.d,a:direction(k,this.P,col3(v.m,2))});}
-      if(ici&&v.g==='lettre'&&v.cle===q.cle&&!this.homme&&!q.fin&&v.s>(v.moi?.9:1.6)&&v.d<(v.moi?16:11)){const h=this.homme=this.etre(c,'homme',mul3(inv3(k,c.rel),v.m));if(v.moi)h.rouge=1;else h.valise=1;if(this.rdv)this.rdv.vu=1;h.att=0;h.et='fixe';h.t=v.moi?.6:.35;h.ph=v.ph;this.situe(h);this.dis(v.moi?'sac':'valise',4);this.ev('vu');return false;}
+      if(ici&&v.g==='lettre'&&v.cle===q.cle&&!this.homme&&!q.fin&&(v.s>(v.moi?.9:1.6)&&v.d<(v.moi?16:11)||v.s>.3&&this.aEcran(v.m,30))){const h=this.homme=this.etre(c,'homme',mul3(inv3(k,c.rel),v.m));if(v.moi)h.rouge=1;else h.valise=1;if(this.rdv)this.rdv.vu=1;h.att=0;h.et='fixe';h.t=v.moi?.4:.2;h.ph=v.ph;this.situe(h);this.dis(v.moi?'sac':'valise',4);this.ev('vu');return false;}
       return v.s<(v.seg.length-1)*2*a-.05;});}
   poste(){const M=this.M,o={a:this.home.a,cle:this.cles.maison,H:I3(),j:0,c:0,p:col3(this.devant(0,0,.5),2),genre:'poste'};return o;}
   // la porte vagabonde : elle et son facteur changent de carrefour toutes les trente secondes, sans dépasser cent mètres autour du joueur.
