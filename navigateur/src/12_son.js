@@ -12,7 +12,7 @@ function miaule(sr,al=Math.random){
   const NOTE=[[0,0.683],[0.16,0.928],[0.38,0.99],[0.62,0.96],[0.85,0.876],[1,0.551]],                      // hauteur
     //        temps, F1, F2, F3, ouverture, force
     BOUCHE=[[0,480,1500,3000,.05,0],[.07,520,1700,3100,.08,.22],[.17,800,2700,3900,.45,.62],[.36,1350,2750,4100,1,1],[.58,1300,2250,3900,.9,.92],[.80,900,1450,3500,.4,.5],[1,600,1100,3200,.12,0]];
-  const M=Math.floor(Math.min(9500,sr*.45)/(h*.6)),ph=new Float64Array(M+1),am=new Float32Array(M+1),ci=new Float32Array(M+1);let j1=0,j2=0,s1=0,s2=0,b1=0,b2=0,F=null,f0=0,force=0,ouv=0;const pas=64,fv=6+2*al(),pv=al()*PI2;
+  const M=Math.floor(Math.min(9500,sr*.45)/(h*.6)),ph=new Float64Array(M+1),am=new Float32Array(M+1),ci=new Float32Array(M+1);let j1=0,j2=0,s1=0,s2=0,F=null,f0=0,force=0,ouv=0;const pas=64,fv=6+2*al(),pv=al()*PI2;
   for(let n=0;n<N;n++){const t=n/sr,u=Math.min(1,t/D);
     if(n%pas===0){j1+=(al()-.5)*.5-j1*.12;j2+=(al()-.5)*.9-j2*.35;const v=u>.3?Math.min(1,(u-.3)*3):0;f0=h*lit(NOTE,u)[0]*(1+0.024*j1+0.008*v*Math.sin(PI2*fv*t+pv));
       F=lit(BOUCHE,u);ouv=F[3];force=F[4]*(1+0.205*j2);const fc=1009.404+3341.15*ouv,L=[[F[0]*1.3,(130+90*ouv)*0.6,1],[F[1]*1.181,220*0.6,0.971],[F[2],380*0.6,0.162],[5600,700,.16],[7600,1000,.08]];
@@ -24,7 +24,7 @@ function miaule(sr,al=Math.random){
 // La sonnette d'un vieux téléphone : un marteau qui bat entre deux timbres de laiton, 25 allers et retours par seconde ; chaque timbre a ses partiels, non harmoniques, qui s'éteignent d'autant plus vite qu'ils sont aigus.
 function sonnette(sr){
   const D=1.15,N=Math.ceil((D+.75)*sr),o=new Float32Array(N),V=25.26,T=[1181,1660],M=[[1,1,.42],[1.006,.6,.36],[2.71,0.69,.22],[5.15,0.54,.10],[8.2,0.37,.05]];
-  let x=7;const al=()=>(x=Math.imul(x,1103515245)+12345>>>0)/4294967296;const c=T.map(()=>M.map(()=>[0,0]));let pro=0,qui=0;const fr=new Float32Array(1);let cl=0,b1=0;
+  let x=7;const al=()=>(x=Math.imul(x,1103515245)+12345>>>0)/4294967296;const c=T.map(()=>M.map(()=>[0,0]));let pro=0,qui=0;let cl=0,b1=0;
   const rot=T.map(f=>M.map(([r,,d])=>{const w=2*Math.PI*f*r/sr,e=Math.exp(-1/(d*1.36*sr));return f*r<sr*.47?[e*Math.cos(w),e*Math.sin(w)]:null;}));
   for(let n=0;n<N;n++){const t=n/sr;if(t<D&&t>=pro){const force=(.8+.4*al())*Math.min(1,.5+t*8);M.forEach(([,a],i)=>{const z=c[qui][i],p=al()*6.283*.15;z[0]+=a*force*Math.sin(p);z[1]+=a*force*Math.cos(p);});cl=force;qui=1-qui;pro+=1/(2*V)*(.94+.12*al());}
     let s=0;for(let g=0;g<2;g++)for(let i=0;i<M.length;i++){const r=rot[g][i];if(!r)continue;const z=c[g][i],a=z[0]*r[0]-z[1]*r[1],b=z[0]*r[1]+z[1]*r[0];z[0]=a;z[1]=b;s+=b;}

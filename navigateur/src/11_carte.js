@@ -6,7 +6,7 @@ const PROJ={'-1':['poincare','klein','demiplan'],'0':['plan'],'1':['stereo','gno
 function projette(k,nom,v){                                                                 // (x, z, w) vu du joueur -> point du disque unité (y vers le haut), ou null
   const x=v[0],y=-v[1],w=v[2];
   if(nom==='poincare')return [x/(1+w),y/(1+w)];if(nom==='klein')return [x/w,y/w];
-  if(nom==='demiplan'){const X=x/(1+w),Y=y/(1+w),d=X*X+(1-Y)*(1-Y);return [2*X/d*.36,(1-X*X-Y*Y)/d*.55-1];}        // le joueur est au point i ; le bord est la droite du bas
+  if(nom==='demiplan'){const X=x/(1+w),Y=y/(1+w),d=X*X+(1-Y)*(1-Y);return [2*X/d*.5,(1-X*X-Y*Y)/d*.5-1];}        // le joueur est au point i ; le bord est la droite du bas
   if(nom==='stereo'){return w<-.997?null:[x/(1+w)*.36,y/(1+w)*.36];}if(nom==='gnomonique')return w<.12?null:[x/w*.4,y/w*.4];
   if(nom==='equidistante'){const r=Math.hypot(x,y),d=Math.atan2(r,w);return r<1e-9?[0,0]:[x/r*d/Math.PI,y/r*d/Math.PI];}
   return [x*.24,y*.24];}
@@ -21,7 +21,6 @@ class Carte{
     const cv=this.cv,g=this.x,M=J.M,k=M.k,n=px;if(cv.width!==n){cv.width=cv.height=n;}const r=n/2-2,c=n/2,iP=inv3(k,J.P);nom=PROJ[k].includes(nom)?nom:PROJ[k][0];const demi=nom==='demiplan';
     g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,n,n);g.save();g.beginPath();if(demi)g.rect(2,2,n-4,n-4);else g.arc(c,c,r,0,7);g.fillStyle=o.fond||'#10163a';g.fill();g.clip();
     const P=v=>{const q=projette(k,nom,v);return q&&[c+q[0]*r,demi?c+r-(q[1]+1)*r:c-q[1]*r];};this.P=P;
-    const ligne=(R,a,b,m)=>{let d=false;for(let i=0;i<=m;i++){const t=i/m,q=pointK(k,app3(R,[a[0]*(1-t)+b[0]*t,a[1]*(1-t)+b[1]*t,a[2]*(1-t)+b[2]*t])),s=q&&P(q);if(!s||Math.abs(s[0])>4*n||Math.abs(s[1])>4*n){d=false;continue;}d?g.lineTo(s[0],s[1]):g.moveTo(s[0],s[1]);d=true;}};
     // chaque carrefour : la chaussée (claire si l'on y est déjà passé), puis les maisons, de la couleur de leur façade
     const C=J.passages||M.style==='couloirs',O=[0,0,1],lim=k<0?(o.grand?4.1:3.3):99,F=this.formes(M),tr=(R,l)=>{let n=0;for(const p of l){const s=P(app3(R,p));if(!s||Math.abs(s[0])>30*n0||Math.abs(s[1])>30*n0)return false;n++?g.lineTo(s[0],s[1]):g.moveTo(s[0],s[1]);}return true;},n0=n;
     g.fillStyle=C?'#5a4a20':k>0?'#33508e':'#3d4668';g.fillRect(0,0,n,n);

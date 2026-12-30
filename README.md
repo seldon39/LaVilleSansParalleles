@@ -9,14 +9,14 @@ Un jeu à la première personne dans des villes où la géométrie n'est plus ce
 **Jouer dans un navigateur : <https://seldon39.github.io/LaVilleSansParalleles/>**
 Ou télécharger [`index.html`](index.html) et l'ouvrir : tout tient dans ce seul fichier, sans connexion.
 
-Écrit par Claude (IA d'Anthropic) pour seldon39 : code, dessins, histoire et sons. Décembre 2026.
+**Un jeu de seldon39 et Claude.** Idées, direction et essais : seldon39. Code, dessins, textes et sons : Claude (IA d'Anthropic). Décembre 2026.
 
 *English: you are a night postman in cities where geometry is not the one you learned at school. Play in the browser with the link above, or download `index.html` and open it. Pick “English” on the title screen.*
 
 ## Deux versions
 | | Dossier | Contenu |
 |---|---|---|
-| **Navigateur** | [`index.html`](index.html), sources dans [`navigateur/`](navigateur) | 15 livraisons, des tournées sans fin et un mode exploration avec un petit cours de géométrie |
+| **Navigateur** | [`index.html`](index.html), sources dans [`navigateur/`](navigateur) | 15 livraisons, des tournées sans fin, des défis à envoyer par lien et un mode exploration avec un petit cours de géométrie en dix leçons |
 | **Gamebuino META** | [`gamebuino/`](gamebuino) | la version d'origine (1.13), pour la console : 11 nuits. Le dossier à copier sur la carte microSD est dans `gamebuino/carte SD/` |
 
 ## Version navigateur

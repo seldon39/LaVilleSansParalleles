@@ -82,17 +82,17 @@ class Jeu{
   // --- visibilité : on suit les ouvertures entre pâtés de maisons, de carrefour en carrefour ------------
   // Jusqu'où dessiner : tant qu'une maison de 10 m fait au moins deux ou trois points à l'écran. Vue à la distance d, elle fait 10/(R·sinh(d/R)) radians :
   // en géométrie hyperbolique, au-delà, il y a une foule de carrefours et rien à voir. « cote » : jusqu'où ajouter les carrefours voisins de ceux qu'on voit ; « pres » : tout ce qui nous entoure.
-  bornes(){const M=this.M;return M.bornes||(M.bornes=M.k<0?[Math.min(M.portee,M.R*Math.asinh(10/(M.R*.009))),Math.min(95,2*M.R),Math.min(52,2*M.R)]:[M.portee,95,52]);}
+  bornes(){const M=this.M;if(M.bornes&&M.bornesP===M.portee)return M.bornes;M.bornesP=M.portee;return (M.bornes=M.k<0?[Math.min(M.portee,M.R*Math.asinh(10/(M.R*.009))),Math.min(95,2*M.R),Math.min(52,2*M.R)]:[M.portee,95,52]);}
   visibles(tout){
     const M=this.M,k=M.k,o=[],vu=new Map(),iP=inv3(k,this.P),pj=col3(this.P,2),met=c=>{if(!vu.has(c.cle)){c.dv=dist(k,pj,col3(c.rel,2));vu.set(c.cle,c);o.push(c);}};
-    if(k>0||tout){for(const c of this.vus_)met(c);o.sort((a,b)=>a.dv-b.dv);return o;}
+    if(k>0||tout){for(const c of this.vus_)met(c);o.sort((a,b)=>a.dv-b.dv);this.direct=tout?null:new Set(o.filter(c=>c===this.ici||this.degage(this.ici,pj,col3(c.rel,2))).map(c=>c.cle));return o;}
     if(!this.ouv){const g=mul3(M.P.rot[0],avance(k,M.a));const s=M.s*1.25;this.ouv=[col3(mul3(g,droite(k,-s)),2),col3(mul3(g,droite(k,s)),2)];this.ouvM=M;}
     if(this.ouvM!==M){this.ouv=null;return this.visibles(tout);}
     const [vue,cote,pres]=this.REG||this.bornes(),D=vue*M.U,pile=[[this.ici,-1,0,Math.PI,0]];met(this.ici);const direct=this.direct=new Set([this.ici.cle]);
     while(pile.length){const [c,de,mi,la,n]=pile.pop();const R=mul3(iP,c.rel);
       for(let e=0;e<M.p;e++){if(e===de||!this.ouvert(c,e))continue;const E=mul3(R,M.P.rot[e]),A=app3(E,this.ouv[0]),B=app3(E,this.ouv[1]);let a=Math.atan2(A[0],-A[1]),b=Math.atan2(B[0],-B[1]);
         let lo,hi;if(n===0){const w=((b-a)%6.283185307+6.283185307)%6.283185307;lo=a;hi=a+(w>Math.PI+.2?6.2831853:w);if(w>Math.PI+.2){lo=a;hi=a+6.28;}}else{lo=mi+ecart(a-mi);hi=mi+ecart(b-mi);if(lo>hi){const t=lo;lo=hi;hi=t;}lo=Math.max(lo,mi-la);hi=Math.min(hi,mi+la);if(hi-lo<1e-5)continue;}
-        const v=this.voisin(c,e);const d=dist(k,pj,col3(v.rel,2));if(d>D||n>26)continue;v.dv=d;met(v);direct.add(v.cle);const re=0;const f=M.P.calage(M.P.va(c.a,e),v.a);pile.push([v,f,(lo+hi)/2,(hi-lo)/2,n+1]);}}
+        const v=this.voisin(c,e);const d=dist(k,pj,col3(v.rel,2));if(d>D||n>26)continue;v.dv=d;met(v);direct.add(v.cle);const f=M.P.calage(M.P.va(c.a,e),v.a);pile.push([v,f,(lo+hi)/2,(hi-lo)/2,n+1]);}}
     if(!this.passages){const L=o.slice(),r=cote*M.U;for(const c of L)if(c.dv<r)for(let e=0;e<M.p;e++){const v=this.voisin(c,e);if(!v.dvn){}met(v);}for(const c of this.vus_)if(dist(k,pj,col3(c.rel,2))<pres*M.U)met(c);}
     o.sort((a,b)=>a.dv-b.dv);return o;}
   aVue(o){const c=o.c&&this.vus_.carte.get(o.c.cle);return !!(c&&this.direct&&this.direct.has(c.cle));}   // son carrefour est-il dans le champ, au moins en partie ? (pour ne pas le faire surgir ou disparaître sous les yeux)
@@ -114,7 +114,7 @@ class Jeu{
     if(v.a!==o.a){const e=this.M.P.calage(o.a,v.a);o.P=mul3(this.M.P.rot[e],o.P);o.a=v.a;}o.c=v;o.m=mul3(v.rel,o.P);o.d=this.loin(col3(o.m,2));return true;}
   marche(o,v,chem,dt,but){                                                                 // suit les rues le long d'un plan de chemins, ou va droit vers « but »
     const M=this.M,k=M.k,p=col3(o.P,2);let cible=null;
-    if(but)cible=but;else{const n=chem.get(o.c.cle)||this.route(chem.dep,o.c);if(!n)return false;if(n.e<0)return true;const e=n.e,l=M.axes[e],ec=Math.abs(asinK(k,forme(l,p)))*M.R,dir=forme(M.bords[e],p),au=direction(k,M.P.rot[e],p);
+    if(but)cible=but;else{const n=chem.get(o.c.cle)||this.route(chem.dep,o.c);if(!n)return false;if(n.e<0)return true;const e=n.e,l=M.axes[e],ec=Math.abs(asinK(k,forme(l,p)))*M.R,au=direction(k,M.P.rot[e],p);
       cible=this.obst(o.c)?this.contourne(o,p,col3(mul3(M.P.rot[e],avance(k,M.a*1.02)),2),ec<1.3&&Math.abs(au)<1.6):ec<1.3&&(Math.abs(au)<1.6||dist(k,p,[0,0,1])*M.R<1.6)?col3(mul3(M.P.rot[e],avance(k,M.a*1.02)),2):[0,0,1];}
     if(but&&this.obst(o.c))cible=this.contourne(o,p,but,true);
     const d=direction(k,o.P,cible),r=dist(k,p,cible)*M.R,t=Math.max(-6*dt,Math.min(6*dt,d));if(r<.05)return false;o.P=mul3(o.P,tourne(t));const f=Math.max(0,Math.cos(d)),l=Math.min(r,v*dt*(.25+.75*f));const q={P:o.P,c:o.c};this.deplace(q,Math.cos(d-t)*l,Math.sin(d-t)*l);this.pousse(q,.36);this.passe(q);o.P=q.P;if(q.c!==o.c){o.c=q.c;o.a=q.c.a;}o.ph+=l*(this.passages?3.1:2.4);o.va=l/dt;return false;}

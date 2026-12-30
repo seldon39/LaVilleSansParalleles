@@ -10,7 +10,7 @@ function scene(J,R,opt){
   const ap=M.habit==='appart',Q=J.quai;S.ferme=(c,e)=>{if(!J.passages)return ap?'cadre':null;const v=c.vois&&c.vois[e];if(v&&v!==c&&c!==J.ici&&S.vis.includes(v)&&(v===J.ici||v.dv<c.dv||v.dv===c.dv&&v.cle<c.cle))return null;   // une porte appartient à deux salles : on la dessine depuis la plus proche
     const t=J.passages.get(J.cleBord(c,e));return t==='libre'?(ap?'cadre':null):Q&&Q.sec.an==='porte'&&!Q.fin&&J.cleBord(c,e)===J.cleBord(J.ici,3-Q.eb-Q.ef)?'jaune2':t||'close';};
   if(Q)S.vis=[J.ici,...J.ici.vois.filter(Boolean)];
-  const H=[1,0,0,0,1,0,0,0,1],o=col3(J.H,2);S.lune=k<=0&&!C&&!M.neige&&!M.pluie&&!M.jour;const dl=dist(k,col3(J.P,2),o)*M.R;S.luneA=direction(k,J.P,o);S.luneH=.36+.5*Math.exp(-dl/26);
+  const o=col3(J.H,2);S.lune=k<=0&&!C&&!M.neige&&!M.pluie&&!M.jour;const dl=dist(k,col3(J.P,2),o)*M.R;S.luneA=direction(k,J.P,o);S.luneH=.36+.5*Math.exp(-dl/26);
   const maison=J.vus_.carte.get(J.cles.maison);
   if(maison&&!C&&!M.gare&&S.vis.includes(maison)){const f=M.P.calage(J.home.a,maison.a),m=mul3(maison.rel,M.P.rot[f]),s=R.plaque(J.langue?'POST OFFICE':'POSTE',1),ja=M.style==='jardin';S.poses.push({lot:'poste',m,t:[s.x,s.y,0,.5],on:1});
     if(!M.jour)S.feux.push({p:col3(mul3(m,J.devant(0,0,1.3)),2),h:3.3,c:[2.1,.13,.07],r:9});
