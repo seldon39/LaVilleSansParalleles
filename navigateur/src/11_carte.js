@@ -55,20 +55,15 @@ class Carte{
     if(fx){g.restore();g.beginPath();g.arc(c,c,r,0,7);g.lineWidth=Math.max(1.5,n*.012);g.strokeStyle=o.bord||'#c8d2f6';g.stroke();return;}
     const s=demi?P([0,0,1]):[c,c];g.save();g.translate(Math.round(s[0]),Math.round(s[1]));g.beginPath();g.moveTo(0,-6*u);g.lineTo(4*u,5*u);g.lineTo(0,2.5*u);g.lineTo(-4*u,5*u);g.closePath();g.fillStyle='#fff';g.strokeStyle='#101430';g.lineWidth=1.5*u;g.stroke();g.fill();g.restore();
     g.restore();g.beginPath();if(demi){g.moveTo(2,n-2);g.lineTo(n-2,n-2);}else g.arc(c,c,r,0,7);g.lineWidth=Math.max(1.5,n*.012);g.strokeStyle=o.bord||'#c8d2f6';g.stroke();}
-  // sur la carte fixe, les rues à connaître : celles de la Poste et les deux de chaque adresse. Leur nom s'écrit sur la chaussée en suivant sa courbe, comme sur un plan de ville
-  rues(J,g,P,iP,n){const M=J.M,k=M.k,faits=new Set(),place=[],noms=[],T=4.6,N=60,fam=getComputedStyle(document.body).fontFamily;g.textAlign='center';g.textBaseline='middle';
-    const rue=(R,a,e)=>{const cl=M.P.cleRue(a,e);if(faits.has(cl))return;faits.add(cl);const l=mul3(R,M.P.rot[e]),pt=[],bo=[[],[]];
-      for(let i=-N;i<=N;i++){const m=mul3(l,avance(k,i/N*T));pt.push(P(col3(m,2)));[-1,1].forEach((s,q)=>bo[q].push(P(col3(mul3(m,droite(k,s*M.s*.9)),2))));}
-      noms.push([J.plaqueRue(a,e),pt,bo]);};
-    const o=M.P.origine();for(const b of J.buts||[]){if(b.genre==='poste'||!b.a||!b.H)continue;const R=inv3(k,b.H);place.push(P(col3(R,2)));rue(R,b.a,0);rue(R,b.a,1);}
-    rue(I3(),o,0);rue(I3(),o,1);place.push([n/2,n/2]);const ga=J.gare&&J.vus_.carte.get(J.gare.cle);if(ga)place.push(P(col3(mul3(iP,ga.rel),2)));
-    for(const [nom,pt,bo] of noms.reverse()){                                                // au plus large de la rue, loin des lettres, des carrefours déjà nommés et du bord
-      const cum=[0];for(let i=1;i<pt.length;i++)cum.push(cum[i-1]+Math.hypot(pt[i][0]-pt[i-1][0],pt[i][1]-pt[i-1][1]));
-      const la=i=>Math.hypot(bo[0][i][0]-bo[1][i][0],bo[0][i][1]-bo[1][i][1]),en=x=>{let i=1;while(i<cum.length-1&&cum[i]<x)i++;const t=(x-cum[i-1])/(cum[i]-cum[i-1]||1),a=pt[i-1],b=pt[i];return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,Math.atan2(b[1]-a[1],b[0]-a[0])];};
-      let best=null,m=-1e9;for(const f of [1,.86,.74,.64]){if(best&&best[3]>n*.03)break;m=-1e9;for(let i=3;i<pt.length-3;i++){const t=f*Math.max(n*.031,Math.min(n*.042,la(i)*.8));g.font=`${t}px ${fam}`;const L=g.measureText(nom).width*1.06;if(cum[i]-L/2<n*.012||cum[i]+L/2>cum[cum.length-1]-n*.012)continue;
-        let d=n*.2;for(let q=-3;q<=3;q++){const s=en(cum[i]+q*L/6);for(const x of place)d=Math.min(d,Math.hypot(x[0]-s[0],x[1]-s[1]));}const v=Math.min(d,n*.09)*2+la(i)*1.2;if(v>m){m=v;best=[cum[i],t,L,d];}}}
-      if(!best)continue;const [c0,t,L]=best;g.font=`${t}px ${fam}`;const mi=en(c0),sens=Math.cos(mi[2])<-1e-6||Math.abs(Math.cos(mi[2]))<1e-3&&Math.sin(mi[2])>0?-1:1;let x=c0-sens*L/2;
-      for(const q of [-1,0,1]){const s=en(c0+q*L/3);place.push([s[0],s[1]]);}
-      for(const ch of nom){const w=g.measureText(ch).width*1.06,s=en(x+sens*w/2);x+=sens*w;g.save();g.translate(s[0],s[1]);g.rotate(s[2]+(sens<0?Math.PI:0));g.lineWidth=t*.26;g.lineJoin='round';g.strokeStyle='rgba(250,238,204,.95)';g.strokeText(ch,0,0);g.restore();}
-      x=c0-sens*L/2;for(const ch of nom){const w=g.measureText(ch).width*1.06,s=en(x+sens*w/2);x+=sens*w;g.save();g.translate(s[0],s[1]);g.rotate(s[2]+(sens<0?Math.PI:0));g.fillStyle='#1b2038';g.fillText(ch,0,0);g.restore();}}}
+  // les noms des rues, écrits sur la chaussée en suivant sa courbe, comme sur un plan de ville : seulement les rues assez larges pour les porter, celles qui passent par la Poste ou par un carrefour voisin
+  rues(J,g,P,iP,n){const M=J.M,k=M.k,faits=new Set(),T=4.6,N=60,fam=getComputedStyle(document.body).fontFamily,place=[[n/2,n/2]];g.textAlign='center';g.textBaseline='middle';
+    const pose=p=>{if(p)place.push(p);};for(const b of J.buts||[])if(b.genre!=='poste'&&b.H)pose(P(col3(inv3(k,b.H),2)));const ga=J.gare&&J.vus_.carte.get(J.gare.cle);if(ga)pose(P(col3(mul3(iP,ga.rel),2)));
+    for(const c of this.autour(J)){if(c.n>1)break;for(let e=0;e<2;e++){const cl=M.P.cleRue(c.a,e);if(faits.has(cl))continue;faits.add(cl);
+      const l=mul3(c.rel,M.P.rot[e]),pt=[],la=[],cum=[0];for(let i=-N;i<=N;i++){const m=mul3(l,avance(k,i/N*T)),[a,b]=[-1,1].map(s=>P(col3(mul3(m,droite(k,s*M.s)),2)));pt.push(P(col3(m,2)));la.push(Math.hypot(a[0]-b[0],a[1]-b[1]));}
+      for(let i=1;i<pt.length;i++)cum.push(cum[i-1]+Math.hypot(pt[i][0]-pt[i-1][0],pt[i][1]-pt[i-1][1]));
+      const nom=J.plaqueRue(c.a,e),en=x=>{let i=1;while(i<cum.length-1&&cum[i]<x)i++;const t=(x-cum[i-1])/(cum[i]-cum[i-1]||1),a=pt[i-1],b=pt[i];return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,Math.atan2(b[1]-a[1],b[0]-a[0]),la[i-1]+(la[i]-la[i-1])*t];};
+      let best=null,m=-1e9;for(let i=3;i<pt.length-3;i++){const t=Math.min(n*.036,la[i]*.66);if(t<n*.026)continue;g.font=`${t}px ${fam}`;const L=g.measureText(nom).width*1.05;if(cum[i]-L/2<0||cum[i]+L/2>cum[cum.length-1])continue;
+        let d=n;for(let q=-3;q<=3;q++){const s=en(cum[i]+q*L/6);for(const x of place)d=Math.min(d,Math.hypot(x[0]-s[0],x[1]-s[1]));}const v=Math.min(d,n*.07)*3+la[i];if(v>m){m=v;best=[cum[i],t,L];}}
+      if(!best)continue;const [c0,t,L]=best,mi=en(c0),sens=Math.cos(mi[2])<-1e-6||Math.abs(Math.cos(mi[2]))<1e-3&&Math.sin(mi[2])>0?-1:1;for(const q of [-1,0,1]){const s=en(c0+q*L/3);place.push([s[0],s[1]]);}
+      g.font=`${t}px ${fam}`;g.fillStyle='#4a3512';let x=c0-sens*L/2;for(const ch of nom){const w=g.measureText(ch).width*1.05,s=en(x+sens*w/2);x+=sens*w;g.save();g.translate(s[0],s[1]);g.rotate(s[2]+(sens<0?Math.PI:0));g.fillText(ch,0,0);g.restore();}}}}
 }
