@@ -66,7 +66,7 @@ function finPorte(x,y,sortie){const c=porteNeuve(x,y,sortie),X=x&127,h=32;
   if(po>4&&n>s)return n>s+.05?ton([112,86,54],m*(.8+.3*grain(X,y>>2,99))):ton(c,.62);
   return ton(c,m);}
 function porteNeuve(x,y,sortie){const X=x&127,W=[[58,42,24],[90,66,38],[110,82,48],[134,104,62],[168,134,80]],V=[[30,40,24],[54,76,46],[70,98,58],[90,118,72],[126,146,96]],P=sortie?V:W;
-  const h=32;if(X<28||X>99||y<h)return finPapier(x,y);const bx=Math.min(X-28,99-X),by=y-h;if(bx<1||by<1)return P[0];if(bx<5||by<5)return bx===4||by===4?P[0]:bx<2||by<2?P[4]:P[3];if(y>157)return P[0];
+  const h=32;if(X<28||X>99||y<h)return finPapier(x,y);const bx=Math.min(X-28,99-X),by=y-h;if(bx<1||by<1)return W[0];if(bx<6||by<6)return bx===5||by===5?W[0]:bx<2||by<2?W[4]:ton(bx===4||by===4?W[2]:W[3],.94+.12*grain(X>>1,y>>4,88));if(y>157)return P[0];
   const g=.95+.1*grain(X>>1,y>>4,88)+(grain(X,y>>3,91)-.5)*.06,cx=X<64?0:1,x0=cx?67:36,pn=[[h+11,h+53],[h+63,h+116]];
   for(const [a,b] of pn)if(X>=x0&&X<x0+25&&y>=a&&y<b){const d=Math.min(X-x0,x0+24-X,y-a,b-1-y);if(d===0)return y-a===0||X===x0?P[0]:P[4];if(d<3)return ton(P[y-a<3||X-x0<3?1:3],g);if(d===3)return P[0];return ton(P[1],g*(d===4?1.12:1));}
   if(Math.hypot(X-94,y-(h+58))<3)return y<h+57?[196,166,92]:[150,122,62];if(X===94&&y>h+63&&y<h+68)return P[0];return ton(P[2],g);}
