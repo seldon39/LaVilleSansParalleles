@@ -137,7 +137,7 @@ class UI{
   evt(e,d){
     if(e==='monde'){if(this.R){Jeu.tx=this.R.tm.n;}this.neuf=1;this.C&&(this.C.fM=null);this.son.lieu(d,this.J.nom);return;}
     if(e==='etape'&&d&&d.t==='livre'&&!this.o.carte&&this.J.i!=='libre'){this.o.carte=1;this.garde();setTimeout(()=>{this.msgC=this.J.message&&this.J.message.s;},0);this.J.dis(this.pad?U_.carteM[this.tb.carte[0]===3?this.pad:'autre'][this.o.langue]:this.u(this.tact?'carteT':'carteK2').replace('%s',this.nomT(this.tc.carte[0])),7);}
-    if(e==='rare'){const l=this.o.vuR||(this.o.vuR=[]);l.push(d);if(l.length>2)l.length=0;this.garde();return;}
+    if(e==='rare'){this.o.rareAv=1;if(d==='dedans'){this.garde();return;}const l=this.o.vuR||(this.o.vuR=[]);l.push(d);if(l.length>2)l.length=0;this.garde();return;}
     if(e==='message'||e==='etape')return;this.son.ev(e,d,this.J.M);
     if(e==='lettre')this.lettreDeSoi();if(e==='gagne')this.fin(true);if(e==='rate')this.fin(false);}
   charge(){this.R.monde(this.J.M,this.J.D);this.neuf=0;}
@@ -189,7 +189,7 @@ class UI{
   a_titre(){this.titre();}
   a_neuve(){const n=Math.min(this.o.nuit,NUITS.length);this.ecran(`<div class="feuille petite"><h2>${this.u('neuve')}</h2><p>${this.u('neuveQ').replace('%n',n).replace('%t',NUITS.length)}</p><p>${this.u('neuveR')}</p><nav><button class="un" data-a="titre">${this.u('annuler')}</button><button data-a="neuveOui">${this.u('neuveO')}</button></nav></div>`,'e-pause');}
   a_neuveOui(){this.o.nuit=0;this.o.record=0;this.garde();this.titre();}
-  prepare(i){const J=this.J;this.gr=false;document.body.classList.remove('grande');if(this.panneau){this.panneau=false;$('panneau').hidden=true;document.body.classList.remove('panneau');this.taille();}J.titre=0;J.langue=this.o.langue;this.outils.vide();this.balV=undefined;this.nu=0;J.sansMur=false;this.fov=0;J.turbo=1;J.sel=1+Math.floor(Math.random()*2147483646);J.vuR=this.o.vuR||[];J.lance(i,i==='defi'?this.defi.g:undefined);this.charge();this.carton();}
+  prepare(i){const J=this.J;this.gr=false;document.body.classList.remove('grande');if(this.panneau){this.panneau=false;$('panneau').hidden=true;document.body.classList.remove('panneau');this.taille();}J.titre=0;J.langue=this.o.langue;this.outils.vide();this.balV=undefined;this.nu=0;J.sansMur=false;this.fov=0;J.turbo=1;J.sel=1+Math.floor(Math.random()*2147483646);J.vuR=this.o.vuR||[];J.rareAv=this.o.rareAv;if(typeof i==='number'){this.o.rareAv=0;this.garde();}J.lance(i,i==='defi'?this.defi.g:undefined);this.charge();this.carton();}
   carton(){const J=this.J,L=this.o.langue,N=J.N,i=J.i,df=i==='defi',cib=df&&this.defi.t;this.etat='carton';this.son.ev('papier');
     this.ecran(`<div class="pli"><div class="timbre">${typeof i==='number'?`<small>${T.nuit[L]}</small><b>${i+1}</b>`:df?`<small>${this.u('defi')}</small><b>${J.N.n}</b>`:`<small>${T.tournee[L]}</small><b>${J.cp}</b>`}</div><div class="cachet" aria-hidden="true"></div><h2>${N.t[L]}</h2><p>${N.c[L]}</p>${cib?`<p class="bilan">${this.u('defiT').replace('%t',this.duree(cib/10))}</p>`:''}${i===0||df&&!this.o.nuit?`<table>${this.touches()}</table>`:''}<button class="un" data-a="commence">${T.commencer[L]}</button></div>`,'e-pli');const h=document.querySelector('#ecran .pli h2');for(let t=parseFloat(getComputedStyle(h).fontSize);h.scrollWidth>h.clientWidth&&t>15;)h.style.fontSize=--t+'px';}
   a_commence(){this.ferme();this.etat='jeu';this.J.fondu=1;this.acc=0;this.capture();}
