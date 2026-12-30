@@ -1560,14 +1560,17 @@ class Jeu{
     if(s.fin){q.fin=1;const e=[0,1,2].find(e=>e!==q.eb&&e!==q.ef);this.verte={a:c.a,cle:c.cle,H:this.Hde(c),p:col3(mul3(this.M.P.rot[e],avance(this.M.k,this.M.a-.9*this.M.U)),2),genre:'verte',e};this.buts=[this.verte];this.dis('quaiFin',5);}
     this.portesQuai();}
   // un passant : il vient du sas d'en face, traverse la section et disparaît au coude du sas précédent. Dans l'envers, le facteur rouge arrive au contraire dans votre dos.
-  passant(s){const a=this.M.a/this.M.U,moi=this.quai.o.inv&&s.sec.v==='lettre',S={cle:s.cle,i:s.kf,o:s.kb},de=x=>({cle:x.cle,i:x.k1,o:x.k0}),vers=x=>({cle:x.cle,i:x.k0,o:x.k1});
-    return {g:s.sec.v,sec:s.sec,cle:s.cle,moi,s:moi?.2-2*a:-4.5,va:s.sec.v==='immobile'?0:moi?5:2.2,ph:0,t:0,seg:moi?[de(s.A),{cle:s.cle,i:s.kb,o:s.kf},vers(s.B)]:[de(s.B),S,vers(s.A)]};}
+  passant(s,tard){const a=this.M.a/this.M.U,moi=this.quai.o.inv&&s.sec.v==='lettre',S={cle:s.cle,i:s.kf,o:s.kb},de=x=>({cle:x.cle,i:x.k1,o:x.k0}),vers=x=>({cle:x.cle,i:x.k0,o:x.k1});
+    return {g:s.sec.v,sec:s.sec,cle:s.cle,moi,s:moi?.2-2*a:tard?-a-4.5:-4.5,va:s.sec.v==='immobile'?0:moi?5:2.2,ph:0,t:0,seg:moi?[de(s.A),{cle:s.cle,i:s.kb,o:s.kf},vers(s.B)]:[de(s.B),S,vers(s.A)]};}
   pas_(v,s){const M=this.M,k=M.k,U=M.U,a=M.a/U,x=s+2*a,i=Math.floor(x/(2*a)),g=v.seg[i],c=g&&this.vus_.carte.get(g.cle);if(!c)return null;const r=x-2*a*i,f=r<a?mul3(M.P.rot[this.bordDe(c,g.i)],mul3(avance(k,(a-r)*U),tourne(Math.PI))):mul3(M.P.rot[this.bordDe(c,g.o)],avance(k,(r-a)*U));return mul3(c.rel,mul3(f,droite(k,.62*Math.min(1,Math.abs(r-a)/1.1)*U)));}
   vaQuai(dt){const q=this.quai,M=this.M,k=M.k,U=M.U,a=M.a/U,c=this.ici;
     if(q.entree&&!this.roule){const x=this.vus_.carte.get(q.entree.cle),p=x&&col3(mul3(mul3(x.rel,M.P.rot[this.bordDe(x,q.entree.k)]),avance(k,M.a)),2);if(p&&this.loin(p)>8&&Math.abs(ecart(direction(k,this.P,p)))>1.5){q.entree=null;this.portesQuai();}}
-    if(c.cle===q.cle){if(q.dans){q.dans=null;this.portesQuai();}}else if(q.dans&&!q.fin&&q.nx[q.dans].cle===c.cle)this.change();
+    // passer par un sas fait table rase : ceux de la section quittée s'effacent, dès qu'ils sont hors de vue. Revenu sur ses pas, on retrouve la section comme au premier regard, son anomalie comprise.
+    if(c.cle===q.cle){if(q.dans){const av=q.dans==='B';q.dans=null;this.portesQuai();if(q.sec.v&&!['voyageur','immobile'].includes(q.sec.v)&&!this.homme&&!q.vs.some(v=>v.sec===q.sec))q.vs.push(this.passant(q,av));}}else if(q.dans&&!q.fin&&q.nx[q.dans].cle===c.cle)this.change();
     else{const d=q.A.cle===c.cle?'A':q.B.cle===c.cle?'B':null;if(d&&q.dans!==d){q.dans=d;if(!q.fin&&!q.nx[d]){const g=[q.vus,q.suite];q.vus=q.vus.slice();q.nx[d]=this.prepare(d);[q.vus,q.suite]=g;}this.portesQuai();}}
     const ici=c.cle===q.cle,s=q.sec;
+    if(q.dans){const vu=m=>{const p=col3(m,2);return this.loin(p)<16&&Math.abs(ecart(direction(k,this.P,p)))<1.15;},mil=this.loin(col3(c.rel,2))>3.5;      // mil : pas encore au coude du sas ; au-delà, on ne voit rien
+      q.vs=q.vs.filter(v=>v.sec!==q.sec||v.g==='immobile'||!(!v.m||!vu(v.m)||mil&&(x=>x>4.5&&x<a)(v.s-3*a)));if(this.homme&&!vu(this.homme.m||c.rel))this.homme=null;}
     if(ici&&!q.fin){let n=0;for(const d of ['A','B']){const k=d==='A'?q.kb:q.kf,l=this.loin(col3(mul3(c.rel,mul3(M.P.rot[this.bordDe(c,k)],avance(M.k,M.a))),2));   // à six mètres d’un sas, la section qui le suit est déjà prête : on pourrait l'apercevoir du seuil
       if(d==='A'&&q.anc&&l>6.4){q.anc=null;n=1;}
       if(l<6.4&&!q.nx[d]&&!(d==='A'&&q.anc)){const v=this.voisin(c,this.bordDe(c,k)),T=this.voisin(v,this.bordDe(v,q[d].k1)).cle,o=q.nx[d==='A'?'B':'A'];if(![q.cle,q.A.cle,q.B.cle,o&&o.cle].includes(T)){const g=[q.vus,q.suite];q.vus=q.vus.slice();q.nx[d]=this.prepare(d,v);[q.vus,q.suite]=g;n=1;}}}
