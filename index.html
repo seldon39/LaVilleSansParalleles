@@ -1282,7 +1282,7 @@ class Jeu{
     if(!l.length){this.vague=2;return;}if(o)this.ev('claque',o);this.poseJaune(...l[Math.floor(this.al()*l.length)]);this.vague=ERRE;this.sauts++;this.toc=1.3;this.dis('jauneB',3);}
   // --- événements rares : à peu près un par livraison, deux au plus (un dehors, un dedans), jamais un humain, et rien ne les explique.
   // Dans les rues : un réverbère qui s'éteint quand on passe dessous, un téléphone qui sonne quelque part, un chat assis sous une lampe.
-  // Dans les couloirs et l'appartement : le chat seulement. Toutes les lumières clignotent, tout devient noir, et quand elles reviennent il n'est plus là. Dans le métro, jamais : une bizarrerie y veut dire quelque chose.
+  // Dans les couloirs et l'appartement : le chat seulement. Toutes les lumières clignotent, on cligne des yeux, et il n'est plus là. Dans le métro, jamais : une bizarrerie y veut dire quelque chose.
   // Ils sont posés sur le chemin du joueur ; un événement passé inaperçu ne compte pas, il recommence ailleurs. Rien tant que l'homme nous cherche ou se tient tout près.
   chemin_(){const b=this.but,cl=b&&(b.etre?b.etre.a.cle:b.cle);let x=cl===undefined||cl===null?null:this.chem.get(cl);const l=[];while(x&&x.n>0){l.unshift(x.c.cle);x=this.chem.get(x.vers.cle);}return l;}
   fRare(dt){const M=this.M,o=this.o,h=this.homme,k=M.k,C=!!this.passages,danger=!!h&&!!h.c&&(h.et!=='erre'||h.vient||h.d<14);let r=this.rare;if(C?!!this.quai||M.encre||(M.habit||'').startsWith('metro'):M.style!=='ville'||this.nom==='matin'){this.rare=null;return;}
@@ -1301,11 +1301,13 @@ class Jeu{
     if(d>140||r.t>90){fin();return;}
     if(r.g==='lampe'){const e=d<11;if(e!==!!r.off&&(e||d>15)&&!(danger&&e)){r.off=e;relais();if(e)percu();else fin();}}
     else if(r.g==='tel'){if(r.t>4||d<9&&r.n){fin();return;}if((r.s-=dt)<=0&&!danger&&(r.n||0)<2){r.s=2.5;r.n=(r.n||0)+1;this.ev('tel',{d,a:direction(k,this.P,p)});percu();}}   // deux coups, pas plus : ce n'est pas pour nous
-    else if(r.off){const a=r.e||0,e=r.e=a+dt,x=t=>a<=t&&e>t;if(!C){if(e>=.9){relais();fin();}}else{if(x(.36))relais();if(x(.82))this.ev('coupure');if(x(2.1))this.ev('courant');if(e>=2.6)fin();}}
-    else{const regarde=vue&&Math.abs(direction(k,this.P,p))<.6&&this.degage(this.ici,col3(this.P,2),app3(inv3(k,this.ici.rel),p));if(regarde&&d<(C?16:36))r.vu+=dt;if(!C&&r.vu>.8)percu();if(!danger&&(d<(C?3.2:10)||C&&r.vu>1.3)&&(r.vu>.25||d<3.2)){r.off=1;percu();r.noir=C?.9:.3;relais();}}   // il faut l'avoir vu ; il disparaît une fois le noir venu
-    if(this.rare)this.rare.m=c&&r.P&&!(r.off&&r.e>r.noir)?mul3(this.rel(r)||I3(),r.P):null;}
-  // Coupure générale : 0 tout est allumé, 1 noir complet. Deux ratés, 1,3 s de noir, un dernier raté au retour : jamais plus de trois éclats par seconde.
-  panne(doux){const r=this.rare;if(!r||!r.off||!this.passages)return 0;const e=r.e||0;if(e>.82&&e<2.1)return 1;if(doux)return e<=.82?Math.max(0,(e-.4)/.42):Math.max(0,1-(e-2.1)/.4);return e<.11||e>.36&&e<.52||e>2.24&&e<2.36?.8:0;}
+    else if(r.off){const a=r.e||0,e=r.e=a+dt,x=t=>a<=t&&e>t;if(x(.34)||x(.66))relais();if(x(.95))this.ev('cille');if(e>=1.6)fin();}
+    else{const regarde=vue&&Math.abs(direction(k,this.P,p))<.6&&this.degage(this.ici,col3(this.P,2),app3(inv3(k,this.ici.rel),p));if(regarde&&d<(C?16:36))r.vu+=dt;if(!C&&r.vu>.8)percu();if(!danger&&(d<(C?3.2:12)||C&&r.vu>1.3)&&(r.vu>.25||d<3.2)){r.off=1;percu();relais();}}   // il faut l'avoir vu ; il disparaît quand les yeux sont fermés
+    if(this.rare)this.rare.m=c&&r.P&&!(r.off&&r.e>1.1)?mul3(this.rel(r)||I3(),r.P):null;}
+  // Le chat disparaît : la lumière a trois ratés en une seconde, puis on cligne des yeux ; quand ils se rouvrent, il n'est plus là.
+  // panne : 0 tout est allumé, 1 tout est éteint (dedans, toutes les lampes ; dehors, les réverbères). paupiere : 0 yeux ouverts, 1 fermés.
+  panne(){const r=this.rare,e=r&&r.off&&r.g==='chat'?r.e||0:9;return e<.11||e>.34&&e<.48||e>.66&&e<.76?.85:0;}
+  paupiere(){const r=this.rare,e=r&&r.off&&r.g==='chat'?r.e||0:0,l=x=>x*x*(3-2*x);return e<.95||e>1.5?0:e<1.06?(e-.95)/.11:e<1.24?1:1-l((e-1.24)/.26);}
   // lampes en fin de vie : une sur huit dans les couloirs, une sur quinze en ville. Calmes quelques secondes, puis une salve de ratés.
   // Rend null (lampe saine), 1 (allumée) ou 0 (éteinte) ; la lumière et le grésillement lisent la même valeur.
   vacille(c){const M=this.M,C=M.style==='couloirs',Q=this.quai;if(Q){if(c!==this.ici||Q.sec.an!=='lampe')return null;const u=this.t%2.4;return u<1.3&&alea(Math.floor(u*5),Math.floor(this.t/2.4),7)<.6?0:1;}   // dans le métro, une lampe qui grésille est une anomalie
@@ -1435,8 +1437,8 @@ function scene(J,R,opt){
   const M=J.M,k=M.k,U=M.U,C=M.style==='couloirs',l=R.tm.n.blanc,S={P:J.P,vis:J.V||[],oeil:1.62+Math.abs(Math.sin(J.mv))*.035*Math.min(1,J.va/3)+(J.ballon||0),regard:J.regard,cielA:J.cielA,t:J.t,fov:opt.fov||68,noir:J.noir,fenetres:M.jour?.03:M.neige?.5:.34,
     mouille:MOUILLE[J.nom]||(k>0?MOUILLE.ballon:MOUILLE.ville),pluie:M.pluie,reflets:opt.reflets,palette:opt.palette,lod:opt.lod*U,main:M.jour?[0,0,0,1]:C?[.55,.5,.36,7]:M.style==='envers'?[.35,.4,.6,8]:[.92,.68,.42,10],feux:[],poses:[],dyn:[],portee:J.ballon>1?Math.max(M.portee*2.2,900):0,peur:0,fondu:Math.min(1,J.fondu||0),fonduC:M.brume.map(v=>v*.35)};
   if(J.rallume!=null&&J.t-J.rallume>.5)S.noir=false;                    // les quatre réverbères rallumés, la lumière gagne toute la ville, de proche en proche
-  S.lampe=c=>M.jour?0:J.noir?(J.allumes.has(c.cle)||J.rallume!=null&&c.dv*M.R<(J.t-J.rallume)*34?1:0):!C&&J.rare&&J.rare.off&&J.rare.cle===c.cle?.03:(v=>v===0?.1:C?.95:1)(J.vacille(c));
-  if(C){const n=J.panne(opt.doux);if(n){const l=S.lampe;S.lampe=c=>l(c)*(1-n);S.fondu=Math.max(S.fondu,n);S.fonduC=[0,0,0];}}
+  S.lampe=c=>M.jour?0:J.noir?(J.allumes.has(c.cle)||J.rallume!=null&&c.dv*M.R<(J.t-J.rallume)*34?1:0):J.rare&&J.rare.off&&J.rare.g==='lampe'&&J.rare.cle===c.cle?.03:(v=>v===0?.1:C?.95:1)(J.vacille(c));
+  {const n=opt.doux?0:J.panne();if(n){const l=S.lampe;S.lampe=c=>l(c)*(1-n);if(C){S.fondu=Math.max(S.fondu,n*.94);S.fonduC=[0,0,0];}}}
   S.decor=c=>J.decor(c);
   const ap=M.habit==='appart',Q=J.quai;S.ferme=(c,e)=>{if(!J.passages)return ap?'cadre':null;const v=c.vois&&c.vois[e];if(v&&v!==c&&c!==J.ici&&S.vis.includes(v)&&(v===J.ici||v.dv<c.dv||v.dv===c.dv&&v.cle<c.cle))return null;   // une porte appartient à deux salles : on la dessine depuis la plus proche
     const t=J.passages.get(J.cleBord(c,e));return t==='libre'?(ap?'cadre':null):Q&&Q.sec.an==='porte'&&!Q.fin&&J.cleBord(c,e)===J.cleBord(J.ici,3-Q.eb-Q.ef)?'jaune2':t||'close';};
@@ -1693,8 +1695,6 @@ class Son{
     // la porte vagabonde : trois coups frappés, puis elle claque ; portée ramenée à 14 m au plus, sinon la géométrie du lieu les rendrait inaudibles
     else if(e==='toc'){const g=this.place(M.k,M.R,Math.min(14,d.d),d.a,1.6,6);for(let i=0;i<3;i++){this.bruit(t+i*.24,.09,.6,330,3,g);this.bruit(t+i*.24,.02,.4,1500,1.2,g);}}
     else if(e==='tel'){const x=this.sn||(this.sn=sonnette(24000)),b=this.ac.createBuffer(1,x.length,24000),n=this.ac.createBufferSource(),q=this.ac.createGain(),g=this.place(M.k,M.R,Math.min(11,d.d),d.a,1,8);b.getChannelData(0).set(x);n.buffer=b;q.gain.value=.28;n.connect(q);q.connect(g);n.start(t);}   // derrière une fenêtre, quelque part
-    else if(e==='coupure'||e==='courant'){const n=this.ng.gain,c=e==='coupure';n.cancelScheduledValues(t);n.setValueAtTime(n.value,t);n.setTargetAtTime(c?0:.035,t+(c?0:.3),c?.015:.12);   // le ronflement des néons se tait, puis revient
-      if(c){this.bruit(t,.05,.35,150,1.2,s);this.note(40,t,.5,.12,'sine',s);this.bruit(t,.9,.06,500,.7,this.rev,'bandpass',120);}else for(const [u,v] of [[0,.16],[.14,.1],[.27,.2]]){this.bruit(t+u,.025,v,3800,2,s);this.note(98,t+u,.12,v*.3,'sine',s);}}
     else if(e==='relais'){const g=this.place(M.k,M.R,Math.min(14,d.d),d.a,1,6);this.bruit(t,.02,.5,2600,3,g);this.note(98,t,.08,.05,'sine',g);}
     else if(e==='claque'){const g=this.place(M.k,M.R,Math.min(14,d.d),d.a,1.8,6);this.bruit(t,.3,.8,130,1,g);this.bruit(t,.05,.6,900,1,g);this.bruit(t+.09,.05,.3,2100,2,g);}
     else if(e==='traverse'){                                                                // à travers le papier peint : la feuille se tend, se déchire par à-coups, retombe
@@ -2118,10 +2118,11 @@ class UI{
     if(J.i==='libre'&&this.outils){const m=this.outils.met(this.R.tm.n.blanc,this.R.D,!this.o.langue);if((this.tm=(this.tm||0)+1)%9===0&&this.onglet==='instr'&&$('mesure')){const h=m?maths(m):'';if(h!==this.dm){this.dm=h;$('mesure').innerHTML=h;}}}
     const S=scene(J,this.R,{fov:this.fov||68,reflets:this.o.reflets&&this.q<2,palette:this.o.palette,lod:Math.min(J.M.k<0?2.2*J.M.R:60,this.o.fin<200?34:60)-Math.min(2,this.q)*(J.M.R<25?10:18),sobre:this.q>1,doux:!this.o.yeux,asp:this.R.w/this.R.h});
     if(this.nu&&J.i==='libre')S.nu=1;
-    S.paup=this.cligne(dt);this.R.dessine(S);this.hud(dt);this.son.peur+=(S.peur-this.son.peur)*Math.min(1,dt*2);{const p=J.pliage||0,e=$('pli');if(p){if(!this.pl){this.pl=new Pli(e);}if(!this.plOn){this.plOn=1;this.grande(0);e.hidden=false;e.classList.remove('part');document.body.classList.add('pliage');}this.pl.dessine(p,e.clientWidth||16,e.clientHeight||9);}else if(this.plOn){this.plOn=0;document.body.classList.remove('pliage');if(this.etat==='jeu'){e.classList.add('part');setTimeout(()=>{if(!this.plOn)e.hidden=true;},650);}else e.hidden=true;}}
+    S.paup=this.cligne(dt);{const p=this.etat==='jeu'?J.paupiere():0;if(p){if(this.o.yeux)S.paup=p;else{S.fondu=Math.max(S.fondu,p);S.fonduC=[0,0,0];}}}   // dehors aussi, quand le chat disparaît
+    this.R.dessine(S);this.hud(dt);this.son.peur+=(S.peur-this.son.peur)*Math.min(1,dt*2);{const p=J.pliage||0,e=$('pli');if(p){if(!this.pl){this.pl=new Pli(e);}if(!this.plOn){this.plOn=1;this.grande(0);e.hidden=false;e.classList.remove('part');document.body.classList.add('pliage');}this.pl.dessine(p,e.clientWidth||16,e.clientHeight||9);}else if(this.plOn){this.plOn=0;document.body.classList.remove('pliage');if(this.etat==='jeu'){e.classList.add('part');setTimeout(()=>{if(!this.plOn)e.hidden=true;},650);}else e.hidden=true;}}
     this.son.gresille(this.etat==='jeu'&&!J.panne()?J.grille():null);this.son.joue();}
   // À l'intérieur (couloirs, appartement, métro), on cligne des yeux : toutes les 8 s environ, et de plus en plus souvent quand l'homme approche à moins de 16 m, comme sur la console.
-  cligne(dt){const J=this.J,h=J.homme;if(!this.o.yeux||J.M.style!=='couloirs'||this.etat!=='jeu'||J.panne()){this.clT=2+Math.random()*4;this.cl=-1;return 0;}
+  cligne(dt){const J=this.J,h=J.homme;if(!this.o.yeux||J.M.style!=='couloirs'||this.etat!=='jeu'||J.rare&&J.rare.off){this.clT=2+Math.random()*4;this.cl=-1;return 0;}
     const pres=h&&h.c&&!(h.att>0)&&h.d<16?1-h.d/16:0;if(this.cl<0){this.clT-=dt*(1+5*pres);if(this.clT>0)return 0;this.cl=0;}
     const a=this.cl+=dt,f=.075,t=.045,o=.15;if(a<f)return a/f;if(a<f+t)return 1;if(a<f+t+o){const x=(a-f-t)/o;return 1-x*x*(3-2*x);}
     this.cl=-1;this.cl2=!this.cl2&&Math.random()<.25;this.clT=this.cl2?.1:6+Math.random()*8;return 0;}   // une fois sur quatre, deux de suite

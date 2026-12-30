@@ -114,8 +114,6 @@ class Son{
     // la porte vagabonde : trois coups frappés, puis elle claque ; portée ramenée à 14 m au plus, sinon la géométrie du lieu les rendrait inaudibles
     else if(e==='toc'){const g=this.place(M.k,M.R,Math.min(14,d.d),d.a,1.6,6);for(let i=0;i<3;i++){this.bruit(t+i*.24,.09,.6,330,3,g);this.bruit(t+i*.24,.02,.4,1500,1.2,g);}}
     else if(e==='tel'){const x=this.sn||(this.sn=sonnette(24000)),b=this.ac.createBuffer(1,x.length,24000),n=this.ac.createBufferSource(),q=this.ac.createGain(),g=this.place(M.k,M.R,Math.min(11,d.d),d.a,1,8);b.getChannelData(0).set(x);n.buffer=b;q.gain.value=.28;n.connect(q);q.connect(g);n.start(t);}   // derrière une fenêtre, quelque part
-    else if(e==='coupure'||e==='courant'){const n=this.ng.gain,c=e==='coupure';n.cancelScheduledValues(t);n.setValueAtTime(n.value,t);n.setTargetAtTime(c?0:.035,t+(c?0:.3),c?.015:.12);   // le ronflement des néons se tait, puis revient
-      if(c){this.bruit(t,.05,.35,150,1.2,s);this.note(40,t,.5,.12,'sine',s);this.bruit(t,.9,.06,500,.7,this.rev,'bandpass',120);}else for(const [u,v] of [[0,.16],[.14,.1],[.27,.2]]){this.bruit(t+u,.025,v,3800,2,s);this.note(98,t+u,.12,v*.3,'sine',s);}}
     else if(e==='relais'){const g=this.place(M.k,M.R,Math.min(14,d.d),d.a,1,6);this.bruit(t,.02,.5,2600,3,g);this.note(98,t,.08,.05,'sine',g);}
     else if(e==='claque'){const g=this.place(M.k,M.R,Math.min(14,d.d),d.a,1.8,6);this.bruit(t,.3,.8,130,1,g);this.bruit(t,.05,.6,900,1,g);this.bruit(t+.09,.05,.3,2100,2,g);}
     else if(e==='traverse'){                                                                // à travers le papier peint : la feuille se tend, se déchire par à-coups, retombe

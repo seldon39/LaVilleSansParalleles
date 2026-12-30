@@ -261,7 +261,7 @@ class Jeu{
     if(!l.length){this.vague=2;return;}if(o)this.ev('claque',o);this.poseJaune(...l[Math.floor(this.al()*l.length)]);this.vague=ERRE;this.sauts++;this.toc=1.3;this.dis('jauneB',3);}
   // --- événements rares : à peu près un par livraison, deux au plus (un dehors, un dedans), jamais un humain, et rien ne les explique.
   // Dans les rues : un réverbère qui s'éteint quand on passe dessous, un téléphone qui sonne quelque part, un chat assis sous une lampe.
-  // Dans les couloirs et l'appartement : le chat seulement. Toutes les lumières clignotent, tout devient noir, et quand elles reviennent il n'est plus là. Dans le métro, jamais : une bizarrerie y veut dire quelque chose.
+  // Dans les couloirs et l'appartement : le chat seulement. Toutes les lumières clignotent, on cligne des yeux, et il n'est plus là. Dans le métro, jamais : une bizarrerie y veut dire quelque chose.
   // Ils sont posés sur le chemin du joueur ; un événement passé inaperçu ne compte pas, il recommence ailleurs. Rien tant que l'homme nous cherche ou se tient tout près.
   chemin_(){const b=this.but,cl=b&&(b.etre?b.etre.a.cle:b.cle);let x=cl===undefined||cl===null?null:this.chem.get(cl);const l=[];while(x&&x.n>0){l.unshift(x.c.cle);x=this.chem.get(x.vers.cle);}return l;}
   fRare(dt){const M=this.M,o=this.o,h=this.homme,k=M.k,C=!!this.passages,danger=!!h&&!!h.c&&(h.et!=='erre'||h.vient||h.d<14);let r=this.rare;if(C?!!this.quai||M.encre||(M.habit||'').startsWith('metro'):M.style!=='ville'||this.nom==='matin'){this.rare=null;return;}
@@ -280,11 +280,13 @@ class Jeu{
     if(d>140||r.t>90){fin();return;}
     if(r.g==='lampe'){const e=d<11;if(e!==!!r.off&&(e||d>15)&&!(danger&&e)){r.off=e;relais();if(e)percu();else fin();}}
     else if(r.g==='tel'){if(r.t>4||d<9&&r.n){fin();return;}if((r.s-=dt)<=0&&!danger&&(r.n||0)<2){r.s=2.5;r.n=(r.n||0)+1;this.ev('tel',{d,a:direction(k,this.P,p)});percu();}}   // deux coups, pas plus : ce n'est pas pour nous
-    else if(r.off){const a=r.e||0,e=r.e=a+dt,x=t=>a<=t&&e>t;if(!C){if(e>=.9){relais();fin();}}else{if(x(.36))relais();if(x(.82))this.ev('coupure');if(x(2.1))this.ev('courant');if(e>=2.6)fin();}}
-    else{const regarde=vue&&Math.abs(direction(k,this.P,p))<.6&&this.degage(this.ici,col3(this.P,2),app3(inv3(k,this.ici.rel),p));if(regarde&&d<(C?16:36))r.vu+=dt;if(!C&&r.vu>.8)percu();if(!danger&&(d<(C?3.2:10)||C&&r.vu>1.3)&&(r.vu>.25||d<3.2)){r.off=1;percu();r.noir=C?.9:.3;relais();}}   // il faut l'avoir vu ; il disparaît une fois le noir venu
-    if(this.rare)this.rare.m=c&&r.P&&!(r.off&&r.e>r.noir)?mul3(this.rel(r)||I3(),r.P):null;}
-  // Coupure générale : 0 tout est allumé, 1 noir complet. Deux ratés, 1,3 s de noir, un dernier raté au retour : jamais plus de trois éclats par seconde.
-  panne(doux){const r=this.rare;if(!r||!r.off||!this.passages)return 0;const e=r.e||0;if(e>.82&&e<2.1)return 1;if(doux)return e<=.82?Math.max(0,(e-.4)/.42):Math.max(0,1-(e-2.1)/.4);return e<.11||e>.36&&e<.52||e>2.24&&e<2.36?.8:0;}
+    else if(r.off){const a=r.e||0,e=r.e=a+dt,x=t=>a<=t&&e>t;if(x(.34)||x(.66))relais();if(x(.95))this.ev('cille');if(e>=1.6)fin();}
+    else{const regarde=vue&&Math.abs(direction(k,this.P,p))<.6&&this.degage(this.ici,col3(this.P,2),app3(inv3(k,this.ici.rel),p));if(regarde&&d<(C?16:36))r.vu+=dt;if(!C&&r.vu>.8)percu();if(!danger&&(d<(C?3.2:12)||C&&r.vu>1.3)&&(r.vu>.25||d<3.2)){r.off=1;percu();relais();}}   // il faut l'avoir vu ; il disparaît quand les yeux sont fermés
+    if(this.rare)this.rare.m=c&&r.P&&!(r.off&&r.e>1.1)?mul3(this.rel(r)||I3(),r.P):null;}
+  // Le chat disparaît : la lumière a trois ratés en une seconde, puis on cligne des yeux ; quand ils se rouvrent, il n'est plus là.
+  // panne : 0 tout est allumé, 1 tout est éteint (dedans, toutes les lampes ; dehors, les réverbères). paupiere : 0 yeux ouverts, 1 fermés.
+  panne(){const r=this.rare,e=r&&r.off&&r.g==='chat'?r.e||0:9;return e<.11||e>.34&&e<.48||e>.66&&e<.76?.85:0;}
+  paupiere(){const r=this.rare,e=r&&r.off&&r.g==='chat'?r.e||0:0,l=x=>x*x*(3-2*x);return e<.95||e>1.5?0:e<1.06?(e-.95)/.11:e<1.24?1:1-l((e-1.24)/.26);}
   // lampes en fin de vie : une sur huit dans les couloirs, une sur quinze en ville. Calmes quelques secondes, puis une salve de ratés.
   // Rend null (lampe saine), 1 (allumée) ou 0 (éteinte) ; la lumière et le grésillement lisent la même valeur.
   vacille(c){const M=this.M,C=M.style==='couloirs',Q=this.quai;if(Q){if(c!==this.ici||Q.sec.an!=='lampe')return null;const u=this.t%2.4;return u<1.3&&alea(Math.floor(u*5),Math.floor(this.t/2.4),7)<.6?0:1;}   // dans le métro, une lampe qui grésille est une anomalie
