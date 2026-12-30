@@ -11,7 +11,7 @@ function scene(J,R,opt){
   const ap=M.habit==='appart',Q=J.quai;if(ap)S.type=c=>J.piece(c)||'';S.ferme=(c,e)=>{if(!J.passages&&!ap)return null;const v=c.vois&&c.vois[e];if(v&&v!==c&&c!==J.ici&&S.vis.includes(v)&&(v===J.ici||v.dv<c.dv||v.dv===c.dv&&v.cle<c.cle))return null;   // une porte appartient à deux salles : on la dessine depuis la plus proche
     if(!J.passages)return 'cadre';const t=J.passages.get(J.cleBord(c,e));return t==='libre'?(ap?'cadre':null):t==='sas'?null:Q&&!t&&(s=>s&&s.sec.an==='porte')(J.secDe(c))?'jaune2':Q&&(t==='verte'||t==='entree')?'escal':t||'close';};
   if(Q){const l=S.vis=[J.ici];for(let i=0,n=1;i<n;i++)for(let e=0;e<M.p;e++)if(J.passages.get(J.cleBord(l[i],e))==='sas'){const v=J.voisin(l[i],e);if(!l.includes(v)){l.push(v);if(i===0)n++;}}for(const v of l)v.dv=dist(k,col3(J.P,2),col3(v.rel,2));}      // les quais : la salle où l'on est, et deux coudes de chaque côté
-  const o=col3(J.H,2);S.lune=k<=0&&!C&&!M.neige&&!M.pluie&&!M.jour;const dl=dist(k,col3(J.P,2),o)*M.R;S.luneA=direction(k,J.P,o);S.luneH=.36+.5*Math.exp(-dl/26);
+  const o=col3(J.H,2);S.lune=k<=0&&!C&&!M.neige&&!M.pluie&&!M.jour;const dl=dist(k,col3(J.P,2),o)*M.R;S.luneA=direction(k,J.P,o);S.luneH=.36+.5*Math.exp(-dl/26);S.clarte=J.nom==='ville'?1.6:0;
   const maison=J.vus_.carte.get(J.cles.maison);
   if(maison&&!C&&!M.gare&&S.vis.includes(maison)){const f=M.P.calage(J.home.a,maison.a),m=mul3(maison.rel,M.P.rot[f]),s=R.plaque(J.langue?'POST OFFICE':'POSTE',1),ja=M.style==='jardin';const co=J.decor(maison).coins[f%M.p];S.poses.push({lot:ja||co&&co.s%3?'poste':'posteb',m,t:[s.x,s.y,0,.5],on:1});
     if(!M.jour)S.feux.push({p:col3(mul3(m,J.devant(0,0,1.3)),2),h:ja?3.3:4,c:[2.1,.13,.07],r:9});

@@ -124,7 +124,8 @@ void main(){vec3 d=normalize(vec3((u*2.-1.)/uF.xy,-1.));float c=uCam.x,s=uCam.y;
  float a2=az+uCam.z;
  if(uEt>0.){vec2 q=vec2(a2*cos(h)*26.,h*26.);vec2 i=floor(q);float r=ha(i+7.);if(r>.86){vec2 f=fract(q)-.5-(vec2(ha(i+1.),ha(i+2.))-.5)*.6;float m=smoothstep(.10,.03,length(f))*(r-.86)*7.*(.7+.3*sin(uT*2.+r*90.));m*=smoothstep(.02,.3,h);col+=m*vec3(.95,.95,1.)*uEt;g+=m*.4*uEt;}
   float n=br(vec2(a2*3.5,h*9.)+uT*.012)*.6+br(vec2(a2*9.,h*24.)-uT*.02)*.4;col=mix(col,mix(uC1,uC2,.6),smoothstep(.55,.8,n)*.45*(1.-smoothstep(.5,1.1,h)));}
- if(uLu.w>0.){float da=mod(az-uLu.x+3.14159,6.28318)-3.14159;vec2 m=vec2(da*cos(uLu.y),h-uLu.y);float r=length(m)/uLu.z;
+ if(uLu.w>0.){float da=mod(az-uLu.x+3.14159,6.28318)-3.14159;if(uLu.w>1.){float cl=pow(max(0.,cos(da*.62)),7.)*exp(-max(0.,h-.05)*1.5);col+=vec3(.30,.36,.44)*cl*(uLu.w-1.);}      // la clarté de la lune : de tous les bouts de rue, le plus clair ramène à la Poste
+  vec2 m=vec2(da*cos(uLu.y),h-uLu.y);float r=length(m)/uLu.z;
   if(r<1.){vec2 q=m/uLu.z;float cr=step(length(q-vec2(-.34,.30)),.30)+step(length(q-vec2(.30,-.02)),.22)+step(length(q-vec2(-.06,-.46)),.25)+step(length(q-vec2(.42,.46)),.13)+step(length(q-vec2(-.62,-.18)),.12);col=mix(uLcol,vec3(.86,.76,.62),min(1.,cr)*.85)*(1.-.16*smoothstep(.55,1.,length(q-vec2(-.25,.25))));g=.06;}else{col+=uLcol*(.20*exp(-(r-1.)*1.6)+.05*exp(-(r-1.)*.45));}}
  o=vec4(col,clamp(g,0.,1.));}`;
 const VH=`#version 300 es
@@ -261,5 +262,5 @@ class Rendu{
     for(const o of dyn)if(!o.garde){this.libre.push(o.g);o.g=null;}
   }
   reserve(o){const gl=this.gl;this.libre=this.libre||[];const v=o.maille.donnees(),l=this.libre.pop()||this.tampon(new Float32Array(12),0,true);gl.bindBuffer(gl.ARRAY_BUFFER,l.b);gl.bufferData(gl.ARRAY_BUFFER,v,gl.DYNAMIC_DRAW);l.n=o.maille.n;return l;}
-  ciel(S,uF,cp,sp,mi){const gl=this.gl,p=this.Pc,u=p.u,M=this.M;gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(false);gl.useProgram(p.p);gl.bindVertexArray(this.vide);gl.uniform4fv(u.uF,uF);gl.uniform4f(u.uCam,cp,sp,S.cielA,0);gl.uniform3fv(u.uC0,M.ciel[0].map(v=>v/255));gl.uniform3fv(u.uC1,M.ciel[1].map(v=>v/255));gl.uniform3fv(u.uC2,M.ciel[2].map(v=>v/255));gl.uniform4f(u.uLu,S.luneA,S.luneH||.42,.085,S.lune?1:0);gl.uniform3f(u.uLcol,1,.94,.76);gl.uniform1f(u.uT,S.t%1000);gl.uniform1f(u.uEt,M.neige?0:M.jour?.001:M.pluie?.25:1);gl.uniform1f(u.uMir,mi?1:0);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthMask(true);gl.bindVertexArray(null);}
+  ciel(S,uF,cp,sp,mi){const gl=this.gl,p=this.Pc,u=p.u,M=this.M;gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(false);gl.useProgram(p.p);gl.bindVertexArray(this.vide);gl.uniform4fv(u.uF,uF);gl.uniform4f(u.uCam,cp,sp,S.cielA,0);gl.uniform3fv(u.uC0,M.ciel[0].map(v=>v/255));gl.uniform3fv(u.uC1,M.ciel[1].map(v=>v/255));gl.uniform3fv(u.uC2,M.ciel[2].map(v=>v/255));gl.uniform4f(u.uLu,S.luneA,S.luneH||.42,.085,S.lune?1+(S.clarte||0):0);gl.uniform3f(u.uLcol,1,.94,.76);gl.uniform1f(u.uT,S.t%1000);gl.uniform1f(u.uEt,M.neige?0:M.jour?.001:M.pluie?.25:1);gl.uniform1f(u.uMir,mi?1:0);gl.drawArrays(gl.TRIANGLES,0,3);gl.depthMask(true);gl.bindVertexArray(null);}
 }
