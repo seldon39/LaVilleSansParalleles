@@ -160,8 +160,11 @@ struct Jeu{
     if(ENV){for(int i=0;i<4;i++)if(n.nb[i]==b)return b;return n.nb[0];}
     if(!M.monde){V o={1,0,0};o=vers(a,b,o,true);int k=0;float mx=-9;for(int i=0;i<4;i++){float x=rot(o,-i).x;if(x>mx){mx=x;k=i;}}return n.nb[k];}
     int best=99;for(int i=0;i<4;i++){if(n.mur>>i&1&&!(mou&&n.mur>>(4+i)&1))continue;int d=distArbre(n.nb[i],b);if(d<best){best=d;r=n.nb[i];}}return r;}
-  // le socle de l'horloge, au carrefour de la Poste : on glisse autour, comme à un rond-point, même en arrivant de face
-  void contourne(Pose&a){if(M.monde||a.c.n()||a.c.lo)return;float x=a.p.x,y=a.p.y,r=sqrtf(x*x+y*y);const float R_=ENV?.083f:.046f;if(r>=R_)return;if(r<1e-4f){x=a.f.x;y=a.f.y;r=sqrtf(x*x+y*y);}
+  // une horloge publique, au milieu de ce carrefour ? Celle de la Poste, et un carrefour sur neuf environ, jamais deux voisins
+  static bool h9(Cell c){return melange(c,91)%9==0;}
+  bool publique(Cell c){if(!(c.hi|c.lo))return true;if(M.monde||ENV||!h9(c))return false;const Noeud&n=M.A.get(c);for(int i=0;i<4;i++){const Cell v=n.nb[i];if(!(v.hi|v.lo)||(h9(v)&&v<c))return false;}return true;}
+  // le socle d'une horloge, au milieu du carrefour : on glisse autour, comme à un rond-point, même en arrivant de face
+  void contourne(Pose&a){if(M.monde)return;float x=a.p.x,y=a.p.y,r=sqrtf(x*x+y*y);const float R_=ENV?.083f:.046f;if(r>=R_||!publique(a.c))return;if(r<1e-4f){x=a.f.x;y=a.f.y;r=sqrtf(x*x+y*y);}
     const float w=x*a.f.y-y*a.f.x>0?.16f:-.16f,k=R_/r,X=(x-y*w)*k,Y=(y+x*w)*k;V d={0,X-a.p.x,Y-a.p.y};a.va(dot(d,a.f),dot(d,a.g));}
   void avance(Etre&a,V o,float v){a.q.tourne(angle(a.q,o));a.q.va(v,0);a.marche+=v;repousse(a.q,.022f,&a==&ami);contourne(a.q);a.q.range(M.A);a.q.fixe();}
   bool auCentre(const Etre&a){                                     // plus large que le socle de l'horloge, sinon on tournerait autour sans fin (tools/facteur.cpp)
@@ -295,7 +298,7 @@ struct Jeu{
   void rares(){if(!rareT&&!rareG)return;const bool dg=lui.on&&(chasse||luiD<(M.monde?1.4f:.5f));V u={1,0,0};
     if(!rareG){if(dg||--rareT)return;rareE=rareS=0;
       if(!M.monde&&!(rnd()&3)){rareG=2;rareAv=true;return;}
-      Cell c=M.monde?loin(q.c,2):pasVers(pasVers(q.c,butC),butC);if(c==q.c||ligne(q,vers(q.c,c,u))){rareT=20;return;}
+      Cell c=M.monde?loin(q.c,2):pasVers(pasVers(q.c,butC),butC);if(c==q.c||publique(c)||ligne(q,vers(q.c,c,u))){rareT=20;return;}
       V f={0,1,0},h={0,0,-1};ami.q.c=c;ami.q.p=u;ami.q.f=f;ami.q.g=h;ami.on=true;ami.att=0;rareG=1;return;}
     if(rareG==2){if(rareE==0||rareE==50)son(SO_TEL,70);if(++rareE>90)rareG=0;return;}
     if(rareE){if((rareE&7)==1&&rareE<20)son(SO_CLIC);if(++rareE==28)ami.on=false;if(rareE>36)rareG=0;return;}
@@ -343,10 +346,12 @@ struct Jeu{
     else if(zc>=8){M.A.ici++;if(ENV)globe.debut(M.A,q,61);else carte.debut(M.A,q,M.monde);}
     else if(e!=E_EXPLI){M.debut(q);objets();if(!M.monde&&!ENV){Cell o={0,0};V z={1,0,0},p=vers(q.c,o,z);float c=dot(p,q.p);float s=sqrtf(fabsf(c*c-1)+1e-6f);M.ciel(dot(p,q.f),dot(p,q.g),26+(int)(30/(s<.3f?.3f:s)));}}
     interface();}
+  void tour(Cell z,int k,int&nh){int x;u32 h;V u={1,0,0};u=vers(q.c,z,u);const float F=dot(u,q.f),R=dot(u,q.g),C=dot(u,q.p);   // une horloge, au milieu du rond d'un carrefour
+    if(F>.01f&&F<7){M.projette(M.vis[ENV?k:0],u,x,h);V f=vers(z,q.c,q.f);const float n=1/sqrtf(f.x*f.x+f.y*f.y+1e-9f);auto&H=M.hl[nh];H.F=Moteur::q16(F);H.R=Moteur::q16(R);H.cz=(s32)((ENV?C:C<-1.9f?1.9f:-C)*16384);H.c=(s16)(f.x*n*16384);H.s=(s16)(f.y*n*16384);M.objet(x,h>16000?16000:h,S_HORLOGE,nh++);}}
   void objets(){
-    if(!M.monde&&q.c.n()<5){int x;u32 h;Cell z={0,0};V u={1,0,0};u=vers(q.c,z,u);const float F=dot(u,q.f),R=dot(u,q.g),C=dot(u,q.p);   // l'horloge, au milieu du rond de la Poste
-      if(F>.01f&&F<3){M.projette(M.vis[ENV?M.ici:0],u,x,h);V f=vers(z,q.c,q.f);const float n=1/sqrtf(f.x*f.x+f.y*f.y+1e-9f);M.hl.F=Moteur::q16(F);M.hl.R=Moteur::q16(R);M.hl.cz=(s32)((ENV?C:C<-1.9f?1.9f:-C)*16384);M.hl.c=(s16)(f.x*n*16384);M.hl.s=(s16)(f.y*n*16384);M.objet(x,h>16000?16000:h,S_HORLOGE,0);}}
+    int nh=0;if(ENV){Cell z={0,0};tour(z,M.ici,nh);}
     for(int k=0;k<M.nv;k++){const Noeud&n=M.A.t[M.vis[k].noeud];bool deja=false;for(int j=0;j<k;j++)if(M.vis[j].noeud==M.vis[k].noeud)deja=true;if(deja)continue;Cell c=n.c;int x;u32 gg;
+      if(!M.monde&&!ENV&&nh<3&&publique(c))tour(c,k,nh);
       if(!M.monde)for(int v=0;v<4;v++){V l={ENV?ELT:LAMPT,ENV?ELX:LAMPX,ENV?ELX:LAMPX};l=rot(l,v);if(M.projette(M.vis[k],l,x,gg)){int f=M.noir?1:0;if(M.noir)for(int i=0;i<npt;i++)if(pt[i].k==4&&pt[i].c==c&&dot(pt[i].p,l)>-1.01f)f=0;M.objet(x,gg,S_LAMPE,f);}}
       if(!M.monde&&!c.n()&&!c.lo&&m.genre!=M_LECON&&e!=E_TITRE&&M.projette(M.vis[k],lanterne(),x,gg))M.objet(x,gg,S_LANTERNE,128);
       for(int i=0;i<npt;i++)if(pt[i].c==c&&M.projette(M.vis[k],pt[i].p,x,gg)){if(pt[i].k==6)M.objet(x,gg,S_DEST,0);else if(pt[i].k==1)M.objet(x,gg,S_LANTERNE,128);else if(pt[i].k==3)M.objet(x,gg,S_LETTRE,64);else if(pt[i].k==2&&(t&8))M.objet(x,gg,S_REVERB,64);}
@@ -410,10 +415,11 @@ struct Jeu{
     if(ENV&&m.genre==M_ENVERS){a=phase==10?T(X_EN1B):phase==11?adr:T(X_EN5B);b="";}
     if(a&&!invite){bool d=b[0];M.voile(0,d?107:115,SW,SH,1);M.centre(d?109:118,a,0xF79E);if(d)M.centre(118,b,GRIS);}}
   void marque(Cell c,V p,int ico){V o=vers(q.c,c,p);float k=1-dot(o,q.p),X=dot(o,q.g),Y=dot(o,q.f);if(ENV){k=1;if(dot(o,q.p)<0)k=sqrtf(X*X+Y*Y)+1e-4f;}   // sur l'autre face du globe : au bord, dans sa direction
-    int x=80+(int)(X/k*61),y=64-(int)(Y/k*61);const SprT&s=SPR[ico];Moteur::Icone i={(s16)(x-s.w/2),(s16)(y-s.h/2),(u8)ico,0};if(M.nic<6)M.ic[M.nic++]=i;}
+    int x=80+(int)(X/k*61),y=64-(int)(Y/k*61);const SprT&s=SPR[ico];Moteur::Icone i={(s16)(x-s.w/2),(s16)(y-s.h/2),(u8)ico,0};if(M.nic<10)M.ic[M.nic++]=i;}
   int symbole()const{return phase==1?S_LANTERNE:m.genre==M_PANNE?S_REVERB:avant()||m.genre==M_CHAT?S_PORTEJ:S_LETTRE;}   // ce qu'on cherche : le même dessin en haut de l'écran et sur la carte
   void marques(){Cell z={0,0};V u={1,0,0};if(M.monde)marque(z,u,S_PORTEJ);else{marque(z,u,S_CADRAN);marque(poste.c[0],devant(poste,0),S_LANTERNE);   // l'horloge et la Poste sont au même carrefour : de loin, on les écarte
-      Moteur::Icone&h=M.ic[0];const int d=h.x+6-M.ic[1].x-6,v=h.y+6-M.ic[1].y-9;if(d>-12&&d<12&&v>-15&&v<15)h.x=(s16)(M.ic[1].x+(d>0?13:-14));}
+      Moteur::Icone&h=M.ic[0];const int d=h.x+6-M.ic[1].x-6,v=h.y+6-M.ic[1].y-9;if(d>-12&&d<12&&v>-15&&v<15)h.x=(s16)(M.ic[1].x+(d>0?13:-14));
+      if(!ENV)for(int i=0;i<Atlas::N&&M.nic<6;i++){const Noeud&n=M.A.t[i];if((u16)(M.A.ici-n.vu)<2&&n.c.n()&&distArbre(q.c,n.c)<5&&publique(n.c)){V o=vers(q.c,n.c,u);if(dot(o,q.p)>-8)marque(n.c,u,S_CADRAN);}}}
     if(butOn&&phase!=1&&(t&15)<11&&(m.genre==M_LETTRES||avant()||m.genre==M_CHAT||ENV))marque(butC,butP,symbole());
     if(ENV&&phase==12&&npt&&(t&15)<11)marque(pt[0].c,pt[0].p,S_LETTRE);
     if(m.genre==M_CHAT&&!butOn&&(t&15)<11)marque(ami.q.c,ami.q.p,S_CHAT);
