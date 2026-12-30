@@ -63,7 +63,9 @@ void main(){
  if(e>0.&&uCon<.5)for(int i=0;i<3;i++){if(i>=uNA)break;L+=lampe(p,n,vLp[i],uLampe*uFo*e,vL.z,uQp);}
  for(int i=0;i<6;i++){if(i>=uNL)break;L+=lampe(p,n,uLP[i],uLC[i].rgb,uLC[i].w,uLQ[i]);}
  {float q=d/uMain.w;if(q<1.)L+=uMain.rgb*mix(1.,.12,uCon)*(1.-q*q)*(1.-q*q)*(.35+.65*max(0.,-dot(n.xyz,normalize(p.xyz))));}
- bool vieux=uJau>.5&&kind==${K_PORTE};if(uJau>.5&&!vieux){float s=pres(p,vLp[0],vL.z,uQp),t=bay4(gl_FragCoord.xy/uBloc)*.06;vec3 lo=L-am*(.72+.28*n.y);L=vec3((.28+.72*min(1.,e))*(.98+floor((s*.1+t)*16.)/16.))+max(vec3(0.),lo-uLampe*uFo*e*s*2.)*.12;if(kind==${K_UNI}&&l<100)L*=vT.rgb;}   // les couloirs de la console : une lumière à plat, qui tombe d'un coup quand le néon lâche
+ bool vieux=uJau>.5&&kind==${K_PORTE};if(uJau>.5&&!vieux){float s=pres(p,vLp[0],vL.z,uQp);vec2 z=vUV*vec2(128.,l>=100?128.:160.);float lo_=1.-smoothstep(.5,1.3,d/uR),pl=bruit(vUV*vec2(3.1,2.3)+3.)*.65+bruit(vUV*vec2(8.,6.)+11.)*.35,gr=(ha(floor(z))-.5)*.85+(ha(floor(z*vec2(.5,.5))+7.)-.5)*.35,t=1.1+s*1.5+(pl-.5)*2.6*lo_+gr*lo_;int nt=int(clamp(t,0.,3.));   // le grain moucheté : quatre tons posés touche par touche, plus clairs près du néon ; il est peint sur les murs, il ne glisse pas quand on marche
+  vec3 ton=l>=100?(nt==0?vec3(.89,.88,.86):nt==1?vec3(.945,.94,.93):nt==2?vec3(1.):vec3(1.06,1.05,1.03)):(nt==0?vec3(.90,.855,.79):nt==1?vec3(.95,.93,.90):nt==2?vec3(1.):vec3(1.06,1.05,1.01));if(kind!=${K_UNI}&&l<100)ton=vec3(1.);
+  vec3 lo=L-am*(.72+.28*n.y);L=ton*(.28+.72*min(1.,e))*1.02+max(vec3(0.),lo-uLampe*uFo*e*s*2.)*.12;if(kind==${K_UNI}&&l<100)L*=vT.rgb;}   // les couloirs de la console : une lumière à plat, qui tombe d'un coup quand le néon lâche
  if(uCon>.5&&!encre){float s=0.;if(e>0.)for(int i=0;i<3;i++)s=max(s,pres(p,vLp[i],vL.z,uQp));s*=e*(uStyle>1.5?.5:1.);float tr=bay4(gl_FragCoord.xy/uBloc)*.7;
   if(sol){float q=floor((.2+.8*s)*15.+.5+tr)/15.;L=L*.22+(.38+.5*q)*uTeinte+vec3(1.,.765,.416)*max(0.,q-.2)*(l<100?.75:1.75);}
   else{float q=step(0.,dot(n.xyz,vec3(.35,.3,.3)))+4.4*s;int i=int(clamp(floor(q+.5+tr),0.,5.));L=L*.22+FL[i]*mix(uTeinte,vec3(1.),float(i)/5.);}}
