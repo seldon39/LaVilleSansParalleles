@@ -15,7 +15,7 @@ const M_=j=>j.M;function robot(j,n,gr){const E={avant:0,cote:0,tourne:0,court:0,
  else if(o.t==='tends'){if(j.t<9||!j.homme||!j.homme.c)return E;const h=j.homme;E.action=j.invite?1:0;return E;}
  else if(j.but&&j.but.pt){const b=j.but,cl=b.etre?b.etre.a.cle:b.cle;cible=chemin(cl,b.pt);if(cible===b.pt&&!j.ligneDroite({c:ici,m:g.mul3(j.P,[1,0,0,0,1,0,0,0,1]),__p:0,...{m:[1,0,b.pt[0],0,1,b.pt[1],0,0,b.pt[2]]}}))cible=[0,0,1];
    if(cible[0]===0&&cible[1]===0&&!j.passages&&j.obst(ici)&&g.dist(k,g.col3(j.P,2),[0,0,1])*M.R<2.6)cible=b.pt;}
- if(cible){const p=g.col3(j.P,2);let d=g.direction(k,j.P,cible);
+ if(cible){const p=g.col3(j.P,2);if(M.TB&&j.obst(ici)==='metro')cible=j.passage_(p,cible);let d=g.direction(k,j.P,cible);
    if(!j.passages&&j.obst(ici)){const dc=g.dist(k,p,[0,0,1])*M.R,w=g.direction(k,j.P,[0,0,1]);if(dc<3.6&&Math.abs(g.ecart(w-d))<1.1)d=w+(g.ecart(d-w)>=0?1.35:-1.35);}
    E.tourne=Math.max(-.12,Math.min(.12,g.ecart(d)));E.avant=Math.cos(d);E.cote=Math.sin(d);const h=j.homme;E.court=!j.passages&&(!h||h.et==='suit'||h.d>40)||(j.passages&&h&&h.et==='suit')?1:0;}
  E.action=j.invite?1:0;return E;}

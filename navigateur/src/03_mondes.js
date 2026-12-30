@@ -3,12 +3,12 @@
 // L = longueur d'une demi-rue en mètres ; R = rayon de courbure en mètres, choisi pour que a·R = L
 // (ou l'inverse quand R est imposé, comme dans la version pour console).
 // ---------------------------------------------------------------------------------------------
-const FACADES=[[178,84,62],[206,156,84],[92,128,176],[98,146,104],[212,138,148],[232,216,180],[150,150,154],[136,104,168],[216,130,60],[76,162,160]];
+const FACADES=[[184,84,60],[217,163,90],[90,127,168],[111,154,112],[199,127,142],[216,205,180],[138,143,160],[138,106,168],[207,122,62],[79,143,150]];   // les dix teintes de la console, telles quelles
 const VERTS=[[92,140,70],[74,122,66],[110,150,72],[84,134,88],[66,112,74],[120,146,64],[96,130,58],[78,128,78],[104,140,86],[88,120,62]];
 // La Poste et sa lanterne sont dans la Ville, toujours {4,5}. On n'en change que par le métro : les autres lieux ont une station (gare) à la place.
 const MONDES={
   plaine:{gare:1,p:4,q:4,R:30,style:'ville',s:4,etages:[3,4],brume:[26,30,42],portee:150,ciel:[[10,12,26],[44,46,66],[92,74,70]],lampe:[255,196,120],amb:[56,62,88],lune:.35,pluie:1,mus:4,rampe:'soir'},
-  ville:{p:4,q:5,R:28,style:'ville',station:[3,2],s:4,etages:[3,4],brume:[20,26,52],portee:175,ciel:[[6,8,28],[24,34,78],[62,66,116]],lampe:[255,182,96],amb:[44,54,98],lune:.5,mus:5,rampe:'nuit'},
+  ville:{p:4,q:5,R:28,style:'ville',station:[3,2],s:4,etages:[3,4],brume:[45,49,97],portee:175,ciel:[[11,15,42],[35,42,94],[104,82,140]],lampe:[255,182,96],amb:[44,54,98],lune:.5,mus:5,rampe:'nuit'},
   six:{gare:1,p:4,q:6,R:22.8,style:'ville',s:4,etages:[3,4],brume:[42,24,56],portee:140,ciel:[[16,6,34],[60,28,84],[136,70,104]],lampe:[255,170,150],amb:[74,48,98],lune:.45,mus:6,rampe:'violet'},
   sept:{gare:1,p:3,q:7,R:53,style:'ville',s:4,etages:[3,4],brume:[18,42,44],portee:210,ciel:[[4,18,28],[18,62,68],[86,118,96]],lampe:[230,240,150],amb:[40,82,84],lune:.45,mus:7,rampe:'vert',feuilles:1},
   infini:{gare:1,p:4,q:Infinity,R:17,style:'ville',s:3.6,etages:[3,4],brume:[122,134,152],portee:80,ciel:[[70,82,108],[136,148,166],[190,190,190]],lampe:[255,214,150],amb:[128,138,160],lune:.2,neige:1,mus:0,rampe:'neige'},
@@ -44,10 +44,12 @@ function mondeLibre(p,q,L=15){const P=new Pavage(p,q),k=P.k,o={p,q,style:'ville'
   o.p=p;o.q=q;o.L=L;o.gare=p===4&&q===5?0:1;return o;}
 class Monde{
   constructor(def,nom){
-    Object.assign(this,def);this.nom=nom;const P=this.P=new Pavage(def.p,def.q);this.k=P.k;if(!P.k)this.R=(def.L||15)/P.a;this.U=1/this.R;this.a=P.a;
+    Object.assign(this,def);this.nom=nom;const P=this.P=new Pavage(def.p,def.q);this.k=P.k;if(!P.k)this.R=(def.L||15)/P.a;this.U=1/this.R;this.a=P.a;if(def===MONDES[nom]&&def.style==='ville'&&!def.jour&&P.k<=0)this.portee=Math.min(def.portee,3.4*this.R);   // la nuit, la brume cache tout au-delà de trois rayons : inutile de le dessiner
     // demi-largeur de rue : réduite si les murs de deux rues voisines ne se coupaient pas dans la tuile
     let s=def.s*this.U;for(let i=0;i<40;i++){const c=this.coin(s);if(c&&dist(this.k,[0,0,1],c)<Math.min(P.rv*.8,P.a*1.35)&&c[2]>0)break;s*=.92;}
-    this.s=s;this.P0=this.coin(s);const k=this.k;
+    this.s=s;this.P0=this.coin(s);this.PL=def.style==='couloirs'||def.style==='jardin'?null:this.coin(Math.max(s-.95*this.U,s*.68));   // PL : le réverbère, sur le trottoir, à l'angle du pâté
+    if(this.PL){const x=-this.P0[1]/this.P0[2],f=P.k<0?Math.atanh(x):P.k>0?Math.atan2(-this.P0[1],this.P0[2]):x;this.TB=Math.max(f+.9*this.U,Math.min(f+3.3*this.U,P.a-3*this.U));this.LT=Math.min(1.5*this.U,.45*s);}else this.TB=this.LT=0;   // TB : distance du centre aux barrières qui ferment la place d'une bouche de métro (cinq ou six mètres devant l'escalier) ; LT : largeur du trottoir
+    const k=this.k;
     this.murs=[];for(let e=0;e<def.p;e++){const [a,b]=this.formes(s);this.murs.push([formeDe(k,a,P.rot[e]),formeDe(k,b,P.rot[e])]);}   // formes des deux murs du coin e
     this.bords=P.rot.map(r=>formeDe(k,[0,-Ck(k,P.a),-Sk(k,P.a)],r));
     this.axes=P.rot.map(r=>formeDe(k,[1,0,0],r));

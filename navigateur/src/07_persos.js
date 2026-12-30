@@ -21,9 +21,9 @@ function pAiguilles(M,l,D,h,m,g){                                               
 
 const ECH={homme:.0177,valise:.0177,voyageur:.0177,facteur:.0177,chat:.0185,lettre:.0165,lanterne:.0185,page:.0165};                 // mètres par pixel de l'image
 function imageDe(M,nom,f,o={}){                                                           // rectangle vertical, pied au point du repère, tourné vers l'avant du repère
-  const S=SPRITES,l=S.t[nom],[x,y,w,h]=l[((f%l.length)+l.length)%l.length],e=(o.e||ECH[nom.split('_')[0]]||.01)/1,B=new Maille(M),k=M.k,U=M.U,W=w*e/2,y0=(o.y||0)-(o.pied??.05),y1=y0+h*e,mi=o.miroir;
+  const S=SPRITES,l=S.t[nom],[x,y,w,h]=l[((f%l.length)+l.length)%l.length],e=(o.e||ECH[nom.split('_')[0]]||.01)/1,B=new Maille(M),k=M.k,U=M.U,W=w*e/2,y0=(o.y||0)+(o.sol||0)-(o.pied??.05),y1=y0+h*e,mi=o.miroir;
   B.mat(0,K_SPRITE);const p=(X,Y)=>leve(k,col3(droite(k,X*U),2),Y*U),u0=x/S.w,u1=(x+w)/S.w,v0=y/S.h,v1=(y+h)/S.h,a=mi?u0:u1,b=mi?u1:u0;
   B.quad([p(-W,y0),p(W,y0),p(W,y1),p(-W,y1)],[0,.35,-.93,0],[[a,v1],[b,v1],[b,v0],[a,v0]]);return B;}
 function vueDe(M,P,m){                                                                    // quelle vue montrer : d'après l'angle entre la marche du personnage et le regard du joueur
   const d=direction(M.k,m,col3(P,2)),a=Math.abs(d);return a<.87?['face',0]:a>2.27?['dos',0]:['profil',d>0?1:0];}
-function ombreDe(M,r){const S=SPRITES,[x,y,w,h]=S.t.ombre[0],k=M.k,U=M.U,B=new Maille(M);B.mat(0,K_SPRITE);const p=(X,Z)=>leve(k,col3(mul3(avance(k,Z*U),droite(k,X*U)),2),.03*U);B.quad([p(-r,-r*.7),p(r,-r*.7),p(r,r*.7),p(-r,r*.7)],[0,1,0,0],[[x/S.w,(y+h)/S.h],[(x+w)/S.w,(y+h)/S.h],[(x+w)/S.w,y/S.h],[x/S.w,y/S.h]]);return B;}
+function ombreDe(M,r,H=0){const S=SPRITES,[x,y,w,h]=S.t.ombre[0],k=M.k,U=M.U,B=new Maille(M);B.mat(0,K_SPRITE);const p=(X,Z)=>leve(k,col3(mul3(avance(k,Z*U),droite(k,X*U)),2),(.03+H)*U);B.quad([p(-r,-r*.7),p(r,-r*.7),p(r,r*.7),p(-r,r*.7)],[0,1,0,0],[[x/S.w,(y+h)/S.h],[(x+w)/S.w,(y+h)/S.h],[(x+w)/S.w,y/S.h],[x/S.w,y/S.h]]);return B;}

@@ -39,7 +39,7 @@ const typeManette=id=>/054c|sony|playstation|dualshock|dualsense|ps[345]\b|^wire
 insecable(U_);
 class UI{
   constructor(){
-    this.o=Object.assign({langue:(navigator.language||'fr').startsWith('fr')?0:1,vol:.8,mus:.6,fin:512,palette:1,reflets:1,yeux:matchMedia('(prefers-reduced-motion:reduce)').matches?0:1,inv:0,sens:1,capt:1,nuit:0,record:0},this.lis());if(this.o.v===2||!this.o.v&&this.o.fin===256)this.o.fin=512;if(!this.o.v){this.o.nuit=[0,1,2,3,4,5,6,7,9,10,12,13,15,17,18,19,20][Math.min(16,this.o.nuit)];}if(!(this.o.v>=4)&&this.o.nuit>0)this.o.nuit=[0,1,2,4,5,9,10,11,12,13,14,15,17,18,19].filter(x=>x<this.o.nuit).length;if(!(this.o.v>=5)&&this.o.nuit>8)this.o.nuit--;this.o.v=5;                       // une partie de la première version garde sa place
+    this.o=Object.assign({langue:(navigator.language||'fr').startsWith('fr')?0:1,vol:.8,mus:.6,fin:512,palette:1,reflets:0,yeux:matchMedia('(prefers-reduced-motion:reduce)').matches?0:1,inv:0,sens:1,capt:1,nuit:0,record:0},this.lis());if(this.o.v===2||!this.o.v&&this.o.fin===256)this.o.fin=512;if(!this.o.v){this.o.nuit=[0,1,2,3,4,5,6,7,9,10,12,13,15,17,18,19,20][Math.min(16,this.o.nuit)];}if(!(this.o.v>=4)&&this.o.nuit>0)this.o.nuit=[0,1,2,4,5,9,10,11,12,13,14,15,17,18,19].filter(x=>x<this.o.nuit).length;if(!(this.o.v>=5)&&this.o.nuit>8)this.o.nuit--;if(!(this.o.v>=6))this.o.reflets=0;this.o.v=6;                       // une partie de la première version garde sa place
     this.son=new Son();this.J=new Jeu((e,d)=>this.evt(e,d));this.J.langue=this.o.langue;this.tact=matchMedia('(pointer:coarse)').matches;this.K={};this.E={};this.look=[0,0];this.etat='titre';this.proj='poincare';this.q=0;this.lent=0;
     document.documentElement.lang=this.o.langue?'en':'fr';
   }

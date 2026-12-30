@@ -1,7 +1,7 @@
 // Compose, à partir de l'état du jeu, tout ce que le rendu doit dessiner.
 const MOUILLE={ailleurs:[.2,.05,.7],trois:[.2,.05,.7],appart:[0,.1,.5],retour:[0,.16,.9],plaine:[1,.42,1],ville:[.95,.2,1],six:[.8,.2,1],sept:[.7,.16,.9],infini:[.25,.07,.8],etoile:[.6,.2,.9],couloirs:[0,.05,.6],ballon:[.35,.14,.8],envers:[0,.34,.85],enversA:[0,.34,.85],enversB:[0,.34,.85],sousA:[0,.16,.9],sousB:[0,.16,.9],matin:[.2,.05,.7],jardin:[0,0,0],parc:[0,0,0],arbre:[.5,.1,.7],metro:[0,.16,.9],ruche:[.3,.12,.8],caillou:[.2,.14,.8],planete:[.5,.16,.9],globe:[.3,.12,.8]};
 function scene(J,R,opt){
-  const M=J.M,k=M.k,U=M.U,C=M.style==='couloirs',l=R.tm.n.blanc,S={P:J.P,vis:J.V||[],oeil:1.62+Math.abs(Math.sin(J.mv))*.035*Math.min(1,J.va/3)+(J.ballon||0),regard:J.regard,cielA:J.cielA,t:J.t,fov:opt.fov||68,noir:J.noir,fenetres:M.jour?.03:M.neige?.5:.34,
+  const M=J.M,k=M.k,U=M.U,C=M.style==='couloirs',l=R.tm.n.blanc,S={P:J.P,vis:J.V||[],oeil:1.62+(J.marcheH||0)+Math.abs(Math.sin(J.mv))*.035*Math.min(1,J.va/3)+(J.ballon||0),regard:J.regard,cielA:J.cielA,t:J.t,fov:opt.fov||68,noir:J.noir,fenetres:M.jour?.03:M.neige?.5:.45,
     mouille:MOUILLE[J.nom]||(k>0?MOUILLE.ballon:MOUILLE.ville),pluie:M.pluie,reflets:opt.reflets,palette:opt.palette,lod:opt.lod*U,main:M.jour?[0,0,0,1]:C?[.55,.5,.36,7]:M.style==='envers'?[.35,.4,.6,8]:[.92,.68,.42,10],feux:[],poses:[],dyn:[],portee:J.ballon>1?Math.max(M.portee*2.2,900):0,peur:0,fondu:Math.min(1,J.fondu||0),fonduC:M.brume.map(v=>v*.35)};
   if(J.rallume!=null&&J.t-J.rallume>.5)S.noir=false;                    // les quatre réverbères rallumés, la lumière gagne toute la ville, de proche en proche
   S.lampe=c=>M.jour?0:J.noir?(J.allumes.has(c.cle)||J.rallume!=null&&c.dv*M.R<(J.t-J.rallume)*34?1:0):J.rare&&J.rare.off&&J.rare.g==='lampe'&&J.rare.cle===c.cle?.03:(v=>v===0?.1:C?.95:1)(J.vacille(c));
@@ -12,16 +12,16 @@ function scene(J,R,opt){
   if(Q)S.vis=[J.ici,...J.ici.vois.filter(Boolean)];
   const o=col3(J.H,2);S.lune=k<=0&&!C&&!M.neige&&!M.pluie&&!M.jour;const dl=dist(k,col3(J.P,2),o)*M.R;S.luneA=direction(k,J.P,o);S.luneH=.36+.5*Math.exp(-dl/26);
   const maison=J.vus_.carte.get(J.cles.maison);
-  if(maison&&!C&&!M.gare&&S.vis.includes(maison)){const f=M.P.calage(J.home.a,maison.a),m=mul3(maison.rel,M.P.rot[f]),s=R.plaque(J.langue?'POST OFFICE':'POSTE',1),ja=M.style==='jardin';S.poses.push({lot:'poste',m,t:[s.x,s.y,0,.5],on:1});
-    if(!M.jour)S.feux.push({p:col3(mul3(m,J.devant(0,0,1.3)),2),h:3.3,c:[2.1,.13,.07],r:9});
-    if(!M.jour)S.halos=[{p:col3(mul3(m,J.devant(0,0,1)),2),h:3.32,c:[.85,.07,.04],r:1.5}];
-    if(ja){if(S.halos)S.halos[0].h=2.64;}else{const h=J.i==='libre'?Date.now()/6e4:(J.nom==='envers'?-1:1)*J.t/6+130;S.dyn.push({maille:pAiguilles(M,l,R.D,(h/60)*Math.PI/6,(h%60)*Math.PI/30),m,sansReflet:1});S.feux.push({p:col3(m,2),h:4.9,c:[.75,.68,.5],r:15});}}
+  if(maison&&!C&&!M.gare&&S.vis.includes(maison)){const f=M.P.calage(J.home.a,maison.a),m=mul3(maison.rel,M.P.rot[f]),s=R.plaque(J.langue?'POST OFFICE':'POSTE',1),ja=M.style==='jardin';const co=J.decor(maison).coins[f%M.p];S.poses.push({lot:ja||co&&co.s%3?'poste':'posteb',m,t:[s.x,s.y,0,.5],on:1});
+    if(!M.jour)S.feux.push({p:col3(mul3(m,J.devant(0,0,1.3)),2),h:ja?3.3:4,c:[2.1,.13,.07],r:9});
+    if(!M.jour)S.halos=[{p:col3(mul3(m,J.devant(0,0,1)),2),h:ja?2.64:4.04,c:[.85,.07,.04],r:1.5}];
+    if(!ja){const h=J.i==='libre'?Date.now()/6e4:(J.nom==='envers'?-1:1)*J.t/6+130;S.dyn.push({maille:pAiguilles(M,l,R.D,(h/60)*Math.PI/6,(h%60)*Math.PI/30),m,sansReflet:1});S.feux.push({p:col3(m,2),h:4.9,c:[.75,.68,.5],r:15});}}
   for(const cle of new Set([M.gare?J.cles.maison:null,J.cles.gare])){const met=J.vus_.carte.get(cle);if(!met||C||!S.vis.includes(met))continue;const m=met.rel,s=R.plaque(J.T('metroE'),3);S.poses.push({lot:'enseigneM',m,t:[s.x,s.y,0,.5],on:1});S.feux.push({p:col3(mul3(m,avance(k,-TREMIE.l*1.25*U)),2),h:-1.5,c:[1.25,1.02,.66],r:5.5});if(!M.jour){S.feux.push({p:col3(m,2),h:2.7,c:[1.15,.58,.2],r:11});(S.halos||(S.halos=[])).push(...[-1,1].map(g=>({p:col3(mul3(m,mul3(avance(k,TREMIE.l*U),droite(k,g*U))),2),h:2.8,c:[.5,.26,.09],r:1})));}}
   if(C&&M.habit)habille(J,R,S);
   if(M.style==='ville')for(const c of S.vis){if(c.dv>70*U)break;if(c===maison||J.decor(c).centre!=='horloge')continue;const h=J.i==='libre'?Date.now()/6e4:J.t/6+130;S.dyn.push({maille:S.aig||(S.aig=pAiguilles(M,l,R.D,(h/60)*Math.PI/6,(h%60)*Math.PI/30)),m:c.rel,sansReflet:1});if(!J.noir||J.rallume!=null)S.feux.push({p:col3(c.rel,2),h:4.9,c:[.75,.68,.5],r:15});}
   // plaques de rue
   if(!C&&M.style!=='jardin')for(const c of S.vis){if(c.dv>34*U)break;for(let j=0;j<M.p;j++)for(let i=0;i<2;i++){const s=R.plaque(J.plaqueRue(c.a,(j+i)%M.p));S.poses.push({lot:'plaque'+i,m:mul3(c.rel,M.P.rot[j]),t:[s.x,s.y,0,.5]});}}
-  const img=(m,nom,f,o)=>{const p=col3(m,2);if(!o||!o.y)S.dyn.push({maille:ombreDe(M,nom[0]==='h'?.42:nom[0]==='f'?.36:.24),m:vise(k,p,col3(J.P,2)),sansReflet:1,lignes:1});S.dyn.push({maille:imageDe(M,nom,f,o),m:vise(k,p,col3(J.P,2)),sprite:1,t:o&&o.rouge?[2,1,1,.5]:undefined});},pas=o=>o.va>.25?Math.floor(o.ph/Math.PI*4)&7:0;
+  const img=(m,nom,f,o)=>{const p=col3(m,2),h=C?0:J.hauteurDe(p);if(h)o={...o,sol:h};if(!o||!o.y)S.dyn.push({maille:ombreDe(M,nom[0]==='h'?.42:nom[0]==='f'?.36:.24,h),m:vise(k,p,col3(J.P,2)),sansReflet:1,lignes:1});S.dyn.push({maille:imageDe(M,nom,f,o),m:vise(k,p,col3(J.P,2)),sprite:1,t:o&&o.rouge?[2,1,1,.5]:undefined});},pas=o=>o.va>.25?Math.floor(o.ph/Math.PI*4)&7:0;
   const perso=(o,nom,m)=>{const [v,mi]=vueDe(M,J.P,m);img(m,nom+'_'+v,pas(o),{miroir:mi,rouge:o.rouge});};
   if(Q&&Q.v&&Q.v.m){const v=Q.v,iv=Q.o.inv,n=v.g==='lettre'?(iv?'facteur':'valise'):iv?'homme':'voyageur',t=v.g==='recul'?tourne(Math.PI):null;v.rouge=iv&&v.g==='lettre'?1:0;perso(v,n,t?mul3(v.m,t):v.m);if(v.m2)perso(v,n,v.m2);}
   if(Q&&Q.sec.an==='chat')img(mul3(J.ici.rel,avance(k,.1*U)),'chat_assis',Math.floor(J.t*5)&7);
