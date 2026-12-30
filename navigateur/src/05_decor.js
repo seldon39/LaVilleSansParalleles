@@ -111,7 +111,7 @@ class Decor{
       if(N>3&&!ja){const pq=(t,n)=>col3(mul3(mul3(ax,avance(k,t*U)),droite(k,sg*n*U)),2),bande=(t0,t1,n0,n1,co)=>{B.mat(this.tx.blanc,K_SOL,co);const P=[pq(t0,n0),pq(t1,n0),pq(t1,n1),pq(t0,n1)];B.quad(P.map(p=>leve(k,p,.014*U)),P.map(p=>up(p)),[[0,0],[1,0],[1,1],[0,1]]);},lp0=app3(inv3(k,ax),M.P0),t0=(k<0?Math.atanh(-lp0[1]/lp0[2]):k>0?Math.atan2(-lp0[1],lp0[2]):-lp0[1])/U+.1,am=M.a/U,bl=[176,176,180];
         for(let n=.28;n<sc/U-.35;n+=.8)bande(t0,t0+1.7,n,n+.42,bl);for(let t=t0+3;t<am-.6;t+=2.6)bande(t,t+1.1,0,.07,[150,150,154]);}
       // caniveau de pierre au bord de la tuile : le côté du pavage, visible dans la rue
-      const r2=mul3(ax,avance(k,M.a-.22*U));B.mat(this.tx.blanc,K_SOL,[120,118,140]);const e=[mil,qc,col3(mul3(r2,droite(k,sg*sc)),2),col3(r2,2)];B.quad(e.map(p=>leve(k,p,.012*U)),e.map(up),[[0,0],[1,0],[1,1],[0,1]]);
+      const r2=mul3(ax,avance(k,M.a-.22*U));B.mat(this.tx.blanc,K_SOL,ja?[118,94,58]:[120,118,140]);const e=[mil,qc,col3(mul3(r2,droite(k,sg*sc)),2),col3(r2,2)];B.quad(e.map(p=>leve(k,p,.012*U)),e.map(up),[[0,0],[1,0],[1,1],[0,1]]);
     }
     // rosace au centre du carrefour
     const r=Math.min(3.2*U,M.s*.8),n=N>3?6:2;for(let i=0;i<n;i++){const a=2*Math.PI/M.p*i/n,b=2*Math.PI/M.p*(i+1)/n;for(const [r0,r1] of N>3?[[0,r*.5],[r*.5,r]]:[[0,r]]){const P=[polaire(k,a,r0),polaire(k,b,r0),polaire(k,b,r1),polaire(k,a,r1)];B.mat((ja?this.ts.dalles:this.ts.rond)+100,ja?K_UNI:K_SOL);const w=M.p*2;B.quad(P.map(p=>leve(k,p,.015*U)),P.map(up),[[a*w/6.2832,r0/U/5.12],[b*w/6.2832,r0/U/5.12],[b*w/6.2832,r1/U/5.12],[a*w/6.2832,r1/U/5.12]]);}}

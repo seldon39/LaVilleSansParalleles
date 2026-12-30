@@ -1,5 +1,5 @@
 // Difficulté et loyauté de l'homme : node test/ia.js [parties] ; SRC=dossier pour comparer une autre version.
-const noms=`Jeu,NUITS,peintMurs,peintSols,PAS,direction,col3,app3,inv3,mul3,ecart,dist,avance,tourne,asinK,forme,T`;
+const noms=`Jeu,NUITS,peintMurs,peintSols,PAS,direction,col3,app3,inv3,mul3,ecart,dist,avance,tourne,asinK,forme,T,Sk,Ck`;
 const src=process.env.SRC;delete process.env.SRC;const D=require('./charge')(9,'Jeu').Jeu.prototype.degage;if(src)process.env.SRC=src;const g=require('./charge')(9,noms);
 g.Jeu.tx=g.peintMurs().n;g.Jeu.ts=g.peintSols().n;const joue=require('./joueur')(g,D),nb=+process.argv[2]||8,seul=process.argv[3]?process.argv[3].split(',').map(Number):null;
 for(const allure of [0,1]){const S={p:0,np:0,lp:0,vus:0,mur:0,ent:0,pris:0,t:0,suite:0,ok:0,piege:0};

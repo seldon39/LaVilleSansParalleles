@@ -1,5 +1,5 @@
 // Un joueur automatique termine chaque nuit, avec plusieurs graines ; aucune image n'est dessinée.
-const g=require('./charge')(9,`Jeu,NUITS,peintMurs,peintSols,PAS,direction,col3,app3,inv3,mul3,ecart,dist,avance,tourne,asinK,forme,T`);
+const g=require('./charge')(9,`Jeu,NUITS,peintMurs,peintSols,PAS,direction,col3,app3,inv3,mul3,ecart,dist,avance,tourne,asinK,forme,T,Sk,Ck`);
 g.Jeu.tx=g.peintMurs().n;g.Jeu.ts=g.peintSols().n;
 const nb=+process.argv[2]||3,seul=process.argv[3]!==undefined?[+process.argv[3]]:null;let ech=0;
 const M_=j=>j.M;function robot(j,n,gr){const E={avant:0,cote:0,tourne:0,court:0,action:0,leve:0};const M=j.M,k=M.k,o=j.o;let cible=null,prox=1;const ici=j.ici;

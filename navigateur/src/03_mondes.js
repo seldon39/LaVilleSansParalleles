@@ -20,6 +20,7 @@ const MONDES={
   planete:{gare:1,p:3,q:4,R:24.4,style:'ville',s:4,etages:[2,3],brume:[56,84,88],portee:400,ciel:[[56,84,88],[56,84,88],[56,84,88]],lampe:[255,236,190],amb:[104,130,128],lune:0,mus:4,rampe:'aube'},
   globe:{gare:1,p:5,q:3,R:27,style:'ville',s:3.6,etages:[2,3],brume:[92,112,146],portee:400,ciel:[[92,112,146],[92,112,146],[92,112,146]],lampe:[236,244,255],amb:[134,146,172],lune:0,neige:1,mus:3,rampe:'neige'},
   jardin:{gare:1,p:5,q:4,R:22,style:'jardin',s:2.6,etages:[3,4],jour:1,teintes:VERTS,brume:[186,208,214],portee:120,ciel:[[64,126,206],[132,186,232],[220,232,222]],lampe:[255,240,200],amb:[132,146,150],lune:.62,sol:[1,.9,.66],mus:4,rampe:'jour',clair:1.35},
+  parc:{gare:1,p:5,q:3,R:30,style:'jardin',s:2.6,etages:[3,4],jour:1,teintes:VERTS,brume:[150,196,222],portee:115,ciel:[[96,164,214],[150,196,222],[206,226,214]],lampe:[255,240,200],amb:[136,148,146],lune:.62,sol:[1,.86,.6],mus:3,rampe:'jour',clair:1.35},
   arbre:{gare:1,p:3,q:Infinity,R:26,style:'jardin',s:2.4,etages:[3,4],teintes:VERTS,brume:[14,30,34],portee:120,ciel:[[6,12,26],[16,40,52],[40,82,78]],lampe:[255,206,120],amb:[52,74,82],lune:.55,mus:0,rampe:'foret'},
   metro:{p:3,q:8,R:20,style:'couloirs',habit:'metro',s:1.9,etages:[],brume:[52,66,68],portee:62,ciel:[[30,40,42],[30,40,42],[30,40,42]],lampe:[236,250,240],amb:[116,128,126],lune:0,mus:-1,rampe:'metro'},
   // la nuit du métro : aller sur {3,8}, retour sur {3,5} (même rayon, courbure opposée), un quartier {8,3}, dual du métro de l'aller, et un appartement
