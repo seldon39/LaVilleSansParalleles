@@ -65,7 +65,7 @@ function habille(J,R,S){
   for(const c of S.vis){const q=Q?J.secDe(c):null,rel=c.rel,n0=S.poses.length,fin=()=>{for(let i=n0;i<S.poses.length;i++)S.poses[i].qc=c;};
     if(Q&&!q){const s=J.sasDe(c);if(s){const e=3-J.bordDe(c,s.k0)-J.bordDe(c,s.k1);['sasA','sasC','sasB'].forEach((n,i)=>S.poses.push({lot:n,m:mul3(rel,M.P.rot[(e+i)%3]),on:1}));
       // une plaque émaillée, sur le mur, passé la dernière affiche : la direction à suivre
-      const f=s.fl,b=J.bordDe(c,f.k),g=R.plaque(J.T(f.av?Q.o.vers||'dirV':Q.o.de||'dirA'),f.i?6:5,M.encre);S.poses.push({lot:'email_'+f.i,m:mul3(rel,M.P.rot[f.i?(b+2)%3:b]),t:[g.x,g.y,0,.5],on:1});}fin();continue;}
+      const f=s.fl,b=J.bordDe(c,f.k),g=R.plaque(J.T(f.av?Q.o.vers||'dirA':Q.o.de||'dirV'),f.i?6:5,M.encre);S.poses.push({lot:'email_'+f.i,m:mul3(rel,M.P.rot[f.i?(b+2)%3:b]),t:[g.x,g.y,0,.5],on:1});}fin();continue;}
     const an=q?q.sec.an:null,eb=q?J.bordDe(c,q.kb):0,ef=q?J.bordDe(c,q.kf):0;
     for(let j=0;j<M.p;j++)for(let i=0;i<2;i++){let s=((j-eb+M.p)%M.p)*2+i,v='';if(an==='tous')s=q.sec.r;if(an===`affx${s}`)v='x';if(an==='vide')continue;S.poses.push({lot:`aff${v}${s}_${i}`,m:mul3(rel,M.P.rot[j]),on:1,sc:c});}
     if(!q){fin();continue;}const o=Q.o;

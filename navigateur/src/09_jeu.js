@@ -171,16 +171,18 @@ class Jeu{
     return tire(x=>x.n<=(cour?3:2))||this.ici.cle;}
   hommeVit(dt){
     const h=this.homme,M=this.M,cour=!!this.passages;if(!h){if(this.absent>0&&(this.absent-=dt)<=0&&cour)this.poseHomme(4);return;}const la=this.situe(h),pl=la&&this.chem.get(h.c.cle);if(!la||(!cour&&!h.vient&&h.et==='erre'&&!(h.repos>0)&&(!pl||pl.n>4))){h.hors=(h.hors||0)+dt;if(h.hors>4&&!(la&&this.aVue(h))){const v=h.vient;this.poseHomme(3);if(this.homme){this.homme.att=1;this.homme.vient=v;}return;}if(!la)return;}else h.hors=0;
-    if(h.att>0){h.att-=dt;h.va=0;return;}
+    if(h.att>0){if(cour&&!h.vient&&h.att>.35&&this.voit(h,24))h.att=.35;h.att-=dt;h.va=0;return;}      // à l'arrêt, il se réveille dès qu'on peut le voir
     // Ce qu'il perçoit. La vue : rien entre lui et toi, et, tant qu'il ne te cherche pas, seulement devant lui (ou tout près). L'ouïe : ta course, à travers les murs, mais elle ne lui donne qu'un endroit.
     const k=M.k,R=h.rouge,ville=!cour&&!R,toi=app3(inv3(k,h.c.rel),col3(this.P,2)),az=direction(k,h.P,toi),chasse=h.et==='suit'||h.et==='fixe';
     // En ville, il est aux aguets : il voit de tous côtés et loin, entend de loin, et se souvient longtemps. Dans les couloirs et dans l'envers, on peut se glisser dans son dos.
-    const vu=!h.offert&&(chasse||h.vient||ville||Math.abs(az)<1.9||h.d<(cour?3.5:5))&&this.voit(h,cour?(chasse?10:12):R?(chasse?16:20):chasse?28:h.repos>0?14:46),enten=this.court&&h.d<(chasse?(cour?9:13):cour?19:ville?34:24)*(h.repos>0?.5:1);
+    // En intérieur, il voit aussi loin que le joueur le distingue ; et un regard qui s'attarde sur lui finit par le faire se retourner.
+    if(cour&&!chasse&&!h.vient){const sous=h.m&&Math.abs(direction(k,this.P,col3(h.m,2)))<.9&&this.voit(h,24);h.gene=sous?(h.gene||0)+dt:Math.max(0,(h.gene||0)-dt);}else h.gene=0;
+    const vu=!h.offert&&(chasse||h.vient||ville||Math.abs(az)<1.9||h.d<5||h.gene>1.6)&&this.voit(h,cour?(chasse?13:24):R?(chasse?16:20):chasse?28:h.repos>0?14:46),enten=this.court&&h.d<(chasse?(cour?9:13):cour?19:ville?34:24)*(h.repos>0?.5:1);
     this.calme=vu?0:(this.calme||0)+dt;h.nv=vu?0:(h.nv??9)+dt;if(h.repos>0)h.repos-=dt;let vit=(cour?2:3)+Math.min(cour?.9:ville?2.2:1.6,this.calme/(ville?9:20));
     if(h.vient){vit=3.2;if(h.d<6&&this.voit(h,20)){vit=2.4;}}
     const versToi=()=>{h.va=0;h.P=mul3(h.P,tourne(Math.max(-5*dt,Math.min(5*dt,az))));h.m=mul3(h.c.rel,h.P);h.d=this.loin(col3(h.m,2));};
     if((h.et==='erre'||h.et==='ecoute')&&!h.vient){
-      if(vu){h.et='fixe';h.t=.9;h.halte=0;this.ev('vu');}
+      if(vu){h.et='fixe';h.t=cour?.4:.9;h.halte=0;this.ev('vu');}
       else if(enten){this.repere_(h);if(h.et==='erre'){h.et='ecoute';h.t=.7;h.halte=h.guet=0;this.ev('entendu');}}}
     // « il t'a vu tourner » : pendant une seconde et des poussières après t'avoir perdu de vue, il sait encore où tu vas
     if(h.et==='suit'||h.et==='fixe'){if(vu||enten||h.nv<1.2||!h.tr||this.o.t==='deplie'){this.repere_(h);h.sans=0;h.guet=0;}else h.sans=(h.sans||0)+dt;}
@@ -325,7 +327,7 @@ class Jeu{
       if(v.g==='immobile'){const x=this.vus_.carte.get(v.cle);v.m=x?mul3(x.rel,mul3(mul3(M.P.rot[this.bordDe(x,v.seg[1].i)],avance(k,1.2*U)),tourne(-1.9))):null;return true;}
       v.s+=v.va*dt;if(v.s>(v.moi?-1:-.5))v.va=1.35;v.ph+=v.va*dt*2.6;v.m=this.pas_(v,v.s);v.m2=v.g==='double'?this.pas_(v,v.s-1.6):null;if(!v.m)return false;
       v.d=this.loin(col3(v.m,2));const pp=Math.floor(v.ph/Math.PI+.5);if(pp!==v.pp){v.pp=pp;if(v.d<17)this.ev('pasV',{d:v.d,a:direction(k,this.P,col3(v.m,2))});}
-      if(ici&&v.g==='lettre'&&v.cle===q.cle&&!this.homme&&!q.fin&&v.s>(v.moi?.9:1.6)&&v.d<(v.moi?16:11)){const h=this.homme=this.etre(c,'homme',mul3(inv3(k,c.rel),v.m));if(v.moi)h.rouge=1;else h.valise=1;if(this.rdv)this.rdv.vu=1;h.att=0;h.et='fixe';h.t=v.moi?.9:.55;h.ph=v.ph;this.situe(h);this.dis(v.moi?'sac':'valise',4);this.ev('vu');return false;}
+      if(ici&&v.g==='lettre'&&v.cle===q.cle&&!this.homme&&!q.fin&&v.s>(v.moi?.9:1.6)&&v.d<(v.moi?16:11)){const h=this.homme=this.etre(c,'homme',mul3(inv3(k,c.rel),v.m));if(v.moi)h.rouge=1;else h.valise=1;if(this.rdv)this.rdv.vu=1;h.att=0;h.et='fixe';h.t=v.moi?.6:.35;h.ph=v.ph;this.situe(h);this.dis(v.moi?'sac':'valise',4);this.ev('vu');return false;}
       return v.s<(v.seg.length-1)*2*a-.05;});}
   poste(){const M=this.M,o={a:this.home.a,cle:this.cles.maison,H:I3(),j:0,c:0,p:col3(this.devant(0,0,.5),2),genre:'poste'};return o;}
   // la porte vagabonde : elle et son facteur changent de carrefour toutes les trente secondes, sans dépasser cent mètres autour du joueur.

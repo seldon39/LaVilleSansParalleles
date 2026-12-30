@@ -131,7 +131,7 @@ function peintMurs(){
   add('mavis',T=>{T.f((x,y)=>[[226,226,218],0,0,20]);T.r(0,0,64,2,[170,170,164]).r(4,4,56,12,[58,96,152]).r(8,8,30,4,[220,228,236]).r(4,18,56,4,[206,168,60]);for(let i=0;i<9;i++)T.r(6,27+i*5,34+hache(i,3)%18,2,[104,108,116]);T.r(6,73,20,3,[58,96,152]);});
   add('mtache',T=>{carr(T);T.r(8,8,48,72,[70,56,44]).f((x,y)=>{if(x<10||x>53||y<10||y>78)return 0;const d=(x-10)*.8+(y-10)*.5+5*Math.sin(x*.5)+4*Math.sin(y*.7);return d<34?[[214,196,150],0,0,20]:d<37?[[250,240,210],0,0,20]:[[40,52,58],0,0,90];});T.r(14,14,20,3,[150,60,50]).r(14,20,12,2,[120,100,80]);});
   // --- la nuit du métro : porte jaune, petites plaques, affiches (normales, puis changées), portraits de l'appartement
-  const lig=(nom,b,f)=>{const v=B_;B_=b;add(nom,f);B_=v;},L2=[[150,52,44],[242,226,190]];
+  const lig=(nom,b,f)=>{const v=B_;B_=b;add(nom,f);B_=v;},L2=[[44,104,82],[242,226,190]];
   lig('carreaux2',L2,carr);
   const voute=T=>{T.f((x,y)=>{const l=y>>2,X=(x+(l&1)*4)&7,j=X===7||(y&3)===3,c=hache(l,(x+(l&1)*4)>>3,35)%5;return [j?[164,172,166]:X===0||(y&3)===0?[250,252,246]:[222+c*4,230+c*3,224+c*3],255,0,j?40:170];});};add('cvoute',voute);lig('cvoute2',L2,voute);      // la voûte : exactement le carrelage des murs, sans frise ni plinthe
   // les petites plaques du sas : défense de fumer, extincteur

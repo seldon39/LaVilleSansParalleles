@@ -255,7 +255,7 @@ class Decor{
       for(let i=0;i<3;i++)this.lot('cadre'+(i||''),B=>{const pa=x['salon'+(i||'')],bl=[[214,202,176],[74,48,34],[206,196,172]][i],R=avance(k,M.a-.09*U),R2=avance(k,M.a),s=M.s*1.02/U,o=.95,pt=(Q,X,h)=>leve(k,col3(mul3(Q,droite(k,X*U)),2),h*U),n=plat(col3(R,1)),q=(Q,a,b,h0,h1,t,c,nn=n)=>{B.mat(t,t===T.blanc?K_UNI:K_FACADE,c);const y=h=>1-h/HM;B.quad([pt(Q,a,h0),pt(Q,b,h0),pt(Q,b,h1),pt(Q,a,h1)],nn,[[a/1.08,y(h0)],[b/1.08,y(h0)],[b/1.08,y(h1)],[a/1.08,y(h1)]]);};
         q(R2,-s,-o,0,HM,pa);q(R2,o,s,0,HM,pa);q(R2,-o,o,2.25,HM,pa);q(R,-o-.14,-o,0,2.39,T.blanc,bl);q(R,o,o+.14,0,2.39,T.blanc,bl);q(R,-o,o,2.25,2.39,T.blanc,bl);
         for(const g of [-1,1]){const c=plat(col3(R,0).map(t=>-t*g));B.mat(T.blanc,K_UNI,bl.map(v=>v*.86|0));B.quad([pt(R,g*o,0),pt(R2,g*o,0),pt(R2,g*o,2.25),pt(R,g*o,2.25)],c,[[0,0],[1,0],[1,1],[0,1]]);}});}
-    if(me){const G=T.blanc,cf=d2?[142,54,46]:[58,98,82];
+    if(me){const G=T.blanc,cf=[58,98,82];
       // un escalator double au bout du bras : la gaine carrelée, trois balustrades, deux mains courantes par volée ; les marches, qui bougent, sont faites à part (marches)
       this.lot('escal',B=>{const s=M.s/U,Z=[[0,0],[1,0],[1,1],[0,1]],P=(X,t,h)=>leve(k,col3(mul3(avance(k,M.a+t*U),droite(k,X*U)),2),h*U),N=(X,t,d)=>{const m=mul3(avance(k,M.a+t*U),droite(k,X*U));return d==='x'?plat(col3(m,0)):d==='-u'?plat(col3(m,1)):d==='-x'?plat(col3(m,0).map(v=>-v)):d==='h'?hautVec(k,col3(m,2),0):hautVec(k,col3(m,2),0).map(v=>-v);},
         ts=[0,.35,.72,1,1.3,1.7,2.1,2.6,3.4,4.4,5.4,6.6,7.8,9,10.4,ESC.T],pl=t=>HM+montee(t-.7),BA=[[-s,-ESC.x-ESC.l],[-ESC.x+ESC.l,ESC.x-ESC.l],[ESC.x+ESC.l,s]],main=(x,d)=>d==='x'?[x+.02,x-.12]:[x-.02,x+.12],q=(A,n,uv,c)=>B.quad(A.map(a=>P(...a)),n,uv||Z,c);
@@ -310,7 +310,7 @@ class Decor{
             return {p:leve(k,p,(HM+voute(b))*U),n:h.map((z,i2)=>-z/l-plat(R)[i2]*Math.sign(y||1)*m/l),uv:[t/this.lm,b?arc[j]*Math.abs(y)/(b*sm)/HM:0],c:[v,v,v]};};
           for(let i=0;i<n;i++)for(let j=0;j<VB.length-1;j++){const Q=[som(i/n,j),som((i+1)/n,j),som((i+1)/n,j+1),som(i/n,j+1)];B.mat(cv,K_UNI);B.quad(Q.map(z=>z.p),Q.map(z=>z.n),Q.map(z=>z.uv),Q.map(z=>z.c));}}}
       if(me){   // le métro : deux rampes de tubes fluorescents le long de chaque couloir, dans un coffrage à la couleur de la frise ; celles de deux couloirs voisins se rejoignent en angle au carrefour
-        const n=M.s/U*.516,al=Math.PI/M.p,x0=n/Math.tan(al),x1=M.a/U,N=5,pas=(x1-x0-.12)/N,cf=d2?[150,46,40]:[52,104,80],cs=cf.map(v=>v*.62|0),dn=up([0,0,1]).map(v=>-v),z=[[0,0],[1,0],[1,1],[0,1]];
+        const n=M.s/U*.516,al=Math.PI/M.p,x0=n/Math.tan(al),x1=M.a/U,N=5,pas=(x1-x0-.12)/N,cf=[52,104,80],cs=cf.map(v=>v*.62|0),dn=up([0,0,1]).map(v=>-v),z=[[0,0],[1,0],[1,1],[0,1]];
         for(let c=0;c<2;c++){const sg=this.sig[c],R=t=>mul3(M.P.rot[c],avance(k,t*U)),pt=(t,y,h)=>leve(k,col3(mul3(R(t),droite(k,sg*y*U)),2),h*U),qd=(t0,t1,y0,y1,h0,h1,N_,d0=0)=>B.quad([pt(t0+d0*(n-y0),y0,h0),pt(t1,y0,h0),pt(t1,y1,h1),pt(t0+d0*(n-y1),y1,h1)],N_,z),lat=(t,s)=>plat(col3(R(t),0).map(v=>v*s*sg));
           const hh=HM+voute(.516),b=hh-.15,cot=-1/Math.tan(al),bouts=[];for(let i=0;i<=N;i++)bouts.push(i?x0+.12+pas*i:x0);
           for(let i=0;i<N;i++){const t0=bouts[i],t1=bouts[i+1],tm=(t0+t1)/2,d=i?0:cot;B.mat(T.blanc,K_UNI,cf);qd(t0,t1,n-.15,n+.15,b,b,dn,d);B.mat(T.blanc,K_UNI,cs);qd(t0,t1,n-.15,n-.15,b,hh+.05,lat(tm,-1),d);qd(t0,t1,n+.15,n+.15,b,hh,lat(tm,1),d);
