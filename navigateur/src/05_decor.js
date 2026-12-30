@@ -61,6 +61,7 @@ class Decor{
     for(const c of [0,1])this.lot('plaque'+c,(B,m)=>{const w=m(c),L=this.L,a=c?1:0;B.mat(0,K_PLAQUE);w.libre([[L-2.35,.17,3.0],[L-.15,.17,3.0],[L-.15,.17,3.36],[L-2.35,.17,3.36]],'n',[[a,1],[1-a,1],[1-a,0],[a,0]]);});
     for(let i=0;i<5;i++)for(let s=0;s<4;s++)this.lot('objet'+i+s,(B,m)=>this.objet(B,m,i,s));
     this.lot('horloge',B=>this.horloge(B));this.lot('place',(B,m)=>this.sol(B,m,6,1));this.lot('barrieres',B=>this.barrieres(B));this.lot('ilot',B=>this.ilot(B));this.lot('dome',B=>this.ilot(B,1));this.lot('solr',(B,m)=>this.sol(B,m,9,0,1));this.lot('solr1',(B,m)=>this.sol(B,m,3,0,1));this.lot('lanterner',B=>this.lanterne(B,this.M.PR||this.M.PL));this.bouche();
+    if(this.M.nom==='ville')this.square();
     this.lot('plat',B=>this.pave(B));                                                       // le plan nu : le pâté à plat, de la couleur de la façade
   }
   // --- une maison d'angle : deux façades, un toit, deux pignons
@@ -229,6 +230,21 @@ class Decor{
     for(const g of [-1,1]){const ph=((g*t*ESC.v/pas)%1+1)%1,x0=g*ESC.x-ESC.l,x1=g*ESC.x+ESC.l;for(let i=-1;i<27;i++){const a=Math.max(1.05,ESC.t0-.4+(i+ph)*pas),b=Math.max(1.05,ESC.t0-.4+(i+1+ph)*pas);if(b-a<.01||b>ESC.T)continue;const h=montee(a+.2),h1=montee(b+.2);
       B.mat(G,K_UNI,i&1?[50,55,58]:[46,51,54]);B.quad([P(x0,a,h),P(x1,a,h),P(x1,b,h),P(x0,b,h)],H,Z);B.mat(G,K_UNI,[104,112,112]);B.quad([P(x0,a,h+.006),P(x1,a,h+.006),P(x1,a+.045,h+.006),P(x0,a+.045,h+.006)],H,Z);if(h1-h>.004){B.mat(G,K_UNI,[30,33,36]);B.quad([P(x0,b,h),P(x1,b,h),P(x1,b,h1),P(x0,b,h1)],F,Z);}}}
     return B;}
+  // Le square : un pâté sans maisons. Des allées de sable partent du milieu de chaque rue vers un kiosque ; entre elles, cinq pelouses, dix arbres et cinq bancs
+  square(){const M=this.M,k=this.k,U=M.U,T=this.tx,G=T.blanc,V=M.V0,Q=M.square(),lp=(a,b,t)=>pointK(k,[0,1,2].map(i=>a[i]*(1-t)+b[i]*t)),up=b=>hautVec(k,b,0),z=[[0,0],[1,0],[1,1],[0,1]],uv=p=>[p[0]/U/5.12,p[1]/U/5.12],q1=col3(M.repMur(M.s,0,1),2),q2=col3(M.repMur(M.s,1,-1),2);
+    for(const l of [0,1])this.lot('squ'+(l||''),B=>{const N=l?2:5,f=(a,b)=>lp(lp(M.P0,q1,a),lp(q2,V,a),b),plan=(P,t,h,g=K_SOL,c)=>{B.mat(t+SOLS,g,c);B.quad(P.map(p=>leve(k,p,h*U)),P.map(up),P.map(uv));};
+      for(let i=0;i<N;i++)for(let j=0;j<N;j++)plan([f(i/N,j/N),f((i+1)/N,j/N),f((i+1)/N,(j+1)/N),f(i/N,(j+1)/N)],this.ts.gravier,TROT);
+      const [A,B0,G0,C,G1,B1]=Q.l,h=TROT+.12,n=l?1:3;for(const [a,b,c,d] of [[A,B0,G0,C],[A,C,G1,B1]])for(let i=0;i<n;i++)for(let j=0;j<n;j++){const g=(x,y)=>lp(lp(a,b,x),lp(d,c,x),y);plan([g(i/n,j/n),g((i+1)/n,j/n),g((i+1)/n,(j+1)/n),g(i/n,(j+1)/n)],this.ts.herbe,h,K_UNI,[176,158,196]);}
+      if(!l)for(let i=0;i<6;i++){const a=Q.l[i],b=Q.l[(i+1)%6],W=vise(k,a,b),L=dist(k,a,b)/U,ns=Math.max(1,Math.round(L/2));const N_=plat(col3(W,0)),s=dist(k,col3(mul3(W,droite(k,.3*U)),2),lp(A,C,.5))<dist(k,col3(mul3(W,droite(k,-.3*U)),2),lp(A,C,.5))?-1:1,p=(u,n,y)=>leve(k,col3(mul3(mul3(W,avance(k,u*U)),droite(k,s*n*U)),2),y*U);   // la bordure de pierre
+        for(let j=0;j<ns;j++){const u=L*j/ns,v=L*(j+1)/ns;B.mat(G,K_UNI,[112,109,128]);B.quad([p(u,.07,TROT),p(v,.07,TROT),p(v,.07,h+.03),p(u,.07,h+.03)],N_.map(t=>t*s),z);B.mat(G,K_SOL,[176,173,190]);B.quad([p(u,.07,h+.03),p(v,.07,h+.03),p(v,-.09,h+.03),p(u,-.09,h+.03)],up(a),z);}}
+      const arbre=(c,H,r)=>{const R=repere(k,c);B.mat(G,K_UNI,[84,60,44]);this.tour(B,R,l?4:6,TROT,H*.5,.19,.12);this.feuillage(B,R,l?6:9,[[H*.34,r*.45],[H*.52,r],[H*.78,r*.8],[H,r*.12]]);};arbre(Q.ar[0],6.8,1.9);arbre(Q.ar[1],5.7,1.6);});
+    this.lot('squm',B=>{const w=[1,-1].map(s=>new Mur(B,Q.ba,s)),b=(c,...x)=>this.meubleLibre(B,w,G,c,...x),e=TROT;for(let i=0;i<3;i++)b([70,50,36],-.2+i*.16,-.08+i*.16,0,.9,e+.42,e+.47);for(let i=0;i<2;i++)b([70,50,36],-.3,-.26,0,.9,e+.6+i*.18,e+.72+i*.18);for(const n of [.62])b(FER,-.28,.26,n,n+.08,e,e+.43);});
+    this.lot('kiosque',B=>{const R=vise(k,V,[0,0,1]),n=10,F=[74,89,123],N=[40,50,80],e=TROT;B.mat(G,K_UNI,[112,109,128]);this.tour(B,R,n,e,e+.5,2.5,2.5);B.mat(G,K_SOL,[150,147,164]);this.tour(B,R,n,e+.5,e+.58,2.6,2.6,undefined,1);
+      for(let i=0;i<n;i++){const X=mul3(mul3(R,tourne(2*Math.PI*i/n)),avance(k,2.35*U)),Y=mul3(mul3(R,tourne(2*Math.PI*(i+1)/n)),avance(k,2.35*U)),a=col3(X,2),b=col3(Y,2),nn=plat(col3(mul3(R,tourne(2*Math.PI*(i+.5)/n)),1).map(t=>-t));B.mat(G,K_UNI,F);this.tour(B,X,5,e+.58,3.35,.05,.04);
+        if(i!==n/2)for(const [h0,h1] of [[e+1.32,e+1.38],[e+.72,e+.76]]){B.mat(G,K_UNI,N);for(const s of [1,-1])B.quad([leve(k,a,h0*U),leve(k,b,h0*U),leve(k,b,h1*U),leve(k,a,h1*U)],nn.map(t=>t*s),z);}      // une travée reste ouverte
+        B.mat(G,K_UNI,N);for(const s of [1,-1])B.quad([leve(k,a,3.1*U),leve(k,b,3.1*U),leve(k,b,3.35*U),leve(k,a,3.35*U)],nn.map(t=>t*s),z);}
+      B.mat(G,K_UNI,[52,58,78]);this.tour(B,R,n,3.35,3.34,2.75,.02);B.mat(T.ardoise,K_UNI);this.tour(B,R,n,3.35,3.5,2.8,2.72);this.tour(B,R,n,3.5,4.55,2.72,.45,undefined,0,[10,0,1]);B.mat(G,K_UNI,N);this.tour(B,R,n,4.55,4.95,.42,.34);this.tour(B,R,n,4.95,5.5,.46,.02);this.tour(B,R,5,5.45,5.95,.03,.01);
+      B.mat(G,K_LAMPE,[255,236,196]);this.tour(B,R,6,2.86,3.06,.1,.15);this.tour(B,R,6,3.06,3.16,.15,.05);B.mat(G,K_UNI,N);this.tour(B,R,4,3.16,3.34,.02,.02);});}
   // L'atrium des couloirs : un bloc évidé, plafond surélevé, et un coin de repos dont personne ne se sert
   atrium(T,S){const M=this.M,k=this.k,U=M.U,G=T.blanc,H2=4.35,V=M.V0,O=[0,0,1],lp=(a,b,t)=>pointK(k,[0,1,2].map(i=>a[i]*(1-t)+b[i]*t)),up=(b,s=1)=>hautVec(k,b,0).map(v=>v*s),E0=col3(avance(k,M.a),2),E1=col3(mul3(M.P.rot[1],avance(k,M.a)),2),q1=col3(mul3(avance(k,M.a),droite(k,M.s)),2),q2=col3(mul3(mul3(M.P.rot[1],avance(k,M.a)),droite(k,-M.s)),2);
     const uv=p=>[p[0]/U/2.56,p[1]/U/2.56],vers=(A,B,d)=>col3(mul3(vise(k,A,B),avance(k,d*U)),2);

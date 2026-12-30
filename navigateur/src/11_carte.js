@@ -33,8 +33,8 @@ class Carte{
     for(const q of fx?this.autour(J):J.vus_){const R=fx?q.rel:mul3(iP,q.rel),d=dist(k,O,col3(R,2));if(d>lim)continue;if(k>0&&nom==='gnomonique'&&R[8]<.2)continue;const vu=!fx&&J.connus.has(q.cle);
       if(vu&&!(k>0&&R[8]<-.6)){g.beginPath();if(tr(R,F.tuile)){g.fillStyle=C?'#eed070':pl?'#f6e6b4':'#ffe9b0';g.fill();}}
       const D=C?null:J.decor(q);
-      for(let j=0;j<M.p;j++){const l=d<2.3||k>=0?F.coins[j]:F.gros[j];g.beginPath();if(!tr(R,l))continue;const t=C?null:(M.teintes||FACADES)[D.coins[j].t],m=vu?1:pl?.8:.62,f=k<0&&d>2?Math.max(.35,1-(d-2)*.45):1;g.fillStyle=C?(vu?'#8a6a28':'#4a3a18'):`rgb(${t[0]*m*f|0},${t[1]*m*f|0},${t[2]*m*f+(1-f)*40|0})`;g.fill();if(pl){g.lineWidth=1.4;g.strokeStyle=g.fillStyle;g.stroke();}
-        if(d<1.7||k>=0){g.beginPath();tr(R,F.facades[j]);g.lineWidth=Math.max(.6,n*.004);g.strokeStyle='rgba(16,18,40,.9)';g.stroke();}}
+      for(let j=0;j<M.p;j++){const l=d<2.3||k>=0?F.coins[j]:F.gros[j];g.beginPath();if(!tr(R,l))continue;const t=C?null:(M.teintes||FACADES)[D.coins[j].t],m=vu?1:pl?.8:.62,f=k<0&&d>2?Math.max(.35,1-(d-2)*.45):1;const sq=pl&&J.vide&&J.vide(q,j);g.fillStyle=C?(vu?'#8a6a28':'#4a3a18'):sq?(vu?'#9cc07e':'#86aa6c'):`rgb(${t[0]*m*f|0},${t[1]*m*f|0},${t[2]*m*f+(1-f)*40|0})`;g.fill();if(pl){g.lineWidth=1.4;g.strokeStyle=g.fillStyle;g.stroke();}
+        if((d<1.7||k>=0)&&!sq){g.beginPath();tr(R,F.facades[j]);g.lineWidth=Math.max(.6,n*.004);g.strokeStyle='rgba(16,18,40,.9)';g.stroke();}}
       if(J.passages)for(let e=0;e<M.p;e++){const t=J.passages.get(J.cleBord(q,e));if(t==='libre')continue;g.beginPath();if(tr(R,F.portes[e])){g.lineWidth=Math.max(1.5,n*.02);g.strokeStyle=t==='tache'?'#b06a3a':t==='verte'?'#40d080':'#1a1408';g.stroke();}}}
     if(o.nu){g.restore();g.beginPath();g.arc(c,c,r,0,7);g.lineWidth=Math.max(1.5,n*.014);g.strokeStyle='#c8d2f6';g.stroke();return;}
     // la rue où l'on marche, prolongée tout droit : une géodésique
