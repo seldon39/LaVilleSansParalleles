@@ -19,7 +19,7 @@ static const Mission NUIT[12]={{M_LECON,0,0,0,0,0},{M_LETTRES,2,1,2,F_FLECHE,0},
 enum{N_CHAT=8,N_LETTRE,N_ENVERS,N_LIBRE};
 static const Mission BALADE={M_BALADE,0,0,0,0,0};
 static const Mission ANCIEN={M_ANCIEN,1,5,5,F_LUI|F_DUR|F_FLECHE,130};    // la suite de la nuit du chat, derrière la porte jaune
-struct Sauve{u32 magie;u8 nuit,et[11],langue,son,lum,libre;u16 record;u8 et12,vers;};   // nuit : nuits finies ; vers : 1 depuis que le chat et le vieux facteur ne font plus qu'une nuit (1.6)
+struct Sauve{u32 magie;u8 nuit,et[11],langue,son,lum,libre;u16 record;u8 et12,vers;};   // nuit : nuits finies ; vers : 1 depuis que le chat et le vieux facteur ne font plus qu'une nuit (1.6), 2 si l'on s'est porté volontaire
 struct Etre{Pose q;bool on;u8 et;Cell but;s16 att;float marche;};
 static float metre(){return ENV?15:28;}                            // rayon de courbure, en mètres
 static const u8 RUE_E[3]={3,29,27};                                // les trois rues de l'envers : Riemann, Ptolémée..., rangs dans SAVANT
@@ -31,7 +31,7 @@ struct Jeu{
   struct Pt{Cell c;V p;u8 k;}pt[6];u8 npt;
   Etre lui,ami;float luiD,luiA;bool luiVoit,chasse;u8 vuT,flic;s16 perdu;u16 luiT;
   char adr[34],adr2[34],bd[10],be[26],rue[30];u8 msg[2];s16 msgT;Cell rueC;u8 rueA,rueE;Cell rC;u8 rI;u8 rS;
-  u8 rareG,rareE,rareS;s16 rareT,porteT;bool rareAv;float effort;   // événement rare : 1 le chat, 2 le téléphone ; porteT : la porte jaune change de rue ; effort : carrés du plan dépliés
+  u8 rareG,rareE,rareS;s16 rareT,porteT;bool rareAv;float effort;   // événement rare : 1 le chat, 2 le tic-tac ; porteT : la porte jaune change de rue ; effort : carrés du plan dépliés
   u8 led[6],coupLed;bool vCarte,vInd,indVu;s16 seul;float indA,indD;u8 indI;   // coupLed : images restantes de l'éclat rouge, relancé à chacun de ses pas
   const char*T(int i)const{return sv.langue?EN[i]:FR[i];}
   u32 rnd(){g^=g<<13;g^=g>>17;g^=g<<5;return g;}
@@ -39,7 +39,7 @@ struct Jeu{
   // ---------------------------------------------------------------- départ
   void boot(Synth*s,const Sauve*d,u32 graine){S=s;g=graine|1;memset(&sv,0,sizeof sv);sv.magie=0x56494C31;sv.son=4;sv.lum=2;if(d&&d->magie==sv.magie&&d->nuit<=12&&d->langue<2&&d->son<=6&&d->lum<4)sv=*d;
     if(!sv.vers){sv.et[9]=sv.et[10];sv.et[10]=sv.et12;sv.et12=0;if(sv.nuit>8)sv.nuit--;}   // partie d'avant la 1.6 : douze nuits, la dixième a rejoint la neuvième
-    sv.vers=1;if(sv.nuit>11)sv.nuit=11;if(S)S->volume=sv.son;t=0;prev=0xFF;aSauver=quitter=false;M.ranK=0;titre();}
+    if(sv.vers!=2)sv.vers=1;if(sv.nuit>11)sv.nuit=11;if(S)S->volume=sv.son;t=0;prev=0xFF;aSauver=quitter=false;M.ranK=0;titre();}
   void monde(int k,u32 gr,int barre,bool noir,int fond=LOIN,bool envers_=false){geometrie(envers_);M.monde=(u8)k;M.noir=noir;M.A.vide((u8)barre,gr,fond);dansCouloirs=k==1;npt=0;butOn=false;lui.on=ami.on=false;rareG=0;luiD=9;chasse=luiVoit=false;flic=0;if(S){S->mode=(u8)(k?2:1);S->peur=0;}}
   void debutPose(){Pose z={{0,0},{1,0,0},{0,1,0},{0,0,-1}};q=z;vit=rotv=bob=0;souffle=1;essouffle=false;rueE=0;rue[0]=0;rueC.hi=0xFFFFFFFF;zc=0;}
   void titre(){e=E_TITRE;te=0;sel=0;monde(0,1,0,false);debutPose();q.c.lo=0x1b;q.c.hi=3u<<26;q.va(-.2f,0);M.npo=0;nuit=0;}
@@ -244,7 +244,7 @@ struct Jeu{
       case E_FIN:if(te>30&&(pr&K_A)){son(SO_CLIC);if(nuit==N_ENVERS){titre();e=E_GENERIQUE;te=0;}else{lance(nuit==N_LIBRE?nuit:nuit+1);e=E_CARTON;te=0;}}else if(pr&K_MENU)titre();break;
       case E_LETTRE:if(te>20&&(pr&K_A)){te=0;son(SO_CARTE);if(page)deplie();else page=1;}break;
       case E_RATE:if(te>20&&(pr&K_A)){if(phase==13)deplie();else{lance(nuit);e=E_JEU;te=0;}}else if(pr&K_MENU)titre();break;
-      case E_GENERIQUE:flane();if(te>40&&(pr&K_A)){son(SO_COIN);lance(0);e=E_CARTON;te=0;}else if(pr&K_MENU)titre();break;   // volontaire : tout recommence
+      case E_GENERIQUE:flane();if(te>40&&(pr&K_A)){son(SO_COIN);sv.vers=2;aSauver=true;lance(0);e=E_CARTON;te=0;}else if(pr&K_MENU)titre();break;   // volontaire : tout recommence
       case E_PAUSE:if(pr&K_BAS&&sel<4){sel++;son(SO_CLIC);}if(pr&K_HAUT&&sel){sel--;son(SO_CLIC);}
         if(sel==1||sel==2)reglage(sel==1);
         if(pr&(K_MENU|K_B))e=ret;else if(pr&K_A){if(sel==0){e=ret;son(SO_CLIC);}else if(sel==3){langue();}else if(sel==4){son(SO_CLIC);titre();}}break;}
@@ -294,13 +294,13 @@ struct Jeu{
     if(ENV&&e==E_JEU){return;}
     if(e==E_JEU){if(m.genre==M_LETTRES||(M.monde&&m.genre!=M_ANCIEN))rares();majLui();}}
   // ---------------------------------------------------------------- événements rares : rien ne les explique, et rien quand l'homme est tout près
-  // le chat, assis sous une lampe : la lumière saute trois fois, on cligne des yeux, il n'est plus là. Ou, en ville, deux coups de sonnette quelque part.
+  // le chat, assis sous une lampe : la lumière saute trois fois, on cligne des yeux, il n'est plus là. Ou, en ville, la prochaine horloge dont on s'approche fait tic-tac, jusqu'à ce qu'on s'en éloigne ; ses aiguilles, elles, ne bougent pas.
   void rares(){if(!rareT&&!rareG)return;const bool dg=lui.on&&(chasse||luiD<(M.monde?1.4f:.5f));V u={1,0,0};
     if(!rareG){if(dg||--rareT)return;rareE=rareS=0;
-      if(!M.monde&&!(rnd()&3)){rareG=2;rareAv=true;return;}
+      if(!M.monde&&(rnd()&1)){rareG=2;return;}
       Cell c=M.monde?loin(q.c,2):pasVers(pasVers(q.c,butC),butC);if(c==q.c||publique(c)||ligne(q,vers(q.c,c,u))){rareT=20;return;}
       V f={0,1,0},h={0,0,-1};ami.q.c=c;ami.q.p=u;ami.q.f=f;ami.q.g=h;ami.on=true;ami.att=0;rareG=1;return;}
-    if(rareG==2){if(rareE==0||rareE==50)son(SO_TEL,70);if(++rareE>90)rareG=0;return;}
+    if(rareG==2){if(dg||t%12)return;const int f=publique(q.c)?(int)(100-sqrtf(q.p.x*q.p.x+q.p.y*q.p.y)*180):0;if(f>5){if(!rareE)rareE=rareAv=1;if(!S||S->dem<2)son(SO_CLIC,t%24?f:f*2/3);}else if(rareE)rareG=0;return;}
     if(rareE){if((rareE&7)==1&&rareE<20)son(SO_CLIC);if(++rareE==28)ami.on=false;if(rareE>36)rareG=0;return;}
     V o=vers(q.c,ami.q.c,u);const bool v=ligne(q,o);if(v&&!dg&&pres(o,M.monde?.5f:.4f)){if(++rareS>12){rareE=1;rareAv=true;}}else if(!v&&++rareT>250){ami.on=false;rareG=0;rareT=20;}}
   void fin(){phase=9;Pose z=lui.q;gagne();lui.q=z;lui.on=true;M.noir=0;}
@@ -352,7 +352,8 @@ struct Jeu{
     int nh=0;if(ENV){Cell z={0,0};tour(z,M.ici,nh);}
     for(int k=0;k<M.nv;k++){const Noeud&n=M.A.t[M.vis[k].noeud];bool deja=false;for(int j=0;j<k;j++)if(M.vis[j].noeud==M.vis[k].noeud)deja=true;if(deja)continue;Cell c=n.c;int x;u32 gg;
       if(!M.monde&&!ENV&&nh<3&&publique(c))tour(c,k,nh);
-      if(!M.monde)for(int v=0;v<4;v++){V l={ENV?ELT:LAMPT,ENV?ELX:LAMPX,ENV?ELX:LAMPX};l=rot(l,v);if(M.projette(M.vis[k],l,x,gg)){int f=M.noir?1:0;if(M.noir)for(int i=0;i<npt;i++)if(pt[i].k==4&&pt[i].c==c&&dot(pt[i].p,l)>-1.01f)f=0;M.objet(x,gg,S_LAMPE,f);}}
+      const bool va=!M.monde&&!ENV&&!M.noir&&lui.on&&voisine(c,lui.q.c);   // les réverbères vacillent autour de lui
+      if(!M.monde)for(int v=0;v<4;v++){V l={ENV?ELT:LAMPT,ENV?ELX:LAMPX,ENV?ELX:LAMPX};l=rot(l,v);if(M.projette(M.vis[k],l,x,gg)){int f=M.noir||(va&&(melange(c,(t>>2)*4+v)&3)==0)?1:0;if(M.noir)for(int i=0;i<npt;i++)if(pt[i].k==4&&pt[i].c==c&&dot(pt[i].p,l)>-1.01f)f=0;M.objet(x,gg,S_LAMPE,f);}}
       if(!M.monde&&!c.n()&&!c.lo&&m.genre!=M_LECON&&e!=E_TITRE&&M.projette(M.vis[k],lanterne(),x,gg))M.objet(x,gg,S_LANTERNE,128);
       for(int i=0;i<npt;i++)if(pt[i].c==c&&M.projette(M.vis[k],pt[i].p,x,gg)){if(pt[i].k==6)M.objet(x,gg,S_DEST,0);else if(pt[i].k==1)M.objet(x,gg,S_LANTERNE,128);else if(pt[i].k==3)M.objet(x,gg,S_LETTRE,64);else if(pt[i].k==2&&(t&8))M.objet(x,gg,S_REVERB,64);}
       if(lui.on&&lui.q.c==c&&M.projette(M.vis[k],lui.q.p,x,gg)){static const u8 P_[4]={0,1,0,2};if(ENV)M.objet(x,gg,S_ANCIEN,32|P_[(int)(lui.marche*14)&3]);else M.objet(x,gg,S_DEST,(lui.att>0?0:(int)(lui.marche*16)&3));}
@@ -372,7 +373,7 @@ struct Jeu{
       case E_MONDES:M.voile(0,0,SW,SH,2);M.centre(12,T(X_BALADE),OR,2);for(int i=0;i<3;i++)ligneMenu(46+i*16,T(X_MONDE+i),sel==i);M.centre(104,T(X_MONDED+sel),GRIS);break;
       case E_EXPLI:M.centre(6,T(X_MONDE+sel),OR);M.texte(47,35,"4",BLANC);M.texte(76,35,">",GRIS);M.texte(109,35,sel<2?"5":"3",BLANC);for(int i=0;i<4;i++)if(te>i*4)M.centre(66+i*11,T(X_GEO+sel*8+page*4+i),BLANC);
         if(te>18&&(te&16))M.centre(115,T(page?X_A:X_SUITE),OR);break;
-      case E_CARTON:{M.voile(0,0,SW,SH,2);if(nuit!=N_LIBRE){ecritDans(be,26,"%s %d",T(X_NUIT),nuit+1);M.centre(12,be,GRIS);M.centre(25,T(X_NOM+nuit),OR);for(int i=0;i<4;i++)if(te>6+i*5)M.centre(48+i*12,T(X_INTRO+nuit*4+i),BLANC);}
+      case E_CARTON:{M.voile(0,0,SW,SH,2);if(nuit!=N_LIBRE){ecritDans(be,26,"%s %d",T(X_NUIT),nuit+1);M.centre(12,be,GRIS);M.centre(25,T(X_NOM+nuit),OR);for(int i=0;i<4;i++)if(te>6+i*5)M.centre(48+i*12,T((!nuit&&sv.vers==2?X_BOUCLE:X_INTRO+nuit*4)+i),BLANC);}
         else{M.centre(25,T(X_SANSFIN),OR);ecritDans(be,26,"%s %d",T(X_NUIT),sv.libre+1);M.centre(56,be,BLANC);}
         if(te>28&&(te&16))M.centre(112,T(X_A),OR);}break;
       case E_FIN:{M.voile(0,0,SW,SH,te>8&&nuit!=N_LETTRE?2:1);ecritDans(be,26,"%s %d",T(X_NUIT),nuit<N_LIBRE?nuit+1:sv.libre);M.centre(8,be,GRIS);{static const char*const E_[4]={"",  "*","* *","* * *"};int n=te>10?(te-4)/7:0;if(n>etoiles)n=etoiles;M.centre(20,E_[n],0xFE89,2);}
