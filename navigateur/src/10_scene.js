@@ -57,10 +57,13 @@ function scene(J,R,opt){
 // Ce qui distingue une salle d'une autre : affiches, panneaux et anomalies des quais ; tableaux et meubles de l'appartement
 function habille(J,R,S){
   const M=J.M,k=M.k,U=M.U,Q=J.quai;
-  if(M.habit==='appart'){for(const c of S.vis){const n=J.pied&&J.pied.has(c.cle)?J.pied.get(c.cle):hache(c.cle,7)%4;for(let j=0;j<M.p;j++)for(let i=0;i<2;i++){const h=hache(c.cle,j,i,61)%7,m=mul3(c.rel,M.P.rot[j]);S.poses.push({lot:(h<4?'por'+Math.min(3,h===3?hache(c.cle,j,62)%4:n):h===4?(J.posee?'fen':'fenj'):'bib')+'_'+i,m,on:1});}}return;}
+  if(M.habit==='appart'){
+    // des lampadaires dans deux pièces sur trois ; les trois plus proches éclairent vraiment, et seulement leur pièce
+    S.piece=new Map();S.feuxP=0;for(const c of S.vis){const h=hache(c.cle,63);if(h%3===0)continue;const m=mul3(c.rel,M.P.rot[(h>>>4)%M.p]),d=c.dv*M.R,f=Math.min(1,(17-d)/5);let ly=0;if(f>0&&S.feuxP<4&&S.feux.length===S.feuxP){const W=M.repMur(M.s,0,1);S.feux.push({p:col3(mul3(m,mul3(mul3(W,avance(k,.5*U)),droite(k,.5*U))),2),h:1.42,c:[3.4*f,2.05*f,.95*f],r:5.2});S.piece.set(c,ly=++S.feuxP);}S.poses.push({lot:'lampad',m,on:1,ly});}
+    for(const c of S.vis){const ly=S.piece.get(c)||0,n=J.pied&&J.pied.has(c.cle)?J.pied.get(c.cle):hache(c.cle,7)%4;for(let j=0;j<M.p;j++)for(let i=0;i<2;i++){const h=hache(c.cle,j,i,61)%7,m=mul3(c.rel,M.P.rot[j]);S.poses.push({lot:(h<4?'por'+Math.min(3,h===3?hache(c.cle,j,62)%4:n):h===4?(J.posee?'fen':'fenj'):'bib')+'_'+i,m,on:1,ly});}}return;}
   const e0=Q?Q.eb:0;
   for(const c of S.vis){const ici=!Q||c===J.ici,an=Q&&ici?Q.sec.an:null;if(Q&&!ici)continue;
-    for(let j=0;j<M.p;j++)for(let i=0;i<2;i++){let s=((j-e0+M.p)%M.p)*2+i,v='';if(an==='tous')s=Q.sec.r;if(an===`affx${s}`)v='x';if(an==='vide')continue;S.poses.push({lot:`aff${v}${s}_${i}`,m:mul3(c.rel,M.P.rot[j]),on:1});}
+    for(let j=0;j<M.p;j++)for(let i=0;i<2;i++){let s=((j-e0+M.p)%M.p)*2+i,v='';if(an==='tous')s=Q.sec.r;if(an===`affx${s}`)v='x';if(an==='vide')continue;S.poses.push({lot:`aff${v}${s}_${i}`,m:mul3(c.rel,M.P.rot[j]),on:1,sc:c});}
     if(!Q)continue;const L=J.langue,d=['dirV','dirA'],o=Q.o,av=J.T('dirP',J.T(o.vers||d[1])),ar=J.T('dirP',J.T(o.de||d[0]));
     for(let j=0;j<M.p;j++)if(J.passages.get(J.cleBord(c,j))==='battant'){const s=R.plaque(an==='dir'?ar:j===e0?ar:av,4,M.encre);S.poses.push({lot:'dir',m:mul3(c.rel,M.P.rot[j]),t:[s.x,s.y,0,.5],on:1});}
     const s=R.plaque(o.calme?(L?'EXIT':'SORTIE'):an==='signe'?(L?'EXIT ∞':'SORTIE ∞'):`${L?'EXIT':'SORTIE'} ${Q.n}`,2,M.encre);S.poses.push({lot:'panneau',m:c.rel,t:[s.x,s.y,0,.5],on:1});}

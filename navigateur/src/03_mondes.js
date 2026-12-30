@@ -27,7 +27,7 @@ const MONDES={
   retour:{p:3,q:5,R:20,style:'couloirs',habit:'metro2',s:1.9,etages:[],brume:[72,56,58],portee:62,ciel:[[40,30,34],[40,30,34],[40,30,34]],lampe:[255,238,214],amb:[132,116,114],lune:0,mus:-1,rampe:'metro'},
   ailleurs:{gare:1,p:8,q:3,R:20,style:'ville',s:3.4,etages:[3,4],jour:1,clair:1.12,brume:[196,208,216],portee:190,ciel:[[84,136,204],[150,190,226],[236,232,214]],lampe:[255,240,210],amb:[136,142,156],lune:.62,sol:[1,.9,.68],mus:3,rampe:'midi'},
   trois:{gare:1,p:6,q:3,L:18,style:'ville',s:3.4,etages:[3,4],jour:1,clair:1.12,brume:[196,208,216],portee:190,ciel:[[84,136,204],[150,190,226],[236,232,214]],lampe:[255,240,210],amb:[136,142,156],lune:.62,sol:[1,.9,.68],mus:3,rampe:'midi'},
-  appart:{p:4,q:6,R:7,style:'couloirs',habit:'appart',s:2.7,salles:10,etages:[],brume:[34,26,24],portee:60,ciel:[[20,14,14],[20,14,14],[20,14,14]],lampe:[255,206,150],amb:[108,88,78],lune:0,mus:-1,rampe:'sepia'},
+  appart:{p:4,q:6,R:7,style:'couloirs',habit:'appart',s:2.7,salles:10,etages:[],brume:[30,22,20],portee:36,ciel:[[20,14,14],[20,14,14],[20,14,14]],lampe:[255,206,150],amb:[122,98,86],lune:0,mus:-1,rampe:'sepia'},
   envers:{p:4,q:3,R:15,style:'envers',s:3.6,etages:[2,3],brume:[18,40,104],portee:400,ciel:[[18,40,104],[18,40,104],[18,40,104]],lampe:[226,238,255],amb:[126,146,196],lune:0,mus:3,rampe:'bleu'},
   // la ligne de l'envers : deux métros à l'encre bleue et deux autres villes sphériques, de rayons très différents ; hors de la galerie des lieux.
   // Le premier métro du jeu, {3,8}, est hyperbolique et dual de la ville où il mène ; celui-ci, {3,4}, est sphérique et dual de l'envers {4,3}, au même rayon.
