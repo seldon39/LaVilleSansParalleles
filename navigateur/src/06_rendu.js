@@ -77,7 +77,7 @@ void main(){
  else if(kind==${K_SOL}){
   // flaques : repère de la rue la plus proche (le même pour les deux pâtés qui la bordent) ; rien sur la bissectrice, ni au caniveau, où ce repère change
   vec2 q=vMod.xz,q1=vec2(uRue.x*q.x+uRue.y*q.y,uRue.x*q.y-uRue.y*q.x);float dq=q.y-q1.y;if(dq>0.)q=q1;float bo=(-q.y*uRue.z-vMod.w*uRue.w)*uR;q*=uR;
-  c*=L;vec2 u=gl_FragCoord.xy/uTaille;float no=bruit(q*.55+11.)*.65+bruit(q*1.7)*.35;float fl=smoothstep(.46,.62,no-.3*(1.-smoothstep(.0,1.1,abs(dq)*uR))-.3*(1.-smoothstep(.2,1.3,-bo)))*uDens.y;
+  c*=L;vec2 u=gl_FragCoord.xy/uTaille;float no=bruit(q*.55+11.+vT.w*61.)*.65+bruit(q*1.7+vT.w*23.)*.35;float fl=smoothstep(.565,.635,no-.3*(1.-smoothstep(.0,1.1,abs(dq)*uR))-.3*(1.-smoothstep(.2,1.3,-bo)))*step(.001,uDens.y)*step(vMod.y*uR,.05);
   float fr=max(0.,1.-vu);float k=mix(uDens.z*(.25+.75*b.g),1.,fl)*(.22+.78*fr*fr);
   vec2 r=vec2(bruit(q*6.)-.5,bruit(q.yx*6.+5.)-.5)*(.012*(1.-fl)+.002);
   if(uPluie>.5){vec2 g=q*1.6;vec2 ic=floor(g);float ph=fract(uT*1.3+ha(ic));float rr=length(fract(g)-.5-(vec2(ha(ic+3.),ha(ic+7.))-.5)*.5);r+=fl*.02*smoothstep(.06,.0,abs(rr-ph*.4))*(1.-ph);}
@@ -183,18 +183,18 @@ class Rendu{
     const Vh=k?[1,0,0,0,0,ce,0,-se,0,0,1,0,0,k*se,0,ce]:[1,0,0,0,0,1,0,-e,0,0,1,0,0,0,0,1],Rx=[1,0,0,0,0,cp,sp,0,0,-sp,cp,0,0,0,0,1],Rz=S.roulis?[Math.cos(S.roulis),-Math.sin(S.roulis),0,0,Math.sin(S.roulis),Math.cos(S.roulis),0,0,0,0,1,0,0,0,0,1]:null;
     let V=mul4(mul4(Rx,Vh),lift(inv3(k,S.P)));if(Rz)V=mul4(Rz,V);this.V=V;this.uF=uF;const mir=[1,0,0,0,0,-1,0,0,0,0,1,0,0,0,0,1],Vm=mul4(V,mir);this.Vm=Vm;
     // instances groupées par maillage
-    const G=new Map(),aj=(n,m,t,l)=>{let g=G.get(n);if(!g)G.set(n,g=[]);g.push([m,t,l]);};
+    const G=new Map(),aj=(n,m,t,l)=>{let g=G.get(n);if(!g)G.set(n,g=[]);g.push([m,t,l,prx]);};let prx=true;const flaques=S.reflets&&(S.mouille[0]||S.mouille[1]);   // « prx » : assez proche pour compter dans une flaque
     const rot=M.P.rot.map(lift),st=M.style,hl=st==='couloirs'?2.7:3.1,PL=M.PL,porteeL=Math.min(M.a*M.R*1.02,PL?9.9:16)*(M.habit==='appart'?1.75:M.habit?1.18:st==='couloirs'?1.02:1);
     // hors du champ : un carrefour de rayon rv vu à la distance d occupe un angle asin(S(rv)/S(d)) de part et d'autre de sa direction ; le champ s'élargit quand on lève ou baisse les yeux
     const den=cp-ty*Math.abs(sp),az=den>.05?Math.atan(ty*asp/den)+.03:9,Sr=k<=0&&!S.roulis&&M.P.rv<9?Sk(k,M.P.rv):0,hors=c=>{if(!Sr||az>3)return false;const q=Sr/Sk(k,c.dv);return q<1&&Math.abs(direction(k,S.P,col3(c.rel,2)))>az+Math.asin(q);};
-    for(const c of S.vis){if(hors(c))continue;const t=lift(c.rel),d=c.dv,on=S.lampe(c),x=S.decor(c),L=[on,x.rond&&PL?1:0,porteeL,0];
+    for(const c of S.vis){if(hors(c))continue;prx=c.dv<34*U;const t=lift(c.rel),d=c.dv,on=S.lampe(c),x=S.decor(c),L=[on,x.rond&&PL?1:0,porteeL,0];
       if(st==='couloirs'){for(let j=0;j<M.p;j++){const m=mul4(t,rot[j]);if(!S.nu)aj('mai',m,[...(S.teinte?S.teinte(c):[1,1,1]),.3],L);aj('sol',m,[M.P.rot[j][0],M.P.rot[j][1],1,x.g],L);const f=S.ferme(c,j);if(f)aj(f,m,[1,1,1,.4],L);}continue;}
       const pres=d<S.lod;if(!PL&&!x.centre)aj('lanterne',t,[1,1,1,x.g],L);if(x.centre)aj(x.centre==='metro'?'bouche':'horloge',t,[1,1,1,.5],x.centre==='horloge'&&PL?L:[0,0,1,0]);
-      for(let j=0;j<M.p;j++){const m=mul4(t,rot[j]),q=x.coins[j];if(PL&&!S.nu&&d<S.lod*2)aj(x.rond?'lanterner':'lanterne',m,[1,1,1,x.g],L);if(S.nu){aj('sol',m,[1,1,1,.5],L);aj('plat',m,[...q.teinte,q.g],L);continue;}aj(`mai${q.s}${q.e}${pres?0:1}`,m,[...q.teinte,q.g],L);{const R=M.P.rot[j],e=1/(TREMIE.a*U);if(x.rond&&d<S.lod*1.4)aj(x.centre?'ilot':'dome',m,[1,1,1,.5],L);if(x.centre==='metro'){const pl=PL;if(pl&&d<S.lod*1.6)aj('barrieres',m,[1,1,1,.5],L);aj(pl?'place':pres?'sol':'sol1',m,[R[0]*e,R[1]*e,1,.5],[on,0,porteeL,1]);}else aj(x.rond?pres?'solr':'solr1':pres?'sol':'sol1',m,[1,1,1,.5],L);}if(pres){if(q.obj>=0)aj('objet'+q.obj+q.s,m,[...(M.feuilles?[1.5,.9,.4]:[1,1,1]),q.g],L);}}}
-    for(const o of S.nu?[]:S.poses)aj(o.lot,mul4(lift(o.m),lift(M.P.rot[o.j||0])),o.t||[1,1,1,.5],[S.noir&&!o.on?0:1,0,porteeL,0]);
+      for(let j=0;j<M.p;j++){const m=mul4(t,rot[j]),q=x.coins[j];if(PL&&!S.nu&&d<S.lod*2)aj(x.rond?'lanterner':'lanterne',m,[1,1,1,x.g],L);if(S.nu){aj('sol',m,[1,1,1,.5],L);aj('plat',m,[...q.teinte,q.g],L);continue;}aj(`mai${q.s}${q.e}${pres?0:1}`,m,[...q.teinte,q.g],L);{const R=M.P.rot[j],e=1/(TREMIE.a*U);if(x.rond&&d<S.lod*1.4)aj(x.centre?'ilot':'dome',m,[1,1,1,.5],L);if(x.centre==='metro'){const pl=PL;if(pl&&d<S.lod*1.6)aj('barrieres',m,[1,1,1,.5],L);aj(pl?'place':pres?'sol':'sol1',m,[R[0]*e,R[1]*e,1,.5],[on,0,porteeL,1]);}else aj(x.rond?pres?'solr':'solr1':pres?'sol':'sol1',m,[1,1,1,x.g],L);}if(pres){if(q.obj>=0)aj('objet'+q.obj+q.s,m,[...(M.feuilles?[1.5,.9,.4]:[1,1,1]),q.g],L);}}}
+    prx=true;for(const o of S.nu?[]:S.poses)aj(o.lot,mul4(lift(o.m),lift(M.P.rot[o.j||0])),o.t||[1,1,1,.5],[S.noir&&!o.on?0:1,0,porteeL,0]);
     // tampon d'instances : tout pour la vue droite, puis tout pour la vue miroir
     let n=0;for(const g of G.values())n+=g.length;const dyn=S.dyn&&S.dyn.length?S.dyn:[];const F=new Float32Array((n+dyn.length)*2*24);let i=0;const met=(m,t,l,V)=>{const q=mul4(V,m);for(let a=0;a<4;a++)for(let b=0;b<4;b++)F[i+a*4+b]=q[b*4+a];for(let a=0;a<4;a++){F[i+16+a]=t[a];F[i+20+a]=l[a];}i+=24;};
-    const plan=[];for(const W of [V,Vm]){for(const [nom,g] of G){plan.push([W,nom,i/24,g.length]);for(const [m,t,l] of g)met(m,t,l,W);}for(const o of dyn){plan.push([W,o,i/24,1]);met(lift(o.m),o.t||[1,1,1,.5],o.l||[S.noir?0:1,0,porteeL,0],o.fixe?[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]:W);}}
+    const plan=[];prx=true;for(const W of flaques?[V,Vm]:[V]){for(const [nom,g0] of G){const g=W===Vm?g0.filter(x=>x[3]):g0;if(!g.length)continue;plan.push([W,nom,i/24,g.length]);for(const [m,t,l] of g)met(m,t,l,W);}for(const o of dyn){plan.push([W,o,i/24,1]);met(lift(o.m),o.t||[1,1,1,.5],o.l||[S.noir?0:1,0,porteeL,0],o.fixe?[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]:W);}}
     gl.bindBuffer(gl.ARRAY_BUFFER,this.inst);gl.bufferData(gl.ARRAY_BUFFER,F,gl.DYNAMIC_DRAW);
     for(const o of dyn){if(!o.g){o.g=this.reserve(o);}}
     const pg=this.P,u=pg.u,tex=()=>{this.tex.forEach((t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D_ARRAY,t);});gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,this.pl);};
@@ -203,7 +203,7 @@ class Rendu{
     // les lampes d'un secteur : au centre du carrefour, ou celle de l'angle et ses deux voisines (la somme est la même de part et d'autre du milieu de la rue)
     const con=(st==='ville'||st==='envers')&&!M.jour?1:0,LA=new Float32Array(24);for(let i=0;i<6;i++)LA.set(leve(k,PL?app3(M.P.rot[[0,1,M.p-1][i%3]],i>2?M.PR:PL):[0,0,1],(PL?2.93:hl)*U),i*4);
     const scene=(W,fb,mi)=>{
-      gl.bindFramebuffer(gl.FRAMEBUFFER,fb.f);gl.viewport(0,0,fb.w,fb.h);gl.clearColor(...M.brume.map(v=>v/255),0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      gl.bindFramebuffer(gl.FRAMEBUFFER,fb.f);gl.viewport(0,0,fb.w,fb.h);gl.clearColor(...M.brume.map(v=>v/255),0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);if(mi){gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,fb.w,this.ciseau);}
       gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.useProgram(pg.p);tex();gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,mi?this.pl:this.fb[1].t);
       gl.uniform1i(u.uA,0);gl.uniform1i(u.uB,1);gl.uniform1i(u.uSA,2);gl.uniform1i(u.uSB,3);gl.uniform1i(u.uPl,4);gl.uniform1i(u.uRef,5);gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,this.sp);gl.uniform1i(u.uSp,6);
       gl.uniform4fv(u.uF,uF);gl.uniform4fv(u.uLa,LA);gl.uniform1i(u.uNA,PL?3:1);gl.uniform1f(u.uFo,PL?1.55:(M.habit||'').startsWith('metro')?1.95:2.5);gl.uniform1f(u.uDel,PL&&st!=='envers'?1:0);gl.uniform1f(u.uCon,con);gl.uniform2i(u.uPav,100+this.D.ts.paves,100+this.D.ts.rond);{const v=[44,54,98],m=(M.amb[0]+M.amb[1]+M.amb[2])/3,cl=Math.min(1.12,Math.pow(m/65.3,.5))*(S.noir?.62:1);gl.uniform3fv(u.uTeinte,M.amb.map((a,i)=>st==='envers'?1:Math.pow(a/m/(v[i]/65.3),.75)*cl));}gl.uniform1f(u.uK,k);gl.uniform1f(u.uR,M.R);gl.uniform1f(u.uT,S.t%1000);gl.uniform1f(u.uMiroir,mi?1:0);
@@ -212,7 +212,7 @@ class Rendu{
         gl.uniform4f(u.uJoint,me&&M.p===3?ta/8:0,100+ts[so],100+ts[pl],ta&&M.p===4?Math.max(1,Math.round(K/1.28))*.5/ta:0);}gl.uniform1f(u.uBloc,Math.max(1,Math.round(Math.min(fb.w,fb.h)/256)));
       const nl=Math.min(6,S.feux.length),LP=new Float32Array(24),LC=new Float32Array(24);for(let i=0;i<nl;i++){const f=S.feux[i];LP.set(app4(W,leve(k,f.p,f.h*U)),i*4);LC.set([...f.c,f.r],i*4);}{const ch=p=>{const x=p*U*.5;return k<0?4*Math.sinh(x)**2:k>0?4*Math.sin(Math.min(Math.PI/2,x))**2:4*x*x;},LQ=new Float32Array(6);for(let i=0;i<nl;i++)LQ[i]=ch(S.feux[i].r);gl.uniform1fv(u.uLQ,LQ);gl.uniform1f(u.uQp,ch(porteeL));}gl.uniform1i(u.uNL,nl);gl.uniform4fv(u.uLP,LP);gl.uniform4fv(u.uLC,LC);gl.uniform4fv(u.uMain,S.main);
       const trace=(l,deb,nb)=>{gl.bindVertexArray(l.va);gl.bindBuffer(gl.ARRAY_BUFFER,this.inst);for(let a=5;a<11;a++)gl.vertexAttribPointer(a,4,gl.FLOAT,false,96,deb*96+(a-5)*16);gl.drawArraysInstanced(gl.TRIANGLES,0,l.n,nb);},
-        maille=o=>{if(typeof o!=='string')return o.g;if(mi){if(o==='sol'||o==='sol1'||o==='place')return null;if(/^mai\d\d0$/.test(o))return this.lots[o.slice(0,-1)+'1'];}return this.lots[o];};          // le reflet, flou et ridé, se contente des maisons simplifiées
+        maille=o=>{if(typeof o!=='string')return o.g;if(mi){if(/^(sol|place|ilot|dome|plaque|objet[34])/.test(o))return null;if(/^mai\d\d0$/.test(o))return this.lots[o.slice(0,-1)+'1'];}return this.lots[o];};          // le reflet, flou et ridé, se contente des maisons simplifiées
       if(st!=='couloirs'&&!S.nu){const pp=this.Pp,v=pp.u,T=this.tm.n;gl.useProgram(pp.p);gl.uniform4fv(v.uF,uF);gl.uniform1i(v.uB,1);gl.uniform1f(v.uMiroir,mi?1:0);gl.uniform1iv(v.uTr,[T.grille,T.feuille,T.jaune,T.craie]);gl.colorMask(false,false,false,false);
         for(const [w2,o,deb,nb] of plan){if(w2!==W||typeof o!=='string'||!/^(mai|sol|place|bouche|horloge)/.test(o))continue;const l=maille(o);if(l&&l.n)trace(l,deb,nb);}
         gl.colorMask(true,true,true,true);gl.useProgram(pg.p);}
@@ -220,7 +220,8 @@ class Rendu{
         if(o.lignes){gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-40);}trace(l,deb,nb);if(o.lignes)gl.disable(gl.POLYGON_OFFSET_FILL);}
       if(k<=0&&st!=='couloirs')this.ciel(S,uF,cp,sp,mi);gl.useProgram(pg.p);
       gl.bindVertexArray(null);halo(W);};
-    if(S.reflets&&(S.mouille[0]||S.mouille[1]))scene(Vm,this.fb[1],true);else{gl.bindFramebuffer(gl.FRAMEBUFFER,this.fb[1].f);gl.clearColor(...M.brume.map(v=>v/255),0);gl.clear(gl.COLOR_BUFFER_BIT);}
+    if(flaques){const hz=k<=0?Math.min(1,.57-.5*fy*Math.tan(Math.max(-1.4,Math.min(1.4,S.regard)))):1;if(hz>0){this.ciseau=Math.ceil(hz*this.fb[1].h);scene(Vm,this.fb[1],true);gl.disable(gl.SCISSOR_TEST);}}   // au-dessus de l'horizon, une flaque ne montre rien : on ne le calcule pas
+    else{gl.bindFramebuffer(gl.FRAMEBUFFER,this.fb[1].f);gl.clearColor(...M.brume.map(v=>v/255),0);gl.clear(gl.COLOR_BUFFER_BIT);}
     scene(V,this.fb[0],false);
     // halos, palette, tramage
     gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(this.vide);const fl=this.Pf;gl.useProgram(fl.p);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(fl.u.uS,0);const q=(src,dst,dx,dy,m)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,dst.f);gl.viewport(0,0,dst.w,dst.h);gl.bindTexture(gl.TEXTURE_2D,src.t);gl.uniform2f(fl.u.uD,dx,dy);gl.uniform1f(fl.u.uM,m);gl.drawArrays(gl.TRIANGLES,0,3);};
