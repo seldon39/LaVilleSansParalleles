@@ -13,7 +13,7 @@ const MONDES={
   sept:{gare:1,p:3,q:7,R:53,style:'ville',s:4,etages:[3,4],brume:[18,42,44],portee:210,ciel:[[4,18,28],[18,62,68],[86,118,96]],lampe:[230,240,150],amb:[40,82,84],lune:.45,mus:7,rampe:'vert',feuilles:1},
   infini:{gare:1,p:4,q:Infinity,R:17,style:'ville',s:3.6,etages:[3,4],brume:[122,134,152],portee:80,ciel:[[70,82,108],[136,148,166],[190,190,190]],lampe:[255,214,150],amb:[128,138,160],lune:.2,neige:1,mus:0,rampe:'neige'},
   etoile:{gare:1,p:6,q:4,R:17,style:'ville',s:3.4,etages:[3,4],brume:[52,30,24],portee:88,ciel:[[24,10,20],[92,44,40],[196,110,60]],lampe:[255,190,90],amb:[98,66,66],lune:.4,mus:4,rampe:'cuivre'},
-  couloirs:{p:4,q:5,R:10,style:'couloirs',s:1.5,etages:[],brume:[74,64,26],portee:46,ciel:[[30,26,10],[30,26,10],[30,26,10]],lampe:[255,238,168],amb:[112,102,66],lune:0,mus:-1,rampe:'jaune'},
+  couloirs:{p:4,q:5,R:10,style:'couloirs',s:1.5,etages:[],brume:[74,66,24],portee:46,ciel:[[30,26,10],[30,26,10],[30,26,10]],lampe:[255,238,168],amb:[112,102,66],lune:0,mus:-1,rampe:'jaune'},
   ballon:{gare:1,p:3,q:5,R:41,style:'ville',s:4.2,etages:[3,4],brume:[70,54,40],portee:400,ciel:[[96,74,54],[96,74,54],[96,74,54]],lampe:[255,206,130],amb:[116,96,78],lune:.0,mus:5,rampe:'sepia'},
   ruche:{gare:1,p:3,q:6,R:30,style:'ville',s:4,etages:[3,4],brume:[84,56,30],portee:150,ciel:[[58,36,52],[150,84,52],[244,170,84]],lampe:[255,200,110],amb:[122,98,82],lune:.5,sol:[1,.72,.42],mus:6,rampe:'miel'},
   caillou:{gare:1,p:3,q:3,R:15.7,style:'ville',s:3.8,etages:[2,3],brume:[104,58,84],portee:400,ciel:[[104,58,84],[104,58,84],[104,58,84]],lampe:[255,214,190],amb:[142,104,124],lune:0,mus:3,rampe:'rose'},

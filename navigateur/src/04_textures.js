@@ -33,7 +33,43 @@ function finMur(x,y,c,m,vitre){                                                 
   return c[0]+c[1]+c[2]>90?.955+grain(x,y,61)*.09:1;}
 function finPignon(x,y){const l=y>>3,X=(x+(l&1)*8)&15,Y=y&7,b=hache(l,(x+(l&1)*8)>>4,62);if(Y===7||X===15)return [74,64,62];return ton([132,92,78],.8+(b%6)*.06+(Y===0||X===0?.08:0)-(Y===6?.1:0)-(grain(x,y,63)<.07?.12:0));}
 function finArdoise(x,y){const l=y>>3,X=(x+(l&1)*6)%12,Y=y&7,b=hache(l,(x+(l&1)*6)/12|0,64);return Y===7||X===11?[34,38,54]:ton([82,90,116],.78+(b%7)*.06+(Y===0?.14:0)-(Y===6?.1:0));}
-function finPapier(x,y,c){const Y=y%160;if(Y>108)return .95+grain(x>>4,y,65)*.08;const X=x&31,Z=((y>>5)&1)*16,m=(X+Z)&31,f=Math.hypot(m-15,(y&31)-15);return f<2?[178,120,60]:f<7&&Math.abs(Math.sin(3*Math.atan2((y&31)-15,m-15)))>.45?[190,154,66]:x%16===0?[204,178,84]:.965+grain(x,y,66)*.06;}
+// Le papier peint des couloirs, d'après la version console (tuile de 32 x 32, ici quatre fois plus fine) : 0xd9c268 à la clarté .34 + .055 n.
+const PAP=(n,m=1)=>[217*(.34+.055*n)*m,194*(.34+.055*n)*m,95.7*(.34+.055*n)*m].map(v=>Math.min(255,v)|0);
+function finPapier(x,y){const X=(x&127)/4,Y=y/5,q=X&7;
+  if(y<4)return PAP(y===3?3:4);if(y<10)return PAP(y===4?12.5:y===9?8:11);                                                         // la baguette du haut
+  if(y>=140)return y<143?PAP(14):y<145?PAP(13):y<154?PAP(y===148?10.5:y===149?13:12):y===154?PAP(9):PAP(y>157?2:3);                // la plinthe : une arête claire, une rainure, l'ombre au ras du sol
+  let n=9;const f=x&31;if(f<8)n=f===0||f===7?7.6:7;else if(f===9||f===31)n=9.5;                                                    // les rayures, avec leur filet clair
+  const cx=(f-20)+.5,cy=((y+((x>>5)&1)*20)%40)-5.5,a=Math.abs(cx),b=Math.abs(cy);if(cy>-9&&cy<13){if(a+b*.8<3.2)n=a<1&&b<1?10.5:5.6;else if(Math.abs(a-3)<.9&&Math.abs(b-2.5)<1.4)n=6.6;else if(a<.8&&cy>3&&cy<10)n=7.4;else if(Math.abs(a-2.2)<.8&&Math.abs(cy-7)<1.1)n=7.6;}   // un fleuron là où la console met un point
+  if(hache(x>>2,y/5|0,1)%100<12)n-=.8;return PAP(n+(grain(x,y,66)-.5)*.5);}
+// Le papier qu'on traverse : la même auréole d'humidité que sur la console, ses coulures, et le papier qui cloque.
+function finTache(x,y){const X=(x&127)/4,Y=y/5,c=finPapier(x,y);if(y>=140){const g=hache(x>>2,3)%5===0&&X>10&&X<24&&y<154?.86:1;return ton(c,g);}if(y<10)return c;
+  const ta=(u,v,a,b,s)=>{const an=Math.atan2(Y-v,X-u);return Math.sqrt((X-u)**2/a+(Y-v)**2/b)-.09*Math.sin(an*2+s)-.07*Math.sin(an*3+s*2)-.05*Math.sin(an*7+s*3)-.035*Math.sin(an*13+s)-.05*(grain(x>>1,y>>1,67)-.5);},r=Math.min(ta(17,14,58,96,1),ta(4.6,20.5,9,12,2.6),ta(28.6,9,7,11,4.1));let m=1,b=1;
+  if(r<1.08){m=.83;if(r>1)m=.7;else if(r>.93)m=.78;else if(r<.62)m=r>.56?.72:.88;b=.86;if(grain(x>>1,y>>1,68)<.12)m*=.93;}else if(r<1.2)m=.95;                   // deux lignes de marée, un cœur plus clair
+  for(const [u,h,l] of [[14,25.5,1.1],[20.4,27.6,1.4],[11.6,21.5,.8],[23,24,.8]]){const d=Math.abs(X-u-.25*Math.sin(Y*1.3+u));if(Y>14&&Y<h&&d<l*.5&&r>.9){m*=.8;b*=.92;}if(Math.hypot((X-u)*1.2,Y-h)<l*.75){m*=.72;b*=.9;}}   // les coulures et leur goutte
+  // le papier se décolle le long d'un joint : une langue retroussée, claire au bord, le plâtre dessous
+  const v=(Y-4.5)/7,w=4.2*(1-v)*(v>0&&v<1?1:0),e=24-X;if(v>0&&v<1&&e>0&&e<w){if(e>w-.5)return PAP(4,.9);if(e<.6)return PAP(13.5);return e>w*.55?[176,168,146].map(t=>t*(.9+grain(x,y,69)*.16)|0):PAP(11,.96);}
+  return [c[0]*m,c[1]*m*(.98+.02*b),c[2]*m*b].map(t=>t|0);}
+// Le bloc lumineux d'une issue de secours : flèche, silhouette qui court, porte ouverte. Le plastique a jauni, le tube éclaire mal les bords.
+function finIssue(x,y){const u=(x+.5)/128*2.5,v=(y+.5)/160,seg=(a,b,c,d,w)=>{const p=c-a,q=d-b,t=Math.max(0,Math.min(1,((u-a)*p+(v-b)*q)/(p*p+q*q)));return Math.hypot(u-a-p*t,v-b-q*t)-w;},H=[-.36,0];
+  const homme=Math.min(Math.hypot(u-1.36,v-.235)-.088,seg(1.27,.38,1.15,.58,.07),seg(1.29,.37,1.45,.5,.032),seg(1.45,.5,1.57,.43,.03),seg(1.24,.37,1.06,.4,.032),seg(1.06,.4,.96,.53,.03),seg(1.16,.6,1.36,.67,.045),seg(1.36,.67,1.35,.86,.038),seg(1.13,.6,1.03,.76,.045),seg(1.03,.76,.82,.8,.038)),
+    porte=Math.max(Math.abs(u-1.93)-.24,Math.abs(v-.51)-.37),seuil=Math.max(Math.abs(u-1.93)-.31,Math.abs(v-.51)-.42),fl=Math.min(seg(.4,.2,.4,.66,.05),seg(.4,.76,.22,.55,.05),seg(.4,.76,.58,.55,.05)),bord=Math.min(u,2.5-u,v,1-v);
+  const blanc=homme<0||porte<0||fl<0,k=(1.06-.22*Math.abs(v-.5)*2-.16*Math.abs(u-1.25)/1.25)*(.95+.1*flou(x/16,y/22,97))*(flou(x/7,y/7,98)>.86?.9:1);
+  if(bord<.035)return [58,60,54];if(bord<.06)return ton([18,74,44],k);if(!blanc&&seuil<0)return ton([18,84,50],k);return ton(blanc?[232,234,198]:[30,122,72],k);}
+// Les portes condamnées : bois de la console (0x3a2a18, 0x5a4226, 0x6e5230, 0x86683e, 0xa88650), panneaux moulurés, la plinthe de part et d'autre.
+const flou=(x,y,s)=>{const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,a=u*u*(3-2*u),b=v*v*(3-2*v),g=(p,q)=>grain(p,q,s);return (g(i,j)*(1-a)+g(i+1,j)*a)*(1-b)+(g(i,j+1)*(1-a)+g(i+1,j+1)*a)*b;};
+function finPorte(x,y,sortie){const c=porteNeuve(x,y,sortie),X=x&127,h=32;
+  if(X<28||X>99||y<h)return c;
+  // l'usure d'un vieil immeuble : la peinture s'écaille sur les arêtes, en bas et près de la poignée ; la crasse monte du sol
+  const d=Math.min(X-28,99-X,y-h),po=Math.hypot((X-92)*.8,(y-h-63)*.55),n=.55*flou(X/6,y/9,93)+.3*flou(X/2.3,y/3.4,94)+.15*grain(X,y,95),bas=Math.max(0,(y-118)/42),lu=c[0]+c[1]+c[2],
+    s=.76-.13*bas-(d<4?.13:0)-(po<9?.12:0)-(lu>250?.06:0)+(sortie?0:.05);
+  let m=.9+.16*flou(X/14,y/34,96)-.2*bas*bas-(po<13?.1*(1-po/13):0);if(Math.abs(X-52-.09*(y-90))<.6&&y>84&&y<112||Math.abs(X-41+.2*(y-120))<.6&&y>112&&y<128)m*=1.18;     // deux rayures
+  if(po>4&&n>s)return n>s+.05?ton([112,86,54],m*(.8+.3*grain(X,y>>2,99))):ton(c,.62);
+  return ton(c,m);}
+function porteNeuve(x,y,sortie){const X=x&127,W=[[58,42,24],[90,66,38],[110,82,48],[134,104,62],[168,134,80]],V=[[30,40,24],[54,76,46],[70,98,58],[90,118,72],[126,146,96]],P=sortie?V:W;
+  const h=32;if(X<28||X>99||y<h)return finPapier(x,y);const bx=Math.min(X-28,99-X),by=y-h;if(bx<1||by<1)return P[0];if(bx<5||by<5)return bx===4||by===4?P[0]:bx<2||by<2?P[4]:P[3];if(y>157)return P[0];
+  const g=.95+.1*grain(X>>1,y>>4,88)+(grain(X,y>>3,91)-.5)*.06,cx=X<64?0:1,x0=cx?67:36,pn=[[h+11,h+53],[h+63,h+116]];
+  for(const [a,b] of pn)if(X>=x0&&X<x0+25&&y>=a&&y<b){const d=Math.min(X-x0,x0+24-X,y-a,b-1-y);if(d===0)return y-a===0||X===x0?P[0]:P[4];if(d<3)return ton(P[y-a<3||X-x0<3?1:3],g);if(d===3)return P[0];return ton(P[1],g*(d===4?1.12:1));}
+  if(Math.hypot(X-94,y-(h+58))<3)return y<h+57?[196,166,92]:[150,122,62];if(X===94&&y>h+63&&y<h+68)return P[0];return ton(P[2],g);}
 function finHaie(x,y,c){const a=hache((x+((y>>2)&1)*2)>>2,y>>2,67)%8,b=hache(x>>1,y>>1,68)%5,d=(x+((y>>2)&1)*2)&3,e=y&3;if(c[0]>c[1]+12||c[2]>c[1]+12)return 1;return (.72+a*.05+b*.03)*(e===0&&d<3?1.16:e===3||d===3?.78:1);}
 function finCarreau(x,y,c){if(c[0]<200)return .96+grain(x,y,69)*.07;const l=y>>3,X=(x+(l&1)*8)&15,Y=y&7,t=hache(l,(x+(l&1)*8)>>4,70)%5;if(Y===7||X===15)return [158,168,162];return Y===0||X===0?[252,254,250]:Y===6||X===14?[204,214,208]:[226+t*3,234+t*2,228+t*3];}
 function finCarreau2(x,y,c,m,v){if(Math.min(c[0],c[1],c[2])<150)return finCarreau(x,y,[0,0,0]);const n=finCarreau(x,y,c,m,v);return n.length?[n[0],n[1]*.955|0,n[2]*.84|0]:n;}
@@ -87,6 +123,7 @@ function peintMurs(){
   add('papier',T=>{T.f((x,y)=>{const m=((x&15)+((y>>4)&1)*8)&15,f=Math.abs(m-7)+Math.abs((y&15)-7);const c=f<3?[196,166,72]:f===4?[214,186,92]:(x&7)===0?[204,178,84]:[222,198,106];return [ton(c,.96+rnd()*.06),0,0,8];});
     T.r(0,54,64,2,[120,92,44]).r(0,56,64,24,[168,136,70]).r(0,76,64,4,[96,74,40]);for(let x=0;x<64;x+=16)T.r(x+2,59,12,14,[136,108,54]).r(x+3,60,11,13,[186,154,84]);T.r(0,0,64,2,[150,122,60]);});
   add('tache',T=>{T.f((x,y)=>{const m=((x&15)+((y>>4)&1)*8)&15,f=Math.abs(m-7)+Math.abs((y&15)-7);let c=f<3?[196,166,72]:(x&7)===0?[204,178,84]:[222,198,106];const d=Math.hypot(x-32,(y-44)*.8)+4*Math.sin(x*.4)+3*Math.sin(y*.3);const o=d<14?.44:d<20?.58:d<22?.4:d<27?.82:1;c=[c[0]*o,c[1]*o*.94,c[2]*o*.8];return [c.map(v=>v|0),0,0,d<20?120:8];});for(let i=0;i<7;i++)T.r(20+i*4,56,1,6+hache(i,3)%16,[92,70,34],0,0,140);});
+  add('issue',T=>T.f(()=>[[30,122,72],0,0,40]));
   add('close',T=>{T.f((x,y)=>[ton([214,190,100],.96+rnd()*.06),0,0,8]);T.r(12,10,40,70,[92,70,40]).r(15,13,34,67,[142,110,62]);for(const [Y,H] of [[17,26],[47,28]])for(const X of [18,34])T.r(X,Y,12,H,[104,80,44]).r(X+1,Y+1,11,H-1,[164,130,76]).r(X+3,Y+3,7,H-5,[146,114,64]);T.r(45,45,2,4,[220,190,100],0,0,255);T.r(0,0,64,2,[150,122,60]);});
   add('verte',T=>{T.f((x,y)=>[ton([214,190,100],.96+rnd()*.06),0,0,8]);T.r(12,10,40,70,[30,64,44]).r(15,13,34,67,[52,140,88],0,0,80);for(const [Y,H] of [[17,26],[47,28]])for(const X of [18,34])T.r(X,Y,12,H,[34,96,62]).r(X+1,Y+1,11,H-1,[70,172,112]).r(X+3,Y+3,7,H-5,[56,150,94]);T.r(45,45,2,4,[250,230,140],0,0,255).r(16,2,32,7,[20,60,40],0,255,0).r(18,4,28,3,[180,255,200],0,255,0);});
   add('jaune',T=>{T.f((x,y)=>[NOIR,0,0,0,255]);const [x0,y0,x1]=PORTE,w=x1-x0;T.r(x0-3,y0-3,w+6,67,[120,84,20]).r(x0,y0,w,64,[244,196,44],0,60,90);for(const X of [x0+3,x0+14])for(const [Y,H] of [[5,22],[32,27]])T.r(X,y0+Y,9,H,[176,130,24],0,20).r(X+1,y0+Y+1,8,H-1,[255,222,96],0,80).r(X+2,y0+Y+2,6,H-4,[240,188,40],0,50);T.r(x1-5,y0+34,2,3,[90,60,16]);});
@@ -126,7 +163,7 @@ function peintMurs(){
   add('sverte',T=>{sal(T);T.r(12,8,40,72,[24,44,34]).r(15,11,34,69,[44,128,84],0,0,80);for(const [Y,H] of [[16,26],[47,28]])for(const X of [18,34])T.r(X,Y,12,H,[28,84,56]).r(X+1,Y+1,11,H-1,[62,158,106]).r(X+3,Y+3,7,H-5,[50,138,90]);T.r(45,45,2,4,[250,230,140],0,0,255);});
   add('livres',T=>{T.f((x,y)=>[[70,46,32],0,0,30]);for(let e=0;e<5;e++){const Y=3+e*15;T.r(3,Y,58,13,[36,24,20]);let x=4;for(let i=0;x<58;i++){const w=2+hache(e,i,91)%4,h=8+hache(e,i,92)%5,k=FACADES[hache(e,i,93)%10];if(hache(e,i,95)%9===0){x+=3;continue;}T.r(x,Y+13-h,Math.min(w,60-x),h,ton(k,.7),0,130,50).r(x,Y+15-h,Math.min(w,60-x),1,[226,196,120],0,130,50);x+=w;}}});
   const fen=j=>T=>{T.f((x,y)=>[[226,216,194],0,0,40]);T.r(6,5,52,70,j?[140,186,226]:[18,26,58],0,0,220);for(let i=0;i<8;i++){const x=6+i*7,h=14+hache(i,96)%24;T.r(x,75-h,6,h,j?[[196,150,110],[206,186,150],[176,110,90]][i%3]:[30,38,74],0,0,60);for(let q=0;q<h-3;q+=5)for(const d of [1,3])if(hache(i,q,d)%3===0)T.r(x+d,77-h+q,1,2,j?[70,84,120]:[255,214,120],0,0,60);}dis(T,44,16,5,j?[255,250,226]:[246,240,214]);if(j)T.r(12,14,14,3,[236,242,248]).r(16,12,7,2,[236,242,248]);T.r(30,5,4,70,[226,216,194]).r(6,36,52,3,[226,216,194]);for(const X of [0,50])T.r(X,0,14,80,[140,40,46],0,0,20).r(X+3,0,2,80,[104,26,34]).r(X+9,0,2,80,[104,26,34]).r(X+6,0,1,80,[176,66,66]);T.r(0,0,64,5,[196,156,70]);};add('fenetre',fen(0));add('fenetrej',fen(1));
-  const FINS={pignon:finPignon,ardoise:finArdoise,papier:finPapier,haie:finHaie,haief:finHaie,carreaux:finCarreau,carraff:finCarreau,carreaux2:finCarreau2,mbat2:finCarreau2,mclose2:finCarreau2,mverte2:finCarreau2,mjaune2:(x,y,c,m,v)=>c[2]<150?.96+grain(x,y,86)*.07:finCarreau2(x,y,c,m,v),mbat:finCarreau,mclose:finCarreau,mverte:finCarreau,mjaune:(x,y,c)=>c[2]<150?.96+grain(x,y,86)*.07:finCarreau(x,y,c),livres:(x,y)=>.95+grain(x,y,90)*.08,craie:null,fenetre:null,fenetrej:null,salon:(x,y)=>.96+grain(x,y,89)*.07,sclose:(x,y)=>.95+grain(x>>3,y,88)*.1,sverte:(x,y)=>.95+grain(x>>3,y,88)*.1,blanc:null,store:(x,y)=>.95+(x&1)*.05,grille:null,feuille:(x,y,c)=>.85+grain(x,y,71)*.3,morris:(x,y)=>.95+grain(x,y,72)*.08};
+  const FINS={pignon:finPignon,ardoise:finArdoise,papier:finPapier,tache:finTache,close:(x,y)=>finPorte(x,y,0),verte:(x,y,c,m,v)=>finPorte(x,y,1),issue:finIssue,haie:finHaie,haief:finHaie,carreaux:finCarreau,carraff:finCarreau,carreaux2:finCarreau2,mbat2:finCarreau2,mclose2:finCarreau2,mverte2:finCarreau2,mjaune2:(x,y,c,m,v)=>c[2]<150?.96+grain(x,y,86)*.07:finCarreau2(x,y,c,m,v),mbat:finCarreau,mclose:finCarreau,mverte:finCarreau,mjaune:(x,y,c)=>c[2]<150?.96+grain(x,y,86)*.07:finCarreau(x,y,c),livres:(x,y)=>.95+grain(x,y,90)*.08,craie:null,fenetre:null,fenetrej:null,salon:(x,y)=>.96+grain(x,y,89)*.07,sclose:(x,y)=>.95+grain(x>>3,y,88)*.1,sverte:(x,y)=>.95+grain(x>>3,y,88)*.1,blanc:null,store:(x,y)=>.95+(x&1)*.05,grille:null,feuille:(x,y,c)=>.85+grain(x,y,71)*.3,morris:(x,y)=>.95+grain(x,y,72)*.08};
   add('mverte',T=>{carr(T);T.r(10,8,44,72,[24,54,40]).r(13,12,38,68,[46,150,92],0,0,90).r(31,12,2,68,[24,84,54]);for(const X of [16,35])T.r(X,20,12,24,VERRE,0,0,220);T.r(28,48,2,6,[250,230,140],0,0,255).r(34,48,2,6,[250,230,140],0,0,255).r(14,1,36,8,[16,54,34],0,255,0).r(17,3,30,4,[190,255,210],0,255,0);});
   for(const k in n)if(/^(aff|por)/.test(k))FINS[k]=(x,y)=>.97+grain(x,y,87)*.05;
   for(const k in n)L[n[k]]=double(L[n[k]],k in FINS?FINS[k]:finMur);
@@ -138,8 +175,8 @@ function peintSols(){
   add('dalles',T=>T.f((x,y)=>{const l=y>>5,X=(x+(l&1)*16)%32,Y=y%32,j=X===31||Y===31;return [j?[74,72,82]:ton([148,144,150],.86+hache(l,(x+(l&1)*16)>>5,8)%5*.05+rnd()*.05+(X===0||Y===0?.08:0)),0,0,j?20:80];}));
   add('rond',T=>T.f((x,y)=>{const l=y>>3,X=(x+(l&1)*4)%8,j=X===7||y%8===7;return [j?[38,40,54]:ton([104,106,128],.72+hache(l,(x+(l&1)*4)>>3,2)%7*.06),0,0,j?40:150];}));
   add('gravier',T=>T.f((x,y)=>[ton([88,88,104],.7+rnd()*.5),0,0,20]));
-  add('moquette',T=>T.f((x,y)=>{const m=(x>>4)+(y>>4)&1;return [ton(m?[142,118,58]:[126,102,50],.88+rnd()*.24),0,0,14];}));
-  add('plafond',T=>T.f((x,y)=>{const j=x%32===31||y%32===31;return [j?[142,128,82]:ton([226,214,160],.94+rnd()*.06-(hache(x,y,3)%23===0?.2:0)),0,0,10];}));
+  add('moquette',T=>T.f((x,y)=>{const w=Math.PI/32,q=.5+.5*Math.sin(x*w*2)*Math.sin(y*w*2),o=.5+.5*Math.sin(x*w+2)*Math.sin(y*w+1);return [ton([106,90,52],.55+.055*(4+4*rnd()+2.2*q+1.3*o)),0,0,14];}));
+  add('plafond',T=>T.f((x,y)=>{const X=x%32,Y=y%32,j=X===31||Y===31;return [ton([185,174,124],j?.6:X===0||Y===0?.93:.8+.1*rnd()-(hache(x,y,3)%17===0?.12:0)),0,0,10];}));
   add('allee',T=>T.f((x,y)=>{const c=hache(x>>1,y>>1,41)%9;return [ton([188,164,124],.76+c*.035+rnd()*.07),0,0,16];}));
   add('herbe',T=>T.f((x,y)=>{const c=hache(x>>1,y>>2,42)%7,b=hache(x,y>>1,43)%5;return [ton([96,146,70],.66+c*.05+b*.03),0,0,10];}));
   add('quai',T=>T.f((x,y)=>{const c=hache(x,y,44)%7;return [ton([112,116,118],.74+c*.05),0,0,130];}));
