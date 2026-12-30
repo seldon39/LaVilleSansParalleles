@@ -43,7 +43,7 @@ class Son{
     if(b===(n>>1)||b===(n>>1)+1)this.note(ac[b-(n>>1)+1],t,.8,.07,'vibra');
     const v=mel[(IDX[b]+(n===5?tr:0))%5];if(v&&pe<.55&&(tr%3!==2||!(b&1)))this.note(v+(tr%4===3?12:0),t,1.5,.15,env?'cloche':'vibra');
     if(tr%2&&b===n-1)this.note(ac[2]+12,t,1,.05,'cloche');}
-  lieu(M,nom){this.mode=M.mus===Infinity?0:M.mus;this.miroir=nom==='envers';this.i=0;this.cour=M.style==='couloirs';this.ou=M;if(this.ac)this.ambiance();}
+  lieu(M,nom){this.mode=M.mus===Infinity?0:M.mus;this.miroir=M.style==='envers';this.i=0;this.cour=M.style==='couloirs';this.ou=M;if(this.ac)this.ambiance();}
   ambiance(){const M=this.ou,c=this.cour,t=this.ac.currentTime;for(const p of [this.ng.gain,this.vg.gain,this.vf.frequency])p.setValueAtTime(p.value,t);this.ng.gain.linearRampToValueAtTime(c?.035:0,t+1);this.vg.gain.linearRampToValueAtTime(c?0:M.pluie?.09:.035,t+1);this.vf.frequency.linearRampToValueAtTime(M.pluie?2600:M.neige?700:320,t+1);this.vf.Q.value=M.pluie?.3:.7;}
   // Deux oreilles : la plus éloignée reçoit moins fort, un peu plus tard et plus sourd ; dans le dos, tout s'assourdit.
   // regle(az,e,T) oriente la source (e : de 0, au-dessus de soi, à 1), en glissant sur T secondes si T est donné.

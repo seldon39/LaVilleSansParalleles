@@ -1,10 +1,10 @@
 // Ce que l'homme doit faire, situation par situation, dans plusieurs villes et dans les couloirs.
 const g=require('./charge')(9,`Jeu,peintMurs,peintSols,PAS,col3,app3,inv3,mul3,dist,avance,tourne,direction,I3`);g.Jeu.tx=g.peintMurs().n;g.Jeu.ts=g.peintSols().n;
 let rates=0;const dit=(n,ok,x)=>{if(!ok)rates++;console.log((ok?'ok    ':'ÉCHEC ')+n+(x?' : '+x:''));},rien={avant:0,cote:0,tourne:0,court:0,action:0,leve:0},dt=g.PAS*2;
-const scene=(nuit,etape)=>{const evs=[];const j=new g.Jeu(e=>evs.push(e));j.lance(nuit);if(etape){j.etape=etape-1;j.suivant();}j.evs=evs;j.homme=null;j.absent=0;j.vis(rien,dt);return j;};
+const scene=(nuit,etape)=>{const evs=[];const j=new g.Jeu(e=>evs.push(e));j.cp=1;j.lance(nuit);if(etape){j.etape=etape-1;j.suivant();}j.evs=evs;j.homme=null;j.absent=0;j.vis(rien,dt);return j;};
 // place le joueur dans la rue e à x mètres du centre, tourné vers l'extérieur (ou l'intérieur), et l'homme dans la rue f à y mètres, tourné vers le centre
 const met=(j,e,x,f,y,sens=1)=>{const M=j.M,k=M.k,U=M.U;j.P=g.mul3(M.P.rot[e],g.avance(k,x*U));if(sens<0)j.P=g.mul3(j.P,g.tourne(Math.PI));j.vit=j.lat=0;const h=j.homme=j.etre(j.ici,'homme',g.mul3(g.mul3(M.P.rot[f],g.avance(k,y*U)),g.tourne(Math.PI)));h.att=0;h.halte=99;h.but=j.ici.cle;h.plC=j.ici.cle;j.situe(h);j.V=j.visibles(false);return h;};
-const villes=[[3,0,'Quintia'],[8,2,'six coins']];
+const villes=[[3,0,'Quintia'],['fin',0,'six coins']];
 for(const [n,et,nom] of villes){let j=scene(n,et),h=met(j,0,12,1,12);const d0=h.d,cache=!j.voit(h,99);
   for(let t=0;t<4;t+=dt){h.halte=9;j.vis(rien,dt);}dit(nom+', immobile derrière le coin d\'un immeuble, il ne réagit pas',cache&&h.et==='erre'&&!j.evs.includes('vu'),`à ${d0.toFixed(0)} m, vu : ${!cache}`);
   // on marche sans courir derrière l'immeuble

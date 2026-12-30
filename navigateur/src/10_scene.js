@@ -1,5 +1,5 @@
 // Compose, à partir de l'état du jeu, tout ce que le rendu doit dessiner.
-const MOUILLE={ailleurs:[.2,.05,.7],trois:[.2,.05,.7],appart:[0,.1,.5],retour:[0,.16,.9],plaine:[1,.42,1],ville:[.95,.2,1],six:[.8,.2,1],sept:[.7,.16,.9],infini:[.25,.07,.8],etoile:[.6,.2,.9],couloirs:[0,.05,.6],ballon:[.35,.14,.8],envers:[0,.34,.85],jardin:[0,0,0],parc:[0,0,0],arbre:[.5,.1,.7],metro:[0,.16,.9],ruche:[.3,.12,.8],caillou:[.2,.14,.8],planete:[.5,.16,.9],globe:[.3,.12,.8]};
+const MOUILLE={ailleurs:[.2,.05,.7],trois:[.2,.05,.7],appart:[0,.1,.5],retour:[0,.16,.9],plaine:[1,.42,1],ville:[.95,.2,1],six:[.8,.2,1],sept:[.7,.16,.9],infini:[.25,.07,.8],etoile:[.6,.2,.9],couloirs:[0,.05,.6],ballon:[.35,.14,.8],envers:[0,.34,.85],enversA:[0,.34,.85],enversB:[0,.34,.85],sousA:[0,.16,.9],sousB:[0,.16,.9],jardin:[0,0,0],parc:[0,0,0],arbre:[.5,.1,.7],metro:[0,.16,.9],ruche:[.3,.12,.8],caillou:[.2,.14,.8],planete:[.5,.16,.9],globe:[.3,.12,.8]};
 function scene(J,R,opt){
   const M=J.M,k=M.k,U=M.U,C=M.style==='couloirs',l=R.tm.n.blanc,S={P:J.P,vis:J.V||[],oeil:1.62+Math.abs(Math.sin(J.mv))*.035*Math.min(1,J.va/3)+(J.ballon||0),regard:J.regard,cielA:J.cielA,t:J.t,fov:opt.fov||68,noir:J.noir,fenetres:M.jour?.03:M.neige?.5:.34,
     mouille:MOUILLE[J.nom]||(k>0?MOUILLE.ballon:MOUILLE.ville),pluie:M.pluie,reflets:opt.reflets,palette:opt.palette,lod:opt.lod*U,main:M.jour?[0,0,0,1]:C?[.55,.5,.36,7]:M.style==='envers'?[.35,.4,.6,8]:[.92,.68,.42,10],feux:[],poses:[],dyn:[],portee:J.ballon>1?Math.max(M.portee*2.2,900):0,peur:0,fondu:Math.min(1,J.fondu||0),fonduC:M.brume.map(v=>v*.35)};
@@ -22,7 +22,7 @@ function scene(J,R,opt){
   if(!C&&M.style!=='jardin')for(const c of S.vis){if(c.dv>34*U)break;for(let j=0;j<M.p;j++)for(let i=0;i<2;i++){const s=R.plaque(J.plaqueRue(c.a,(j+i)%M.p));S.poses.push({lot:'plaque'+i,m:mul3(c.rel,M.P.rot[j]),t:[s.x,s.y,0,.5]});}}
   const img=(m,nom,f,o)=>{const p=col3(m,2);if(!o||!o.y)S.dyn.push({maille:ombreDe(M,nom[0]==='h'?.42:nom[0]==='f'?.36:.24),m:vise(k,p,col3(J.P,2)),sansReflet:1,lignes:1});S.dyn.push({maille:imageDe(M,nom,f,o),m:vise(k,p,col3(J.P,2)),sprite:1,t:o&&o.rouge?[2,1,1,.5]:undefined});},pas=o=>o.va>.25?Math.floor(o.ph/Math.PI*4)&7:0;
   const perso=(o,nom,m)=>{const [v,mi]=vueDe(M,J.P,m);img(m,nom+'_'+v,pas(o),{miroir:mi,rouge:o.rouge});};
-  if(Q&&Q.v&&Q.v.m){const v=Q.v,n=v.g==='lettre'?'valise':'voyageur',t=v.g==='recul'?tourne(Math.PI):null;perso(v,n,t?mul3(v.m,t):v.m);if(v.m2)perso(v,n,v.m2);}
+  if(Q&&Q.v&&Q.v.m){const v=Q.v,iv=Q.o.inv,n=v.g==='lettre'?(iv?'facteur':'valise'):iv?'homme':'voyageur',t=v.g==='recul'?tourne(Math.PI):null;v.rouge=iv&&v.g==='lettre'?1:0;perso(v,n,t?mul3(v.m,t):v.m);if(v.m2)perso(v,n,v.m2);}
   if(Q&&Q.sec.an==='chat')img(mul3(J.ici.rel,avance(k,.1*U)),'chat_assis',Math.floor(J.t*5)&7);
   if(J.homme&&J.homme.c){const h=J.homme;perso(h,h.rouge?'facteur':h.valise?'valise':'homme',h.m);S.feux.push({p:col3(h.m,2),h:2.2,c:[.5,.46,.36],r:5});if(h.et==='suit')S.peur=Math.max(0,1-h.d/30);else S.peur=Math.max(0,.35-h.d/50);
     // une lueur rouge du côté d'où il vient, qui bat à chacun de ses pas (les LED de la console) : toujours dans les couloirs, en ville quand il te cherche
@@ -34,7 +34,6 @@ function scene(J,R,opt){
     if(c.va>.25)perso(c,'chat',c.m);else img(c.m,'chat_assis',Math.floor(J.t*5)&7);}
   for(const b of J.buts||[]){const m=J.rel(b.etre||b);if(!m||b.etre)continue;const c=J.vus_.carte.get(b.cle);
     if(b.genre==='jaune'||b.genre==='passage'){S.poses.push({lot:'jaune',m:mul3(m,M.P.rot[b.j]),on:1});S.feux.push({p:app3(m,b.p),h:2.6,c:[1.2,.9,.25],r:9});}
-    else if(b.craie){S.poses.push({lot:'craie',m:mul3(m,M.P.rot[b.j]),on:1});S.feux.push({p:app3(m,b.p),h:2.4,c:[.8,.7,.5],r:6});}
     else if(b.genre==='table'||b.genre==='metro'){}
     else if(b.genre!=='poste'&&b.genre!=='verte'&&b.genre!=='lampe'&&c){const p=app3(m,b.p);img(repere(k,p),b.genre==='page'?'page':'lettre',Math.floor(J.t*7)&7,{y:1.2+Math.sin(J.t*2.2)*.07,pied:0});S.feux.push({p,h:1.4,c:[.6,.5,.3],r:5});}
     if(b.genre==='verte')S.feux.push({p:app3(m,b.p),h:2.2,c:[.25,1,.5],r:6});}
@@ -54,7 +53,7 @@ function habille(J,R,S){
   for(const c of S.vis){const ici=!Q||c===J.ici,an=Q&&ici?Q.sec.an:null;if(Q&&!ici)continue;
     for(let j=0;j<M.p;j++)for(let i=0;i<2;i++){let s=((j-e0+M.p)%M.p)*2+i,v='';if(an==='tous')s=Q.sec.r;if(an===`affx${s}`)v='x';if(an==='vide')continue;S.poses.push({lot:`aff${v}${s}_${i}`,m:mul3(c.rel,M.P.rot[j]),on:1});}
     if(!Q)continue;const L=J.langue,d=['dirV','dirA'],o=Q.o,av=J.T('dirP',J.T(o.vers||d[1])),ar=J.T('dirP',J.T(o.de||d[0]));
-    for(let j=0;j<M.p;j++)if(J.passages.get(J.cleBord(c,j))==='battant'){const s=R.plaque(an==='dir'?ar:j===e0?ar:av,4);S.poses.push({lot:'dir',m:mul3(c.rel,M.P.rot[j]),t:[s.x,s.y,0,.5],on:1});}
-    const s=R.plaque(o.calme?(L?'EXIT':'SORTIE'):an==='signe'?(L?'EXIT ∞':'SORTIE ∞'):`${L?'EXIT':'SORTIE'} ${Q.n}`,2);S.poses.push({lot:'panneau',m:c.rel,t:[s.x,s.y,0,.5],on:1});}
+    for(let j=0;j<M.p;j++)if(J.passages.get(J.cleBord(c,j))==='battant'){const s=R.plaque(an==='dir'?ar:j===e0?ar:av,4,M.encre);S.poses.push({lot:'dir',m:mul3(c.rel,M.P.rot[j]),t:[s.x,s.y,0,.5],on:1});}
+    const s=R.plaque(o.calme?(L?'EXIT':'SORTIE'):an==='signe'?(L?'EXIT ∞':'SORTIE ∞'):`${L?'EXIT':'SORTIE'} ${Q.n}`,2,M.encre);S.poses.push({lot:'panneau',m:c.rel,t:[s.x,s.y,0,.5],on:1});}
   if(Q){const an=Q.sec.an,l=S.lampe;S.lampe=c=>c===J.ici&&an==='noir'?.1:c===J.ici&&an==='rouge'?.12:l(c);if(an==='teinte')S.teinte=c=>c===J.ici?[1,.72,.74]:[1,1,1];if(an==='porte')S.feux.push({p:col3(mul3(J.ici.rel,mul3(M.P.rot[3-Q.eb-Q.ef],avance(k,M.a-1.3*U))),2),h:2.3,c:[1.5,1.15,.4],r:6});if(an==='rouge')S.feux.push({p:col3(J.ici.rel,2),h:2.3,c:[2.4,.16,.12],r:14});}
 }
