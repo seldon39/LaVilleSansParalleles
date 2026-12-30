@@ -298,14 +298,14 @@ class Jeu{
   change(){                                                                                // on entre dans la section suivante : la réponse est donnée
     const q=this.quai,s=q.nx[q.dans],av=q.sec.an,c=this.ici;if(!s.ok)this.dis(av!==null?'rateA':'rateN',5);
     q.anc={cle:q.cle,n:q.n,sec:q.sec,kb:q.kb,kf:q.kf,A:q.A,B:q.B};
-    Object.assign(q,{cle:s.cle,n:s.n,sec:s.sec,kb:s.kb,A:s.A,premier:!s.ok,dans:null,nx:{},vus:s.vus,suite:s.suite,entree:null});q.vs=q.vs.filter(v=>v.g!=='immobile'||v.cle===q.cle);this.ouvre(q,c);if([q.cle,q.A.cle,q.B.cle].includes(q.anc.cle))q.anc=null;this.homme=null;if(!q.o.calme)this.ev('volet',{ok:s.ok,n:q.n});
-    for(const v of q.vs){const l=v.seg[v.seg.length-1];if(l.o===q.kb)v.seg.push({cle:q.cle,i:q.kb,o:q.kf},{cle:q.B.cle,i:q.B.k0,o:q.B.k1});}      // un passant que l'on a suivi continue sa route
+    Object.assign(q,{cle:s.cle,n:s.n,sec:s.sec,kb:s.kb,A:s.A,premier:!s.ok,dans:null,nx:{},vus:s.vus,suite:s.suite,entree:null});q.vs=q.vs.filter(v=>v.sec===q.sec);      // la réponse donnée, plus personne de la section d'avant : on ne croise que les gens d'ici
+    this.ouvre(q,c);if([q.cle,q.A.cle,q.B.cle].includes(q.anc.cle))q.anc=null;this.homme=null;if(!q.o.calme)this.ev('volet',{ok:s.ok,n:q.n});
     if(q.sec.v&&q.sec.v!=='immobile')q.vs.push(this.passant(q));
     if(s.fin){q.fin=1;const e=[0,1,2].find(e=>e!==q.eb&&e!==q.ef);this.verte={a:c.a,cle:c.cle,H:this.Hde(c),p:col3(mul3(this.M.P.rot[e],avance(this.M.k,this.M.a-.9*this.M.U)),2),genre:'verte',e};this.buts=[this.verte];this.dis('quaiFin',5);}
     this.portesQuai();}
   // un passant : il vient du sas d'en face, traverse la section et disparaît au coude du sas précédent. Dans l'envers, le facteur rouge arrive au contraire dans votre dos.
   passant(s){const a=this.M.a/this.M.U,moi=this.quai.o.inv&&s.sec.v==='lettre',S={cle:s.cle,i:s.kf,o:s.kb},de=x=>({cle:x.cle,i:x.k1,o:x.k0}),vers=x=>({cle:x.cle,i:x.k0,o:x.k1});
-    return {g:s.sec.v,cle:s.cle,moi,s:moi?.2-2*a:-4.5,va:s.sec.v==='immobile'?0:moi?5:2.2,ph:0,t:0,seg:moi?[de(s.A),{cle:s.cle,i:s.kb,o:s.kf},vers(s.B)]:[de(s.B),S,vers(s.A)]};}
+    return {g:s.sec.v,sec:s.sec,cle:s.cle,moi,s:moi?.2-2*a:-4.5,va:s.sec.v==='immobile'?0:moi?5:2.2,ph:0,t:0,seg:moi?[de(s.A),{cle:s.cle,i:s.kb,o:s.kf},vers(s.B)]:[de(s.B),S,vers(s.A)]};}
   pas_(v,s){const M=this.M,k=M.k,U=M.U,a=M.a/U,x=s+2*a,i=Math.floor(x/(2*a)),g=v.seg[i],c=g&&this.vus_.carte.get(g.cle);if(!c)return null;const r=x-2*a*i,f=r<a?mul3(M.P.rot[this.bordDe(c,g.i)],mul3(avance(k,(a-r)*U),tourne(Math.PI))):mul3(M.P.rot[this.bordDe(c,g.o)],avance(k,(r-a)*U));return mul3(c.rel,mul3(f,droite(k,.62*Math.min(1,Math.abs(r-a)/1.1)*U)));}
   vaQuai(dt){const q=this.quai,M=this.M,k=M.k,U=M.U,a=M.a/U,c=this.ici;
     if(q.entree&&!this.roule){const x=this.vus_.carte.get(q.entree.cle),p=x&&col3(mul3(mul3(x.rel,M.P.rot[this.bordDe(x,q.entree.k)]),avance(k,M.a)),2);if(p&&this.loin(p)>8&&Math.abs(ecart(direction(k,this.P,p)))>1.5){q.entree=null;this.portesQuai();}}
