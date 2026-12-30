@@ -88,7 +88,7 @@ void main(){
  if(encre&&uStyle>1.5){float g=dot(c,vec3(.3,.5,.2));c=vT.x>1.5?mix(vec3(.45,.05,.08),vec3(1.,.42,.36),g*1.5):mix(vec3(.04,.10,.36),vec3(.93,.97,1.),smoothstep(.04,.62,g));}
  float b2=1.-exp(-pow(d/uPortee*2.1,1.35));if(uStyle>1.5||uPortee>300.)b2*=.42;if(kind==${K_FACADE})b2*=mix(.62,.95,uDel);
  if(uCon>.5){b2=clamp(1.-exp(-.95*d/uR)*1.02,0.,.93)*(uK>0.?(uStyle>1.5?.8:.5):1.);b2=floor(b2*24.+.5)/24.;if(glow>.12)b2*=mix(.45,1.,smoothstep(2.1,3.1,d/uR));if(uPortee>300.&&uK<=0.)b2*=.4;}
- if(uJau>.5&&!vieux){b2=floor(clamp(1.-exp(-.95*d/uR)*1.02,0.,.93)*24.+.5)/24.;}
+ if(uJau>.5){float bj=floor(clamp(1.-exp(-.95*d/uR)*1.02,0.,.93)*24.+.5)/24.;b2=vieux?max(b2,bj*smoothstep(.45,1.1,d/uR)):bj;}   // de loin, le bois se fond dans la même brume que le papier
  vec3 br=uStyle>1.5&&uCon>.5?vec3(.177,.194,.38):uBrume;if(glow>.3&&uCon<.5)b2*=.75;
  if(uStyle>1.5&&!encre&&uCon<.5){float g=dot(c,vec3(.32,.5,.18));c=mix(vec3(.05,.13,.42),vec3(.80,.90,1.),smoothstep(.06,.85,g));}
  c=mix(c,br,b2);glow*=1.-b2;
