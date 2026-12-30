@@ -94,6 +94,8 @@ class Jeu{
     o.sort((a,b)=>a.dv-b.dv);return o;}
   aVue(o){const c=o.c&&this.vus_.carte.get(o.c.cle);return !!(c&&this.direct&&this.direct.has(c.cle));}   // son carrefour est-il dans le champ, au moins en partie ? (pour ne pas le faire surgir ou disparaître sous les yeux)
   voit(o,max){return !!o.c&&o.d<max&&this.degage(this.ici,col3(this.P,2),app3(inv3(this.M.k,this.ici.rel),col3(o.m,2)));}
+  // la même chose pour un corps : le passage est-il assez large pour des épaules ?
+  large(c,p,q){const k=this.M.k,V=vise(k,p,q);return [-1,1].every(s=>this.degage(c,col3(mul3(V,droite(k,s*.4*this.M.U)),2),q));}
   // Rien entre p et q (dans le repère de c) ? Exact : le long du segment (1-t)p+tq, la forme de chaque mur est affine en t. On suit le segment de carrefour en carrefour.
   degage(c,p,q){const M=this.M,k=M.k;let t0=0,de=-1;for(let n=0;n<30;n++){
       let t1=1,e=-1;for(let i=0;i<M.p;i++){if(i===de)continue;const u=forme(M.bords[i],p),v=forme(M.bords[i],q);if(v>1e-9&&v>u){const t=Math.max(t0,-u/(v-u));if(t<t1){t1=t;e=i;}}}
@@ -110,9 +112,17 @@ class Jeu{
   marche(o,v,chem,dt,but){                                                                 // suit les rues le long d'un plan de chemins, ou va droit vers « but »
     const M=this.M,k=M.k,p=col3(o.P,2);let cible=null;
     if(but)cible=but;else{const n=chem.get(o.c.cle)||this.route(chem.dep,o.c);if(!n)return false;if(n.e<0)return true;const e=n.e,l=M.axes[e],ec=Math.abs(asinK(k,forme(l,p)))*M.R,dir=forme(M.bords[e],p),au=direction(k,M.P.rot[e],p);
-      cible=ec<1.3&&(Math.abs(au)<1.6||dist(k,p,[0,0,1])*M.R<1.6)?col3(mul3(M.P.rot[e],avance(k,M.a*1.02)),2):[0,0,1];
-      if(this.obst(o.c)&&dist(k,p,[0,0,1])*M.R<3.4){const m=mul3(M.P.rot[e],avance(k,M.a*1.02));cible=dist(k,p,[0,0,1])*M.R<1.7+.2?col3(mul3(repere(k,p),avance(k,0)),2):col3(m,2);const w=direction(k,repere(k,p),[0,0,1]),g=direction(k,repere(k,p),col3(m,2));if(Math.abs(ecart(w-g))<1.2){const s=ecart(g-w)>0?1:-1;cible=col3(mul3(mul3(repere(k,p),tourne(w+s*1.55)),avance(k,1.5*M.U)),2);}}}
+      cible=this.obst(o.c)?this.contourne(o,p,col3(mul3(M.P.rot[e],avance(k,M.a*1.02)),2),ec<1.3&&Math.abs(au)<1.6):ec<1.3&&(Math.abs(au)<1.6||dist(k,p,[0,0,1])*M.R<1.6)?col3(mul3(M.P.rot[e],avance(k,M.a*1.02)),2):[0,0,1];}
+    if(but&&this.obst(o.c))cible=this.contourne(o,p,but,true);
     const d=direction(k,o.P,cible),r=dist(k,p,cible)*M.R,t=Math.max(-6*dt,Math.min(6*dt,d));if(r<.05)return false;o.P=mul3(o.P,tourne(t));const f=Math.max(0,Math.cos(d)),l=Math.min(r,v*dt*(.25+.75*f));const q={P:o.P,c:o.c};this.deplace(q,Math.cos(d-t)*l,Math.sin(d-t)*l);this.pousse(q,.36);this.passe(q);o.P=q.P;if(q.c!==o.c){o.c=q.c;o.a=q.c.a;}o.ph+=l*(this.passages?3.1:2.4);o.va=l/dt;return false;}
+  // Une horloge ou une bouche de métro occupe le centre : si elle barre la route de p à T, passer sur un cercle autour d'elle, toujours dans le même sens.
+  // « libre » : T est en vue, on y va tout droit si rien ne gêne ; sinon (T dans une autre rue) on s'approche d'abord du cercle.
+  contourne(o,p,T,libre){const M=this.M,k=M.k,U=M.U,r0=(this.obst(o.c)==='metro'?1.98:1.15)+.36,rc=r0+.45,O=[0,0,1],dc=dist(k,p,O)/U;
+    let barre=dc<r0+.05&&dist(k,T,O)/U>r0;for(let i=1;i<12&&!barre;i++){const q=pointK(k,[0,1,2].map(j=>p[j]*(1-i/12)+T[j]*i/12));if(q&&dist(k,q,O)/U<r0+.08)barre=true;}
+    const a=Math.atan2(p[0],-p[1]),da=ecart(Math.atan2(T[0],-T[1])-a);if(Math.abs(da)<.12||libre&&!barre){o.sens=0;return T;}
+    if(!libre&&dc>rc+1.1)return O;                                                          // encore dans sa rue : jusqu'au cercle
+    if(!o.sens)o.sens=da<0?-1:1;const reste=o.sens*da>=0?Math.abs(da):Math.abs(da)<1.2?0:2*Math.PI-Math.abs(da);if(!reste){o.sens=0;return T;}
+    return polaire(k,a+o.sens*Math.min(.9,reste),rc*U);}
   // --- l'homme --------------------------------------------------------------------------------
   poseHomme(n){const cache=x=>!(this.direct&&this.direct.has(x.c.cle));let l=[...this.chem.values()].filter(x=>x.n===n&&cache(x));if(!l.length)l=[...this.chem.values()].filter(x=>x.n===n);this.calme=0;if(!l.length)l=[...this.chem.values()].filter(x=>x.n>=Math.min(2,n-1));if(!l.length){this.homme=null;return;}const c=l[Math.floor(this.al()*l.length)].c;this.homme=this.etre(c,'homme');this.homme.att=1;this.homme.rouge=this.o&&this.o.rouge?1:0;this.situe(this.homme);}
   al(){this.rg=Math.imul(this.rg||12345,1103515245)+12345>>>0;return (this.rg>>>8)/16777216;}
@@ -135,10 +145,10 @@ class Jeu{
       if(vu){h.et='fixe';h.t=.9;h.halte=0;this.ev('vu');}
       else if(enten){this.repere_(h);if(h.et==='erre'){h.et='ecoute';h.t=.7;h.halte=h.guet=0;this.ev('entendu');}}}
     // « il t'a vu tourner » : pendant une seconde et des poussières après t'avoir perdu de vue, il sait encore où tu vas
-    if(h.et==='suit'||h.et==='fixe'){if(vu||enten||h.nv<1.2||!h.tr){this.repere_(h);h.sans=0;h.guet=0;}else h.sans=(h.sans||0)+dt;}
+    if(h.et==='suit'||h.et==='fixe'){if(vu||enten||h.nv<1.2||!h.tr||this.o.t==='deplie'){this.repere_(h);h.sans=0;h.guet=0;}else h.sans=(h.sans||0)+dt;}
     if(h.et==='fixe'){h.t-=dt;versToi();if(h.t>0&&h.d>4)return;h.et='suit';h.t=0;}
     if(h.et==='suit'){vit=cour?3.4:R?5.2:6;
-      if(vu&&h.d<13)this.marche(h,vit,null,dt,toi);
+      if(vu&&h.d<13&&(h.d<2.2||this.large(h.c,col3(h.P,2),toi)))this.marche(h,vit,null,dt,toi);
       else if(this.versTrace(h,vit,dt)&&(!this.devine(h)||h.sans>(cour?4.5:8))&&this.scrute(h,dt,1.3)){h.et='erre';h.att=1;h.repos=cour?14:18;h.but=null;this.ev('perdu');}}
     else if(h.et==='ecoute'){if(h.t>0){h.t-=dt;versToi();}else if(this.versTrace(h,cour?2.8:4.4,dt)&&this.scrute(h,dt,1.6)){h.et='erre';h.but=null;}}
     else if(h.vient){if(h.d<13&&this.voit(h,20))this.marche(h,vit,null,dt,toi);else this.marche(h,vit,this.chem,dt,h.c===this.ici?col3(this.P,2):null);}
@@ -153,7 +163,7 @@ class Jeu{
   repere_(h){h.tr={a:this.ici.a,c:this.ici,P:mul3(this.P,tourne(Math.hypot(this.vit,this.lat)>.6?Math.atan2(this.lat,this.vit):0)),d:0};}
   versTrace(h,vit,dt){                                                                     // vrai quand il y est
     const M=this.M,k=M.k,tr=h.tr;if(!tr||!this.situe(tr))return true;
-    if(h.c===tr.c){const p=col3(h.P,2),b=col3(tr.P,2);if(dist(k,p,b)*M.R<(tr.devine&&this.obst(tr.c)?4:1.1))return true;if(this.degage(h.c,p,b)){this.marche(h,vit,null,dt,b);return false;}
+    if(h.c===tr.c){const p=col3(h.P,2),b=col3(tr.P,2);if(dist(k,p,b)*M.R<(tr.devine&&this.obst(tr.c)?4:1.1))return true;if(this.large(h.c,p,b)){this.marche(h,vit,null,dt,b);return false;}
       let e=0,m=9;for(let i=0;i<M.p;i++){const a=Math.abs(direction(k,M.P.rot[i],b));if(a<m){m=a;e=i;}}this.marche(h,vit,new Map([[h.c.cle,{n:1,e,c:h.c}]]),dt);return false;}   // un coin les sépare : il passe par le milieu, puis prend cette rue
     if(h.trC!==tr.c||h.trI!==this.ici){h.trC=tr.c;h.trI=this.ici;h.trP=tr.c===this.ici?this.chem:this.plan(tr.c);}
     if(!h.trP.get(h.c.cle)&&!this.route(tr.c.cle,h.c))return true;this.marche(h,vit,h.trP,dt);return false;}
@@ -193,13 +203,15 @@ class Jeu{
     if(g==='station'){if(o.arret){const S=new Set([this.cles.maison]),c=this.tire(1,o.d,1,S)[0]||this.tire(1,[1,9],1,S)[0];this.gare={a:c.a,cle:c.cle,H:this.Hde(c),p:[0,0,1],genre:'metro'};this.cles.gare=c.cle;this.decors.clear();}this.buts.push({...this.gare});this.dis(o.mot||'station',o.mot?8:6);}
     if(g==='immeuble'){const c=this.tire(1,o.d)[0];this.buts.push({...this.porte(c,Math.floor(this.al()*this.M.p),0,'immeuble')});this.dis('jour',7);}
     if(g==='salon'){const c=this.fonds(1)[0];this.table={a:c.a,cle:c.cle,H:this.Hde(c),p:[0,0,1],genre:'table'};this.buts.push(this.table);this.dis('salon',7);}
-    if(g==='rentre'){this.buts.push(this.M.gare?{...this.gare}:this.poste());this.dis(o.gare?'nuitR':this.M.gare?'rentreM':'rentre',o.gare?7:4.5);}
+    if(g==='rentre'){this.buts.push(this.M.gare?{...this.gare}:this.poste());this.dis(o.mot||(o.gare?'nuitR':this.M.gare?'rentreM':'rentre'),o.gare||o.mot?7:4.5);
+      if(o.loin){const c=[...this.chem.values()].filter(x=>x.n===o.loin).map(x=>x.c)[0],m=this.ici;this.anc=c.a;this.H=mul3(inv3(this.M.k,c.rel),this.H);this.rayon();const d=direction(this.M.k,this.M.P.rot[0],col3(this.vus_.carte.get(m.cle).rel,2));this.P=mul3(mul3(this.M.P.rot[0],tourne(d)),avance(this.M.k,-3*this.M.U));   // l'épilogue commence à deux rues de la Poste, un collègue devant la porte
+        const h=this.vus_.carte.get(m.cle);this.guide=this.etre(h,'facteur',mul3(mul3(this.M.P.rot[this.M.P.calage(this.home.a,h.a)],this.devant(0,0,1.7)),mul3(droite(this.M.k,1.5*this.M.U),tourne(-Math.PI/2))));this.guide.attend=1;this.situe(this.guide);}}
     if(g==='longe'){this.longe={b:this.M.P.cleBloc(this.home.a,0),n:0,pages:0,coins:o.coins};this.dis('longe',6);this.placePage();}
     if(g==='tends')this.dis('vient',6);
     if(g==='plie')this.dis('plan',6);
     if(g==='tour'&&this.nom==='envers'){this.dis('roles',6);}
     if(g==='dernier'){this.homme=null;this.absent=0;this.guette();this.buts=[{etre:this.attend,genre:'destin'}];this.dis('dernier',6);this.suite(['grand',6]);}
-    if(g==='deplie'){this.message=null;this.plis=0;this.pliT=.6;this.ev('lettre');this.poseHomme(3);const h=this.homme;if(h){h.rouge=1;h.et='fixe';h.t=1.6;h.att=0;}}   // il est là : les six carrés du plan sont à déplier un par un
+    if(g==='deplie'){this.message=null;this.plis=this.effort=0;this.coup=-9;this.pliT=.6;this.ev('lettre');this.poseHomme(3);const h=this.homme;if(h){h.rouge=1;h.et='fixe';h.t=1.6;h.att=0;}}   // il est là : les six carrés du plan sont à déplier un par un
     if(g==='rencontre'){this.dis('leve',7);this.double={ph:0,arret:0,et:'miroir',vu:0};}
     this.ev('etape',o);}
   placeGare(){const g=this.gare,M=this.M;this.anc=g.a;this.H=g.H;this.P=mul3(M.P.rot[1],avance(M.k,3.6*M.U));this.rayon();}
@@ -280,7 +292,7 @@ class Jeu{
     else{let b=this.buts.indexOf(this.but);if(b<0||this.but.genre!=='boite')b=this.buts.findIndex(b=>b.genre==='boite');if(b>=0){const sauf=new Set(this.buts.map(x=>x.cle));this.ramene_();const n=this.tireBalcons(1,o.d,sauf)[0]||this.tireBalcons(1,o.d)[0];this.buts[b]=n;this.dis('pris',5);}else if(o.t==='lampes'){this.ramene_();const l=[...this.allumes].pop();if(l!==undefined){this.allumes.delete(l);const c=this.tire(1,o.d,1,new Set([l,...this.allumes,...this.buts.map(x=>x.cle)]))[0];this.buts.push({a:c.a,cle:c.cle,H:this.Hde(c),p:[0,0,1],genre:'lampe'});}this.dis(l!==undefined?'prisL':this.M.gare?'prisRM':'prisR',5);}else{this.dis(this.vies==='joker'?'fouille':this.M.gare?'prisRM':'prisR',5);this.ramene_();}}
     if(c){this.homme=null;this.absent=9+Math.min(3,this.mort-1)*5;}else{this.poseHomme(4);if(this.homme)this.homme.att=9+Math.min(5,this.mort-1)*4;}}
   releve(){                                                                                // « Réessayer », dans l'envers : la poursuite reprend, les lettres livrées le restent
-    this.fini=null;this.raison='';this.message=null;this.fondu=1;this.course=1;this.ess=false;this.ramene_();if(this.quai&&this.passages){const r=this.rg;this.entreQuai(this.o);this.rg=r;this.homme=null;return;}this.plis=0;this.poseHomme(4);if(this.homme)this.homme.att=9;}
+    this.fini=null;this.raison='';this.message=null;this.fondu=1;this.course=1;this.ess=false;this.ramene_();if(this.quai&&this.passages){const r=this.rg;this.entreQuai(this.o);this.rg=r;this.homme=null;return;}this.plis=this.effort=0;this.pliT=.6;this.poseHomme(4);if(this.homme)this.homme.att=9;}
   // --- une image de jeu -----------------------------------------------------------------------
   vis(E,dt){
     this.t+=dt;if(this.fondu>0)this.fondu=Math.max(0,this.fondu-dt*1.1);if(this.message&&(this.message.t-=dt)<=0)this.message=null;if(!this.message&&this.file&&this.file.length)this.dis(...this.file.shift());if(this.fini)return;this.duree+=dt;if(this.pliage){this.fPliage(dt,E.action);return;}
@@ -296,7 +308,8 @@ class Jeu{
     if(o.t==='entre'){this.fJaune(dt);if(best!==this.jaune)best=null;}
     if(o.t==='rencontre')this.fRencontre(dt,agit);
     if(o.t==='plie')agit('aPlier',()=>{this.pliage=1e-3;this.plVite=0;this.ev('papier');this.dis('pli1',PLIAGE.ferme);});
-    if(o.t==='deplie'){this.pliT-=dt;if(this.pliT<=0)agit('aDeplier',()=>{this.plis++;this.pliT=.38;this.ev('papier');if(this.plis>=6){this.homme=null;this.plSens=-1;this.pliage=PLIAGE.fin-.01;this.ev('vient');}});else this.invite='aDeplier';}
+    // déplier : marteler la touche. Chaque appui avance d'une fraction de carré, qui se referme peu à peu ; un carré entier est acquis. Un peu plus facile après chaque échec.
+    if(o.t==='deplie'){this.pliT-=dt;this.effort=Math.max(this.plis,this.effort-.15*dt);if(this.pliT>0)this.invite='aDeplier';else agit('aDeplier',()=>{this.effort+=.4+Math.min(.4,.1*this.mort);this.coup=this.t;const n=Math.min(6,Math.floor(this.effort+1e-6));this.ev(n>this.plis?'papier':'froisse');this.plis=n;if(n>=6){this.homme=null;this.plSens=-1;this.pliage=PLIAGE.fin-.01;this.ev('vient');}});}
     if(this.attend){const g=this.attend;if(!this.situe(g)||o.t==='tour'&&g.d<9||o.t!=='tour'&&o.t!=='dernier'&&o.t!=='deplie')this.attend=null;}   // de près, il n'y a plus personne
     if(best&&o.t!=='longe'){const g=best.genre;
       if(g==='boite'&&bd<2.6)agit('aGlisser',()=>{this.buts.splice(this.buts.indexOf(best),1);this.poches++;this.ev('livre');this.dis('livree',2.5);if(!this.buts.length)this.suivant();});
@@ -329,7 +342,7 @@ class Jeu{
     if(b&&b.genre==='passage'){if(this.apres>0){this.apres-=PAS;if(this.apres<=0)this.dis(T.passage[this.langue].replace('%a',L.trav).replace('%b',L.rue),7);}if(bd<2.8)agit('aPassage',()=>{this.ev('porte');this.suivant();});}}
   // --- la fin, comme sur la console : le plan se plie en cube puis se referme en globe ; de l'autre côté, le facteur chasse et l'homme attend
   fPliage(dt,A){const a=this.pliage;
-    if(this.plSens<0){this.pliage=Math.max(.6,a-dt*(A||this.plVite?4:1.35));if(A)this.plVite=5;for(const t of [PLIAGE.globe,PLIAGE.plie+1.1,PLIAGE.plie])if(a>=t&&this.pliage<t)this.ev('papier');if(this.pliage<=.6)this.suivant();return;}   // à l'envers : le globe redevient un cube, puis une croix, à plat
+    if(this.plSens<0){this.pliage=Math.max(.6,a-dt*(A||this.plVite?4:1.35));if(A)this.plVite=5;for(const t of [PLIAGE.globe,PLIAGE.plie+1.1,PLIAGE.plie])if(a>=t&&this.pliage<t)this.ev('papier');if(this.pliage<=.6){this.pliage=this.plVite=0;this.plSens=1;this.suivant();}return;}   // à l'envers : le globe redevient un cube, puis une croix, à plat
     if(A&&a>1)this.plVite=5;this.pliage=Math.min(PLIAGE.fin,a+dt*(this.plVite||1));for(const [t,e] of [[PLIAGE.plie,'papier'],[PLIAGE.plie+1.1,'papier'],[PLIAGE.ferme,'vient']])if(a<t&&this.pliage>=t)this.ev(e);
     if(a<PLIAGE.ferme&&this.pliage>=PLIAGE.ferme)this.dis('pli2',3);if(this.pliage>=PLIAGE.fin){this.pliage=this.plVite=0;this.suivant();}}
   // l'homme, au carrefour opposé : sur la sphère, au plus loin, il paraît immense
@@ -341,7 +354,7 @@ class Jeu{
       D.arret=this.va<.15?D.arret+dt:0;if(D.vu>12&&D.arret>3.5){D.et='vient';this.dis('ilvient',4);this.ev('vient');const p=col3(D.m,2);let c=null,md=9;for(const x of this.vus_){const d=dist(1,p,col3(x.rel,2));if(d<md){md=d;c=x;}}this.guide=this.etre(c,'double',norme(1,mul3(inv3(1,c.rel),D.m)));this.guide.va=0;this.situe(this.guide);}}
     else{const g=this.guide;if(this.situe(g)&&g.d<16){                                      // de près, il n'a plus rien d'un collègue : la chasse commence, dans l'autre sens
         this.guide=this.double=null;this.suivant();const h=this.homme=this.etre(g.c,'homme',g.P);h.rouge=1;h.et='fixe';h.t=2.4;this.situe(h);this.dis('cloche',4);this.suite(['droit',6]);this.ev('vu');}}}
-  fGuides(dt){const g=this.guide,c=this.chat,M=this.M;
+  fGuides(dt){if(!this.o)return;const g=this.guide,c=this.chat,M=this.M;
     if(g){const la=this.situe(g);if(la&&g.genre==='double'){if(g.d>2){this.marche(g,4.6,this.chem,dt,g.d<11&&(g.c===this.ici||this.ligneDroite(g))?app3(inv3(M.k,g.c.rel),col3(this.P,2)):g.c===this.ici?col3(this.P,2):null);}else g.va=0;}
       else if(g.attend){g.va=0;if(la){const d=direction(M.k,g.P,app3(inv3(M.k,g.c.rel),col3(this.P,2)));if(g.d<14)g.P=mul3(g.P,tourne(Math.max(-2*dt,Math.min(2*dt,d))));if(g.d<9&&!g.dit&&this.o.t==='entre'){g.dit=1;this.dis(this.N.o.some(o=>o.t==='trouve')?'dial2':'dial1',6);}if(g.d<9&&!g.dit&&this.o.t==='cherche'){g.dit=1;this.dis('tousse',4);}}}
       else if(la){if(g.d>2.1)this.marche(g,Math.min(5.6,2.2+g.d*.5),this.chem,dt,g.c===this.ici||(g.d<9&&this.ligneDroite(g))?app3(inv3(M.k,g.c.rel),col3(this.P,2)):null);else g.va=0;}

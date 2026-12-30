@@ -35,6 +35,8 @@ const MONDES={
   enversA:{cache:1,gare:1,p:3,q:4,R:24,style:'envers',s:3.6,etages:[2,3],brume:[18,40,104],portee:400,ciel:[[18,40,104],[18,40,104],[18,40,104]],lampe:[226,238,255],amb:[126,146,196],lune:0,mus:4,rampe:'bleu'},
   sousB:{cache:1,encre:1,p:3,q:3,R:8,style:'couloirs',habit:'metro2',s:1.9,etages:[],brume:[18,40,104],portee:62,ciel:[[18,40,104],[18,40,104],[18,40,104]],lampe:[226,238,255],amb:[112,124,150],lune:0,mus:-1,rampe:'bleu'},
   enversB:{cache:1,gare:1,p:5,q:3,R:20,style:'envers',s:3.2,etages:[2,3],brume:[18,40,104],portee:400,ciel:[[18,40,104],[18,40,104],[18,40,104]],lampe:[226,238,255],amb:[126,146,196],lune:0,mus:5,rampe:'bleu'},
+  // l'épilogue : Quadria, un matin sec ; la même ville plane que la première nuit, mais avec sa Poste
+  matin:{cache:1,p:4,q:4,R:30,style:'ville',s:4,etages:[3,4],jour:1,clair:1.12,brume:[196,208,216],portee:190,ciel:[[84,136,204],[150,190,226],[236,232,214]],lampe:[255,240,210],amb:[136,142,156],lune:.62,sol:[1,.9,.68],mus:4,rampe:'midi'},
 };
 // un pavage quelconque, pour l'exploration libre
 function mondeLibre(p,q,L=15){const P=new Pavage(p,q),k=P.k,o={p,q,style:'ville',s:4,etages:P.k>0&&L/P.a<20?[2,3]:[3,4],lune:k>0?0:.45,mus:q===Infinity?0:q};
