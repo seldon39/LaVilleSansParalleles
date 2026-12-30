@@ -194,19 +194,6 @@ function cos2p(n,P){                                                            
 }
 const mulP=(a,b,P)=>{const o=new Array(9);for(let i=0;i<3;i++)for(let j=0;j<3;j++)o[3*i+j]=(a[3*i]*b[j]+a[3*i+1]*b[3+j]+a[3*i+2]*b[6+j])%P;return o;};
 const GRAINE=[[1234577,7654321,2718281],[3141593,1618033,5772156]];
-// Les squares reviennent périodiquement. Le groupe des rotations du pavage est <r,H | r^p, H², (rH)^q> : r tourne d'une rue autour du carrefour, H fait passer au carrefour voisin, rH tourne d'un coin autour d'un pâté.
-// Pour chaque {p,q}, une action transitive [r,H] sur n points où rH fixe le point 0. À un carrefour g on associe l'état g⁻¹·x0 ; un pâté est un square quand cet état, ramené à son coin, est 0.
-// Les squares forment alors une seule orbite d'un sous-groupe d'indice n : un pâté sur n, et tous les squares ont le même voisinage. Actions trouvées par énumération, en gardant celle dont les squares sont le mieux écartés.
-const MOTIFS={
-  '4,4':[[2,0,6,10,7,3,1,8,9,4,12,11,5],[1,0,5,9,6,2,4,7,12,3,11,10,8]],
-  '3,6':[[2,0,1,4,6,5,3],[1,0,6,3,5,4,2]],
-  '6,3':[[2,0,5,8,3,6,7,1,11,4,9,10,12],[1,0,4,7,2,5,9,3,10,6,8,12,11]],
-  '4,5':[[2,0,7,4,9,8,3,1,5,6,10],[1,0,6,3,8,7,2,5,4,10,9]],
-  '4,6':[[2,0,8,5,4,12,9,3,1,10,11,6,7],[1,0,7,4,3,11,8,2,6,9,10,5,12]],
-  '3,7':[[2,0,1,5,4,7,6,3],[1,0,7,4,3,6,5,2]],
-  '6,4':[[2,0,6,8,10,3,11,4,5,1,7,9,12],[1,0,5,7,9,2,10,3,8,4,6,12,11]],
-  '8,3':[[2,0,5,8,3,9,4,1,6,11,7,10,12],[1,0,4,7,2,8,6,3,5,10,9,12,11]],
-  '3,3':[[2,0,1,3],[1,0,3,2]],'3,4':[[2,0,1],[1,0,2]],'5,3':[[2,0,3,4,1],[1,0,2,4,3]],'3,5':[[2,0,1,4,5,3],[1,0,5,3,4,2]],'4,3':[[2,0,3,1],[1,0,2,3]]};
 class Pavage{
   constructor(p,q){
     this.p=p;this.q=q;const Q=q===Infinity?0:1/q,s=1/p+Q-.5;
@@ -226,13 +213,12 @@ class Pavage{
       const s=i=>{const o=[1,0,0,0,1,0,0,0,1];for(let j=0;j<3;j++)o[3*j+i]=modp(o[3*j+i]-a[i][j],P);return o;};
       const E=s(0),V=s(1),M=s(2),r=mulP(V,M,P),rot=[[1,0,0,0,1,0,0,0,1]];for(let i=1;i<p;i++)rot.push(mulP(rot[i-1],r,P));
       const H=mulP(E,M,P);return {P,rot,pas:rot.map(m=>mulP(m,H,P)),g:GRAINE[i]};});
-    const mo=MOTIFS[p+','+q];if(mo){const [r,h]=mo,n=r.length,id=[...Array(n).keys()],i1=id.map(x=>r.indexOf(x)),ri=[id];for(let i=1;i<p;i++)ri.push(ri[i-1].map(x=>i1[x]));this.mo={n,id,ri,pas:ri.map(l=>l.map(x=>h[x]))};}else this.mo=null;
     this.aire=k===0?null:Math.abs(2*Math.PI-p*Math.PI*(1-2*Q))*1;                           // aire d'une tuile en R² : |2pi - p(pi - 2pi/q)|
   }
-  origine(){return {x:this.mo&&this.mo.id,m:[[1,0,0,0,1,0,0,0,1],[1,0,0,0,1,0,0,0,1]]};}
-  // le coin j du carrefour a donne-t-il sur un square, si le carrefour de départ est dans l'état x0 ?
-  motif(a,j,x0){return !!this.mo&&!!a.x&&this.mo.ri[j%this.p][a.x[x0]]===0;}
-  va(a,e){return {x:a.x&&a.x.map(s=>this.mo.pas[e][s]),m:a.m.map((x,i)=>mulP(x,this.mod[i].pas[e],this.mod[i].P))};}
+  origine(){return {m:[[1,0,0,0,1,0,0,0,1],[1,0,0,0,1,0,0,0,1]]};}
+  // le tour d'un pâté, à partir du coin j du carrefour a : les pâtés voisins (un carrefour en commun), chacun avec un carrefour et un coin où le retrouver
+  voisinsBloc(a,j){const b=this.cleBloc(a,j),s=new Map();let c=a,e=(j+1)%this.p;for(let i=0;i<this.q;i++){for(let k=0;k<this.p;k++){const d=this.cleBloc(c,k);if(d!==b&&!s.has(d))s.set(d,[c,k]);}c=this.va(c,e);e=1;}return s;}
+  va(a,e){return {m:a.m.map((x,i)=>mulP(x,this.mod[i].pas[e],this.mod[i].P))};}
   empreinte(v){let h=[0,0];for(let i=0;i<2;i++){const {P,g}=this.mod[i],x=v[i];h[i]=(x[0]*g[0]%P+x[1]*g[1]%P+x[2]*g[2]%P)%P;}return h[0]*33554432+h[1];}
   _pt(a,e,j){return a.m.map((x,i)=>{const {P,rot}=this.mod[i],r=rot[e];return [0,1,2].map(l=>(x[3*l]*r[j]+x[3*l+1]*r[3+j]+x[3*l+2]*r[6+j])%P);});}
   cle(a){return a.cle??(a.cle=this.empreinte(a.m.map(x=>[x[0],x[3],x[6]])));}
@@ -1376,7 +1362,7 @@ class Jeu{
   // --- monde et adresse du joueur -------------------------------------------------------------
   monde(nom,def,arret){this.reseau=null;const M=this.M=new Monde(def||MONDES[nom],nom);this.nom=nom;if(nom==='ville'&&!def&&([6,10].includes(this.i)||this.i==='fin'&&(this.sel||0)%2))M.pluie=1;if(this.i==='libre'&&!def&&['ville','six','etoile'].includes(nom)&&!this.sansHorloge)M.pluie=(this.visites=(this.visites||0)+1)%2;   // en exploration, il pleut une visite sur deux
     M.averse=M.pluie;if(this.sec)M.pluie=0;this.graine=this.graine||1;const P=M.P;this.home={a:P.origine(),H:I3()};this.anc=P.origine();this.H=I3();this.souvenirs=new Map([[P.cle(this.anc),{a:this.anc,H:I3()}]]);this.decors=new Map();this.passages=null;this.vides=null;this.connus=new Set();
-    const u=P.a-6*M.U;this.pose(mul3(P.rot[0],avance(M.k,Math.max(u*.35,1.2*M.U,M.gare&&M.TB&&!M.square()?M.TB+.8*M.U:0))));this.cielA=0;this.regard=0;this.vit=0;this.lat=0;this.course=1;this.ess=false;this.pas=0;this.mv=0;this.ballon=0;this.cles={maison:P.cle(this.anc),bord:P.cleBord(this.anc,0)};this.gare=null;this.metros=[];this.sqB=new Set();this.sqS=null;this.nomsS=new Map();this.repS=new Map();this.quai=null;if(arret)M.gare=1;this.x0=this.cale();if(M.station){let a=this.anc,H=I3();for(const e of M.station){a=P.va(a,e);H=mul3(P.pasInv[e],H);}this.gare=this.metro(a,P.cle(a),H);this.cles.gare=this.gare.cle;}if(M.gare){this.gare=this.metro(this.anc,this.cles.maison,I3(),M.p-1);this.cles.gare=this.cles.maison;if(this.gare.F&&this.i!==0)this.pose(mul3(this.gare.F,avance(M.k,3.4*M.U)));}this.ev('monde',M);this.rayon();}
+    const u=P.a-6*M.U;this.pose(mul3(P.rot[0],avance(M.k,Math.max(u*.35,1.2*M.U,M.gare&&M.TB&&!M.square()?M.TB+.8*M.U:0))));this.cielA=0;this.regard=0;this.vit=0;this.lat=0;this.course=1;this.ess=false;this.pas=0;this.mv=0;this.ballon=0;this.cles={maison:P.cle(this.anc),bord:P.cleBord(this.anc,0)};this.gare=null;this.metros=[];this.sqB=new Set();this.sqS=new Map();this.sqF=new Set();this.gS=this.graine;this.nomsS=new Map();this.repS=new Map();this.quai=null;if(arret)M.gare=1;this.sqN=new Set([...Array(M.p).keys()].map(j=>P.cleBloc(this.home.a,j)));if(M.station){let a=this.anc,H=I3();for(const e of M.station){a=P.va(a,e);H=mul3(P.pasInv[e],H);}this.gare=this.metro(a,P.cle(a),H,Math.max(0,[...Array(M.p).keys()].findIndex(j=>!this.sqN.has(P.cleBloc(a,j)))));this.cles.gare=this.gare.cle;}if(M.gare){this.gare=this.metro(this.anc,this.cles.maison,I3(),M.p-1);this.cles.gare=this.cles.maison;if(this.gare.F&&this.i!==0)this.pose(mul3(this.gare.F,avance(M.k,3.4*M.U)));}this.sqF=new Set(this.sqB);this.ev('monde',M);this.rayon();}
   pose(P){this.P=P;}
   rayon(){                                                                                 // carrefours alentour, recalculés à chaque changement de tuile
     const M=this.M,c=this.anc,P=M.P,cle=P.cle(c),s=this.souvenirs.get(cle);(this.connus||(this.connus=new Set())).add(cle);
@@ -1387,13 +1373,11 @@ class Jeu{
     this.chem=this.plan(this.ici);}
   voisin(c,e){if(!c.vois)c.vois=new Array(this.M.p);let v=c.vois[e];if(v)return v;const P=this.M.P,b=P.va(c.a,e),cl=P.cle(b);v=this.vus_.carte.get(cl);if(!v){let rel=mul3(c.rel,P.pas[e]);if((c.n&3)===3)rel=norme(this.M.k,rel);v={a:b,cle:cl,rel,n:c.n+1,d:dist(this.M.k,[0,0,1],col3(rel,2)),par:c,e,loin:1};this.vus_.carte.set(cl,v);}c.vois[e]=v;return v;}
   // Un bloc évidé (atrium) : les cinq coins de tuile qui le bordent n'ont plus de mur. vide(c,j) : le coin j de c donne-t-il sur un vide ?
-  // Les squares : ils reviennent périodiquement (voir MOTIFS). Le motif est calé pour qu'aucun ne touche la Poste ; si l'on arrive en métro, la bouche est elle-même l'un d'eux.
-  cale(){const M=this.M,P=M.P,js=[...Array(M.p).keys()];if(!P.mo||!M.square()||!['ville','envers'].includes(M.style))return -1;let l=P.mo.id.filter(x=>M.gare?P.motif(this.home.a,M.p-1,x):js.every(j=>!P.motif(this.home.a,j,x)));
-    if(M.station){let a=this.home.a;for(const e of M.station)a=P.va(a,e);const m=l.filter(x=>js.some(j=>P.motif(a,j,x)));if(m.length)l=m;}return l.length?l[hache(this.graine,SQUARE)%l.length]:-1;}
-  carre(a,j){const M=this.M,P=M.P,b=P.cleBloc(a,j);if(this.sqB.has(b))return true;if(this.x0>=0)return P.motif(a,j,this.x0);
-    let S=this.sqS;if(!S){const N=new Set();for(const g of [this.home,...this.metros])for(let j=0;j<M.p;j++)N.add(P.cleBloc(g.a,j));const l=new Set();if(P.k>0)for(const c of this.vus_)for(let j=0;j<M.p;j++)l.add(P.cleBloc(c.a,j));      // à l'envers de la ville, tout motif toucherait la Poste : un seul square, loin d'elle
-      S=this.sqS=new Set([...l].filter(b=>!N.has(b)).sort((a,b)=>hache(a,this.graine,SQUARE)-hache(b,this.graine,SQUARE)).slice(0,l.size<6?0:1));}
-    return S.has(b);}
+  // Les squares : au hasard, mais bien répartis. Une part des pâtés est candidate et tire un numéro ; un candidat est un square si aucun voisin de meilleur numéro n'en est déjà un.
+  // Jamais deux squares au même carrefour, donc, et jamais de grand quartier sans square. Le résultat ne dépend que de l'adresse, pas du chemin suivi. Aucun ne touche la Poste ; la bouche de métro où l'on arrive en est un.
+  carre(a,j){const M=this.M,P=M.P,b=P.cleBloc(a,j);if(this.sqB.has(b))return true;let r=this.sqS.get(b);if(r!==undefined)return r;const [h,ok]=this.tirage(b);if(!ok){this.sqS.set(b,false);return false;}
+    r=true;for(const [d,[c,k]] of P.voisinsBloc(a,j)){if(this.sqF.has(d)){r=false;break;}const [g,bon]=this.tirage(d);if(bon&&(g<h||g===h&&d<b)&&this.carre(c,k)){r=false;break;}}this.sqS.set(b,r);return r;}
+  tirage(b){const M=this.M,h=hache(b,this.gS,SQUARE);return [h,!this.sqN.has(b)&&(h>>>12)%100<(M.k>0?60:M.p>5?30:22)];}
   // au milieu : une bouche de métro, une horloge ou un kiosque ; le kiosque demande de la place
   milieu(b){const h=hache(b,this.graine,5);return this.sqB.has(b)?'metro':this.M.square().kiosque?['metro','kiosque','horloge'][h%3]:h%2?'metro':'horloge';}
   // tous les joueurs voient un square du même côté : parmi les carrefours qui le bordent, le plus petit par l'adresse sert de repère
