@@ -1918,6 +1918,7 @@ function projette(k,nom,v){                                                     
   if(nom==='stereo'){return w<-.997?null:[x/(1+w)*.36,y/(1+w)*.36];}if(nom==='gnomonique')return w<.12?null:[x/w*.4,y/w*.4];
   if(nom==='equidistante'){const r=Math.hypot(x,y),d=Math.atan2(r,w);return r<1e-9?[0,0]:[x/r*d/Math.PI,y/r*d/Math.PI];}
   return [x*.24,y*.24];}
+const JAUNE='#e6c469';
 class Carte{
   constructor(cv){this.cv=cv;this.x=cv.getContext('2d');}
   formes(M){                                                                                // contours, dans une tuile : la tuile, les maisons, les passages
@@ -1935,18 +1936,19 @@ class Carte{
     const P=v=>{const q=projette(k,nom,v);return q&&[c+q[0]*r,demi?c+r-(q[1]+1)*r:c-q[1]*r];};this.P=P;
     // chaque carrefour : la chaussée (claire si l'on y est déjà passé), puis les maisons, de la couleur de leur façade
     const C=J.passages||M.style==='couloirs',O=[0,0,1],lim=k<0?(o.grand?4.1:3.3):99,F=this.formes(M),tr=(R,l)=>{let n=0;for(const p of l){const s=P(app3(R,p));if(!s||Math.abs(s[0])>30*n0||Math.abs(s[1])>30*n0)return false;n++?g.lineTo(s[0],s[1]):g.moveTo(s[0],s[1]);}return true;},n0=n;
-    g.fillStyle=C?'#5a4a20':k>0?'#33508e':'#3d4668';g.fillRect(0,0,n,n);
+    const pl=!C&&M.style==='ville'&&!M.encre;g.fillStyle=C?'#5a4a20':pl?JAUNE:k>0?'#33508e':'#3d4668';      // un plan de ville : toutes les rues du même jaune ; l'envers reste à l'encre bleue
+    g.fillRect(0,0,n,n);
     for(const q of fx?this.autour(J):J.vus_){const R=fx?q.rel:mul3(iP,q.rel),d=dist(k,O,col3(R,2));if(d>lim)continue;if(k>0&&nom==='gnomonique'&&R[8]<.2)continue;const vu=!fx&&J.connus.has(q.cle);
-      if(vu&&!(k>0&&R[8]<-.6)){g.beginPath();if(tr(R,F.tuile)){g.fillStyle=C?'#eed070':'#ffe9b0';g.fill();}}
+      if(vu&&!(k>0&&R[8]<-.6)){g.beginPath();if(tr(R,F.tuile)){g.fillStyle=C?'#eed070':pl?'#f6e6b4':'#ffe9b0';g.fill();}}
       const D=C?null:J.decor(q);
-      for(let j=0;j<M.p;j++){const l=d<2.3||k>=0?F.coins[j]:F.gros[j];g.beginPath();if(!tr(R,l))continue;const t=C?null:(M.teintes||FACADES)[D.coins[j].t],m=vu?1:.62,f=k<0&&d>2?Math.max(.35,1-(d-2)*.45):1;g.fillStyle=C?(vu?'#8a6a28':'#4a3a18'):`rgb(${t[0]*m*f|0},${t[1]*m*f|0},${t[2]*m*f+(1-f)*40|0})`;g.fill();
+      for(let j=0;j<M.p;j++){const l=d<2.3||k>=0?F.coins[j]:F.gros[j];g.beginPath();if(!tr(R,l))continue;const t=C?null:(M.teintes||FACADES)[D.coins[j].t],m=vu?1:pl?.8:.62,f=k<0&&d>2?Math.max(.35,1-(d-2)*.45):1;g.fillStyle=C?(vu?'#8a6a28':'#4a3a18'):`rgb(${t[0]*m*f|0},${t[1]*m*f|0},${t[2]*m*f+(1-f)*40|0})`;g.fill();if(pl){g.lineWidth=1.4;g.strokeStyle=g.fillStyle;g.stroke();}
         if(d<1.7||k>=0){g.beginPath();tr(R,F.facades[j]);g.lineWidth=Math.max(.6,n*.004);g.strokeStyle='rgba(16,18,40,.9)';g.stroke();}}
       if(J.passages)for(let e=0;e<M.p;e++){const t=J.passages.get(J.cleBord(q,e));if(t==='libre')continue;g.beginPath();if(tr(R,F.portes[e])){g.lineWidth=Math.max(1.5,n*.02);g.strokeStyle=t==='tache'?'#b06a3a':t==='verte'?'#40d080':'#1a1408';g.stroke();}}}
     if(o.nu){g.restore();g.beginPath();g.arc(c,c,r,0,7);g.lineWidth=Math.max(1.5,n*.014);g.strokeStyle='#c8d2f6';g.stroke();return;}
     // la rue où l'on marche, prolongée tout droit : une géodésique
     if(fx)this.rues(J,g,P,iP,n);else if(!J.passages){const ici=mul3(iP,J.ici.rel),l=mul3(ici,M.P.rot[J.rueE||0]);g.beginPath();const D=k<0?4:k>0?Math.PI:9;for(let i=0;i<=40;i++){const s=P(app3(l,polaire(k,0,(i/20-1)*(M.p%2?M.a:D))));if(s)i&&Math.abs(s[0])<4*n?g.lineTo(s[0],s[1]):g.moveTo(s[0],s[1]);}g.lineWidth=Math.max(1.5,.016*n);g.strokeStyle='#f6b25a';g.stroke();}
     for(const d of J.traits||[]){g.beginPath();let on=false;for(const p of d.pts){const s=P(app3(iP,p));if(!s||Math.abs(s[0])>4*n||Math.abs(s[1])>4*n){on=false;continue;}on?g.lineTo(s[0],s[1]):g.moveTo(s[0],s[1]);on=true;}g.lineWidth=Math.max(1.5,.02*n);g.strokeStyle=d.c;g.stroke();}
-    const u=Math.max(1,Math.round(n/84)),pose=(p,f)=>{if(!p)return;let s=P(app3(iP,p));if(!s)return;if(!demi){const dx=s[0]-c,dy=s[1]-c,l=Math.hypot(dx,dy),m=r-8*u;if(l>m)s=[c+dx*m/l,c+dy*m/l];}else s=[Math.max(6*u,Math.min(n-6*u,s[0])),Math.max(6*u,Math.min(n-6*u,s[1]))];f(Math.round(s[0]),Math.round(s[1]));};
+    const u=fx?Math.max(1,n/165):Math.max(1,Math.round(n/84)),pose=(p,f)=>{if(!p)return;let s=P(app3(iP,p));if(!s)return;if(!demi){const dx=s[0]-c,dy=s[1]-c,l=Math.hypot(dx,dy),m=r-8*u;if(l>m)s=[c+dx*m/l,c+dy*m/l];}else s=[Math.max(6*u,Math.min(n-6*u,s[0])),Math.max(6*u,Math.min(n-6*u,s[1]))];f(Math.round(s[0]),Math.round(s[1]));};
     const R=(x,y,w,h,co)=>{g.fillStyle=co;g.fillRect(x*u,y*u,w*u,h*u);},ic=f=>(x,y)=>{g.save();g.translate(x,y);f();g.restore();};
     const poste=ic(()=>{R(-3,-4,6,7,'#1a1010');R(-2,-3,4,5,'#ff5a3c');R(-1,-2,2,2,'#ffd0a0');}),let_=ic(()=>{R(-5,-4,10,8,'#1a1420');R(-4,-3,8,6,'#fff2cf');R(-4,-3,1,1,'#a08a60');R(3,-3,1,1,'#a08a60');R(-3,-2,1,1,'#a08a60');R(2,-2,1,1,'#a08a60');R(-1,-1,2,2,'#d23c32');}),
       bas=ic(()=>{R(-4,-3,8,6,'#1c2a3a');R(-3,-4,6,8,'#1c2a3a');R(-3,-2,6,4,'#8ccbe6');R(-2,-3,4,6,'#8ccbe6');R(-1,-1,2,2,'#f4fbff');}),por=ic(()=>{R(-3,-5,6,10,'#2a2008');R(-2,-4,4,8,'#f6c834');R(1,0,1,1,'#7a5a10');}),lam=ic(()=>{                                            // un réverbère : lanterne, mât, socle
@@ -1961,16 +1963,22 @@ class Carte{
     if(fx){g.restore();g.beginPath();g.arc(c,c,r,0,7);g.lineWidth=Math.max(1.5,n*.012);g.strokeStyle=o.bord||'#c8d2f6';g.stroke();return;}
     const s=demi?P([0,0,1]):[c,c];g.save();g.translate(Math.round(s[0]),Math.round(s[1]));g.beginPath();g.moveTo(0,-6*u);g.lineTo(4*u,5*u);g.lineTo(0,2.5*u);g.lineTo(-4*u,5*u);g.closePath();g.fillStyle='#fff';g.strokeStyle='#101430';g.lineWidth=1.5*u;g.stroke();g.fill();g.restore();
     g.restore();g.beginPath();if(demi){g.moveTo(2,n-2);g.lineTo(n-2,n-2);}else g.arc(c,c,r,0,7);g.lineWidth=Math.max(1.5,n*.012);g.strokeStyle=o.bord||'#c8d2f6';g.stroke();}
-  // sur la carte fixe, les rues à connaître : celles de la Poste, et les deux de chaque adresse, avec leur nom
-  rues(J,g,P,iP,n){const M=J.M,k=M.k,faits=new Set(),t=Math.max(11,n*.034),place=[];g.textAlign='center';g.textBaseline='middle';
-    const rue=(R,a,e,co)=>{const nom=J.plaqueRue(a,e),cl=M.P.cleRue(a,e);if(faits.has(cl))return;faits.add(cl);const l=mul3(R,M.P.rot[e]),pt=[];for(let i=-40;i<=40;i++){const s=P(app3(l,polaire(k,0,i/40*4.2)));if(s)pt.push(s);}
-      g.beginPath();pt.forEach((s,i)=>i?g.lineTo(s[0],s[1]):g.moveTo(s[0],s[1]));g.lineWidth=Math.max(1.5,.011*n);g.strokeStyle=co;g.stroke();
-      // le nom, le long de la rue, là où elle est assez loin du bord et des autres noms
-      g.font=`${t}px ${getComputedStyle(document.body).fontFamily}`;const L=g.measureText(nom).width/2+4;let b=null,m=-1e9;for(let i=6;i<pt.length-6;i++){const s=pt[i],q=Math.hypot(s[0]-n/2,s[1]-n/2);if(q+L*.9>n/2)continue;let d=Math.min(...place.map(x=>Math.hypot(x[0]-s[0],x[1]-s[1])),n*.3)-Math.abs(q-n*.24)*.5;if(d>m){m=d;b=i;}}
-      if(b===null)return;const s=pt[b],u=pt[b+1],v=pt[b-1];place.push(s);let an=Math.atan2(u[1]-v[1],u[0]-v[0]);if(Math.cos(an)<0)an+=Math.PI;noms.push([s,an,nom,L]);},noms=[];
-    const o=M.P.origine();rue(I3(),o,0,'#f6b25a');rue(I3(),o,1,'#f6b25a');
-    for(const b of J.buts||[]){if(b.genre==='poste'||!b.a||!b.H)continue;const R=inv3(k,b.H);place.push(P(col3(R,2))||[n/2,n/2]);rue(R,b.a,0,'#e8e2c8');rue(R,b.a,1,'#e8e2c8');}
-    for(const [s,an,nom,L] of noms){g.save();g.translate(s[0],s[1]);g.rotate(an);g.fillStyle='#123a86';g.fillRect(-L,-t*.62,2*L,t*1.24);g.strokeStyle='#eef0ff';g.lineWidth=1.2;g.strokeRect(-L,-t*.62,2*L,t*1.24);g.fillStyle='#fff';g.fillText(nom,0,t*.06);g.restore();}}
+  // sur la carte fixe, les rues à connaître : celles de la Poste et les deux de chaque adresse. Leur nom s'écrit sur la chaussée en suivant sa courbe, comme sur un plan de ville
+  rues(J,g,P,iP,n){const M=J.M,k=M.k,faits=new Set(),place=[],noms=[],T=4.6,N=60,fam=getComputedStyle(document.body).fontFamily;g.textAlign='center';g.textBaseline='middle';
+    const rue=(R,a,e)=>{const cl=M.P.cleRue(a,e);if(faits.has(cl))return;faits.add(cl);const l=mul3(R,M.P.rot[e]),pt=[],bo=[[],[]];
+      for(let i=-N;i<=N;i++){const m=mul3(l,avance(k,i/N*T));pt.push(P(col3(m,2)));[-1,1].forEach((s,q)=>bo[q].push(P(col3(mul3(m,droite(k,s*M.s*.9)),2))));}
+      noms.push([J.plaqueRue(a,e),pt,bo]);};
+    const o=M.P.origine();for(const b of J.buts||[]){if(b.genre==='poste'||!b.a||!b.H)continue;const R=inv3(k,b.H);place.push(P(col3(R,2)));rue(R,b.a,0);rue(R,b.a,1);}
+    rue(I3(),o,0);rue(I3(),o,1);place.push([n/2,n/2]);const ga=J.gare&&J.vus_.carte.get(J.gare.cle);if(ga)place.push(P(col3(mul3(iP,ga.rel),2)));
+    for(const [nom,pt,bo] of noms.reverse()){                                                // au plus large de la rue, loin des lettres, des carrefours déjà nommés et du bord
+      const cum=[0];for(let i=1;i<pt.length;i++)cum.push(cum[i-1]+Math.hypot(pt[i][0]-pt[i-1][0],pt[i][1]-pt[i-1][1]));
+      const la=i=>Math.hypot(bo[0][i][0]-bo[1][i][0],bo[0][i][1]-bo[1][i][1]),en=x=>{let i=1;while(i<cum.length-1&&cum[i]<x)i++;const t=(x-cum[i-1])/(cum[i]-cum[i-1]||1),a=pt[i-1],b=pt[i];return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,Math.atan2(b[1]-a[1],b[0]-a[0])];};
+      let best=null,m=-1e9;for(const f of [1,.86,.74,.64]){if(best&&best[3]>n*.03)break;m=-1e9;for(let i=3;i<pt.length-3;i++){const t=f*Math.max(n*.031,Math.min(n*.042,la(i)*.8));g.font=`${t}px ${fam}`;const L=g.measureText(nom).width*1.06;if(cum[i]-L/2<n*.012||cum[i]+L/2>cum[cum.length-1]-n*.012)continue;
+        let d=n*.2;for(let q=-3;q<=3;q++){const s=en(cum[i]+q*L/6);for(const x of place)d=Math.min(d,Math.hypot(x[0]-s[0],x[1]-s[1]));}const v=Math.min(d,n*.09)*2+la(i)*1.2;if(v>m){m=v;best=[cum[i],t,L,d];}}}
+      if(!best)continue;const [c0,t,L]=best;g.font=`${t}px ${fam}`;const mi=en(c0),sens=Math.cos(mi[2])<-1e-6||Math.abs(Math.cos(mi[2]))<1e-3&&Math.sin(mi[2])>0?-1:1;let x=c0-sens*L/2;
+      for(const q of [-1,0,1]){const s=en(c0+q*L/3);place.push([s[0],s[1]]);}
+      for(const ch of nom){const w=g.measureText(ch).width*1.06,s=en(x+sens*w/2);x+=sens*w;g.save();g.translate(s[0],s[1]);g.rotate(s[2]+(sens<0?Math.PI:0));g.lineWidth=t*.26;g.lineJoin='round';g.strokeStyle='rgba(250,238,204,.95)';g.strokeText(ch,0,0);g.restore();}
+      x=c0-sens*L/2;for(const ch of nom){const w=g.measureText(ch).width*1.06,s=en(x+sens*w/2);x+=sens*w;g.save();g.translate(s[0],s[1]);g.rotate(s[2]+(sens<0?Math.PI:0));g.fillStyle='#1b2038';g.fillText(ch,0,0);g.restore();}}}
 }
 
 // ===== 11_pli.js =====
