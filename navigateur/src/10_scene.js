@@ -7,7 +7,7 @@ function scene(J,R,opt){
   if(J.rallume!=null&&J.t-J.rallume>.5)S.noir=false;                    // les quatre réverbères rallumés, la lumière gagne toute la ville, de proche en proche
   S.lampe=c=>M.jour?0:J.noir?(J.allumes.has(c.cle)||J.rallume!=null&&c.dv*M.R<(J.t-J.rallume)*34?1:0):J.rare&&J.rare.off&&J.rare.g==='lampe'&&J.rare.cle===c.cle?.03:(v=>v===0?.1:C?.95:1)(J.vacille(c));
   {const n=opt.doux?0:J.panne();if(n){const l=S.lampe;S.lampe=c=>l(c)*(1-n);if(C){S.fondu=Math.max(S.fondu,n*.94);S.fonduC=[0,0,0];}}}
-  if(J.sors)S.fonduC=[0,0,0];S.decor=c=>J.decor(c);
+  if(J.sombre)S.fonduC=[0,0,0];S.decor=c=>J.decor(c);
   const ap=M.habit==='appart',Q=J.quai;if(ap)S.type=c=>J.piece(c)||'';S.ferme=(c,e)=>{if(!J.passages&&!ap)return null;const v=c.vois&&c.vois[e];if(v&&v!==c&&c!==J.ici&&S.vis.includes(v)&&(v===J.ici||v.dv<c.dv||v.dv===c.dv&&v.cle<c.cle))return null;   // une porte appartient à deux salles : on la dessine depuis la plus proche
     if(!J.passages)return 'cadre';const t=J.passages.get(J.cleBord(c,e));return t==='libre'?(ap?'cadre':null):t==='sas'?null:Q&&!t&&(s=>s&&s.sec.an==='porte')(J.secDe(c))?'jaune2':Q&&(t==='verte'||t==='entree')?'escal':t||'close';};
   if(Q){const l=S.vis=[J.ici];for(let i=0,n=1;i<n;i++)for(let e=0;e<M.p;e++)if(J.passages.get(J.cleBord(l[i],e))==='sas'){const v=J.voisin(l[i],e);if(!l.includes(v)){l.push(v);if(i===0)n++;}}for(const v of l)v.dv=dist(k,col3(J.P,2),col3(v.rel,2));}      // les quais : la salle où l'on est, et deux coudes de chaque côté
