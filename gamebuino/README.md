@@ -129,7 +129,7 @@ La nuit 11 se passe sur la sphère, pavée comme un cube gonflé : {4,3}, trois 
 ## Mesures (binaire livré, sur émulateur)
 | | Valeur | Limite demandée |
 |---|---|---|
-| Flash | 232 324 octets, 94,5 % | 95 % |
+| Flash | 232 328 octets, 94,5 % | 95 % |
 | RAM, pile comprise | environ 25 500 octets, 78 % | 85 % |
 | Vitesse | 25 images/s dans les couloirs et la ville éteinte, 20 à 23 dans la ville éclairée, 12 sur les cartes, environ 22 à la nuit 11 | |
 
