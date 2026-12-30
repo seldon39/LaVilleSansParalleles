@@ -24,7 +24,7 @@ function scene(J,R,opt){
   const img=(m,nom,f,o)=>{const p=col3(m,2),h=C?0:J.hauteurDe(p);if(h)o={...o,sol:h};if(!o||!o.y)S.dyn.push({maille:ombreDe(M,nom[0]==='h'?.42:nom[0]==='f'?.36:.24,h),m:vise(k,p,col3(J.P,2)),sansReflet:1,lignes:1});S.dyn.push({maille:imageDe(M,nom,f,o),m:vise(k,p,col3(J.P,2)),sprite:1,t:o&&o.rouge?[2,1,1,.5]:undefined});},pas=o=>o.va>.25?Math.floor(o.ph/Math.PI*4)&7:0;
   const perso=(o,nom,m)=>{const [v,mi]=vueDe(M,J.P,m);img(m,nom+'_'+v,pas(o),{miroir:mi,rouge:o.rouge});};
   if(Q&&Q.v&&Q.v.m){const v=Q.v,iv=Q.o.inv,n=v.g==='lettre'?(iv?'facteur':'valise'):iv?'homme':'voyageur',t=v.g==='recul'?tourne(Math.PI):null;v.rouge=iv&&v.g==='lettre'?1:0;perso(v,n,t?mul3(v.m,t):v.m);if(v.m2)perso(v,n,v.m2);}
-  if(Q&&Q.sec.an==='chat')img(mul3(J.ici.rel,avance(k,.1*U)),'chat_assis',Math.floor(J.t*5)&7);
+  if(Q&&Q.sec.an==='chat')img(mul3(J.ici.rel,avance(k,.1*U)),'chat_assis',Math.min(7,Math.floor((J.t%3.4)*5)));
   if(J.homme&&J.homme.c){const h=J.homme;perso(h,h.rouge?'facteur':h.valise?'valise':'homme',h.m);S.feux.push({p:col3(h.m,2),h:2.2,c:[.5,.46,.36],r:5});if(h.et==='suit')S.peur=Math.max(0,1-h.d/30);else S.peur=Math.max(0,.35-h.d/50);
     // une lueur rouge du côté d'où il vient, qui bat à chacun de ses pas (les LED de la console) : toujours dans les couloirs, en ville quand il te cherche
     if((C||h.et!=='erre')&&!(h.att>0)&&!h.vient&&!h.offert){const a=direction(k,J.P,col3(h.m,2)),x=Math.max(0,1-h.d/25),b=h.et==='fixe'?1:h.et==='ecoute'&&h.t>0?.55:Math.exp(-(J.t-(h.tp??-9))*4.5);S.halo=[Math.sin(a),Math.cos(a),Math.min(1,1.3*Math.pow(x,1.15))*(.38+.62*b)*(h.et==='erre'?.75:1)*(Math.abs(a)<.5&&J.voit(h,30)?.6:1)];}}
@@ -32,9 +32,15 @@ function scene(J,R,opt){
   if(J.attend&&J.attend.c)img(J.attend.m,'homme_face',0);
   // le double marche devant soi, de dos, du même pas ; quand on s'arrête assez longtemps, il se retourne : de profil, puis de face
   if(J.double&&J.double.et!=='vient'&&J.double.m){const D=J.double,t=D.et==='tourne'?D.t:9;img(D.m,t>1.25?'facteur_dos':t>1.05?'facteur_profil':'facteur_face',D.et==='miroir'&&J.va>.2?Math.floor(J.mv/Math.PI*4)&7:0);}
-  if(J.rare&&J.rare.m)img(J.rare.m,'chat_assis',Math.floor(J.t*5)&7);
-  if(J.chat&&J.chat.c){const c=J.chat;S.feux.push({p:col3(c.m,2),h:.5,c:[2.2,1.6,.6],r:5.5});   // le grelot du chat éclaire un peu le sol sous lui
-    if(c.va>.25)perso(c,'chat',c.m);else img(c.m,'chat_assis',Math.floor(J.t*5)&7);}
+  if(J.rare&&J.rare.m)img(J.rare.m,'chat_assis',Math.min(7,Math.floor((J.t%3.4)*5)));
+  if(J.chat&&J.chat.c&&J.chat.m){const c=J.chat;S.feux.push({p:col3(c.m,2),h:.5+(c.y||0),c:[2.2,1.6,.6],r:5.5});   // le grelot du chat éclaire un peu le sol sous lui
+    const [n,f,g]=J.chatImage(c);
+    if(c.et==='banc'){let nom=n,i=f,mi=0;const [v,s]=vueDe(M,J.P,c.m);if(n==='saut'){nom=v==='profil'?'saut':'sautdos';mi=s;}if(n==='tour'){nom=['dos','profil','face','profil'][f];mi=f===3?1:0;i=Math.floor(g*8)&7;}
+      const F=mul3(c.m,tourne(Math.PI)),a=Math.max(-.6,Math.min(.6,direction(k,F,col3(J.P,2))));   // sur le banc, l'image ne pivote pas au point de traverser le dossier
+      if(c.y<.42)S.dyn.push({maille:ombreDe(M,.24,TROT),m:vise(k,col3(c.m,2),col3(J.P,2)),sansReflet:1,lignes:1});
+      S.dyn.push({maille:imageDe(M,'chat_'+nom,i,{sol:TROT,y:c.y,miroir:mi,pied:.03}),m:mul3(F,tourne(a)),sprite:1});}
+    else if(n==='galop'||n==='trot'||n==='pas'){const [v,s]=vueDe(M,J.P,c.m);img(c.m,'chat_'+(n==='galop'?{profil:'galop',dos:'galopdos',face:'galopface'}[v]:n==='trot'&&v==='profil'?'trot':v),f,{miroir:s});}
+    else img(c.m,'chat_'+n,f);}
   for(const b of J.buts||[]){const m=J.rel(b.etre||b);if(!m||b.etre)continue;const c=J.vus_.carte.get(b.cle);
     if(b.genre==='jaune'||b.genre==='passage'){S.poses.push({lot:'jaune',m:mul3(m,M.P.rot[b.j]),on:1});S.feux.push({p:app3(m,b.p),h:2.6,c:[1.2,.9,.25],r:9});}
     else if(b.genre==='table'||b.genre==='metro'){}

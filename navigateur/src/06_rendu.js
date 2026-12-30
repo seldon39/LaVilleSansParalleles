@@ -8,9 +8,9 @@ const VS=`#version 300 es
 precision highp float;
 layout(location=0) in vec4 aP;layout(location=1) in vec4 aN;layout(location=2) in vec2 aUV;layout(location=3) in vec4 aC;layout(location=4) in uvec4 aM;
 layout(location=5) in mat4 iM;layout(location=9) in vec4 iT;layout(location=10) in vec4 iL;
-uniform vec4 uF;uniform vec4 uLa[3];
+uniform vec4 uF;uniform vec4 uLa[6];
 invariant gl_Position;out vec4 vP;out vec4 vN;out vec2 vUV;out vec3 vC;flat out ivec2 vM;flat out vec4 vT;flat out vec4 vL;flat out vec4 vLp[3];out vec4 vMod;out vec2 vTrou;
-void main(){vP=iM*aP;vN=iM*aN;vUV=aUV;vC=aC.rgb;vM=ivec2(aM.x,aM.y);vT=iT;vL=iL;for(int i=0;i<3;i++)vLp[i]=iM*uLa[i];vMod=aP;vTrou=iL.w>.5?vec2(iT.x*aP.x+iT.y*aP.z,iT.x*aP.z-iT.y*aP.x)/aP.w:vec2(9.);   // chaussée percée par une bouche de métro : position dans la trémie
+void main(){vP=iM*aP;vN=iM*aN;vUV=aUV;vC=aC.rgb;vM=ivec2(aM.x,aM.y);vT=iT;vL=iL;for(int i=0;i<3;i++)vLp[i]=iM*uLa[iL.y>.5?i+3:i];vMod=aP;vTrou=iL.w>.5?vec2(iT.x*aP.x+iT.y*aP.z,iT.x*aP.z-iT.y*aP.x)/aP.w:vec2(9.);   // chaussée percée par une bouche de métro : position dans la trémie
 gl_Position=vec4(vP.x*uF.x,vP.y*uF.y,-vP.z*uF.z+vP.w*uF.w,-vP.z);}`;
 // passe de profondeur : décide d'abord quel pixel est visible, pour ne calculer la lumière qu'une fois par pixel
 const FP=`#version 300 es
@@ -20,7 +20,7 @@ const FS=`#version 300 es
 precision highp float;precision highp int;precision highp sampler2DArray;precision highp sampler2D;
 in vec4 vP;in vec4 vN;in vec2 vUV;in vec3 vC;flat in ivec2 vM;flat in vec4 vT;flat in vec4 vL;flat in vec4 vLp[3];in vec4 vMod;in vec2 vTrou;
 uniform sampler2DArray uA,uB,uSA,uSB;uniform sampler2D uPl,uRef,uSp;uniform float uK,uR,uT,uMiroir;uniform vec3 uBrume,uAmb,uLampe,uLune;uniform vec4 uDens;uniform vec2 uTaille;uniform float uStyle,uPortee,uPluie,uBloc;uniform vec4 uRue;
-uniform vec4 uJoint;uniform float uLQ[6],uQp;uniform vec4 uLP[6];uniform vec4 uLC[6];uniform int uNL,uNA;uniform float uFo,uDel,uCon;uniform vec3 uTeinte;uniform int uPav;uniform vec4 uMain;
+uniform vec4 uJoint;uniform float uLQ[6],uQp;uniform vec4 uLP[6];uniform vec4 uLC[6];uniform int uNL,uNA;uniform float uFo,uDel,uCon;uniform vec3 uTeinte;uniform ivec2 uPav;uniform vec4 uMain;
 out vec4 o;
 float form(vec4 a,vec4 b){return dot(a.xyz,b.xyz)+uK*a.w*b.w;}
 float asinhk(float s,float c){return uK<0.?asinh(s):uK>0.?atan(s,c):s;}
@@ -58,7 +58,7 @@ void main(){
  if(kind==${K_FEUILLE})c*=vT.rgb;
  vec3 am=uAmb;if(kind==${K_FACADE}||kind==${K_FEUILLE})am=mix(uAmb,vec3(dot(uAmb,vec3(.33))),mix(.72,.3,uDel))*mix(1.75,1.55,uDel);                 // la nuit bleuit la rue, mais une façade garde sa couleur, même loin d'une lampe
  vec3 L=am*(.72+.28*n.y)*(1.-uCon);L+=(1.-uCon)*uLune*max(0.,dot(n.xyz,normalize(vec3(.35,.8,.3))));
- bool sol=l>=100||kind==${K_SOL};if(uCon>.5&&l>=100)c*=l==uPav?vec3(.72,.75,.95):vec3(.77,.77,.90);
+ bool sol=l>=100||kind==${K_SOL};if(uCon>.5&&l>=100)c*=l==uPav.x||l==uPav.y?vec3(.72,.75,.95):vec3(.77,.77,.90);
  float hl=vL.x;float e=hl*(.94+.06*sin(uT*7.+vT.w*50.)*sin(uT*3.1+vT.w*20.));
  if(e>0.&&uCon<.5)for(int i=0;i<3;i++){if(i>=uNA)break;L+=lampe(p,n,vLp[i],uLampe*uFo*e,vL.z,uQp);}
  for(int i=0;i<6;i++){if(i>=uNL)break;L+=lampe(p,n,uLP[i],uLC[i].rgb,uLC[i].w,uLQ[i]);}
@@ -187,10 +187,10 @@ class Rendu{
     const rot=M.P.rot.map(lift),st=M.style,hl=st==='couloirs'?2.7:3.1,PL=M.PL,porteeL=Math.min(M.a*M.R*1.02,PL?9.9:16)*(M.habit==='appart'?1.75:M.habit?1.18:st==='couloirs'?1.02:1);
     // hors du champ : un carrefour de rayon rv vu à la distance d occupe un angle asin(S(rv)/S(d)) de part et d'autre de sa direction ; le champ s'élargit quand on lève ou baisse les yeux
     const den=cp-ty*Math.abs(sp),az=den>.05?Math.atan(ty*asp/den)+.03:9,Sr=k<=0&&!S.roulis&&M.P.rv<9?Sk(k,M.P.rv):0,hors=c=>{if(!Sr||az>3)return false;const q=Sr/Sk(k,c.dv);return q<1&&Math.abs(direction(k,S.P,col3(c.rel,2)))>az+Math.asin(q);};
-    for(const c of S.vis){if(hors(c))continue;const t=lift(c.rel),d=c.dv,on=S.lampe(c),L=[on,0,porteeL,0],x=S.decor(c);
+    for(const c of S.vis){if(hors(c))continue;const t=lift(c.rel),d=c.dv,on=S.lampe(c),x=S.decor(c),L=[on,x.rond&&PL?1:0,porteeL,0];
       if(st==='couloirs'){for(let j=0;j<M.p;j++){const m=mul4(t,rot[j]);if(!S.nu)aj('mai',m,[...(S.teinte?S.teinte(c):[1,1,1]),.3],L);aj('sol',m,[M.P.rot[j][0],M.P.rot[j][1],1,x.g],L);const f=S.ferme(c,j);if(f)aj(f,m,[1,1,1,.4],L);}continue;}
-      const pres=d<S.lod;if(!PL&&!x.centre)aj('lanterne',t,[1,1,1,x.g],L);if(x.centre)aj(x.centre==='metro'?'bouche':'horloge',t,[1,1,1,.5],[0,0,1,0]);
-      for(let j=0;j<M.p;j++){const m=mul4(t,rot[j]),q=x.coins[j];if(PL&&!S.nu&&d<S.lod*2)aj('lanterne',m,[1,1,1,x.g],L);if(S.nu){aj('sol',m,[1,1,1,.5],L);aj('plat',m,[...q.teinte,q.g],L);continue;}aj(`mai${q.s}${q.e}${pres?0:1}`,m,[...q.teinte,q.g],L);{const R=M.P.rot[j],e=1/(TREMIE.a*U);if(x.centre==='metro'){const pl=PL;if(pl&&d<S.lod*1.6)aj('barrieres',m,[1,1,1,.5],L);aj(pl?'place':pres?'sol':'sol1',m,[R[0]*e,R[1]*e,1,.5],[on,0,porteeL,1]);}else aj(pres?'sol':'sol1',m,[1,1,1,.5],L);}if(pres){if(q.obj>=0)aj('objet'+q.obj,m,[...(M.feuilles?[1.5,.9,.4]:[1,1,1]),q.g],L);}}}
+      const pres=d<S.lod;if(!PL&&!x.centre)aj('lanterne',t,[1,1,1,x.g],L);if(x.centre)aj(x.centre==='metro'?'bouche':'horloge',t,[1,1,1,.5],x.centre==='horloge'&&PL?L:[0,0,1,0]);
+      for(let j=0;j<M.p;j++){const m=mul4(t,rot[j]),q=x.coins[j];if(PL&&!S.nu&&d<S.lod*2)aj(x.rond?'lanterner':'lanterne',m,[1,1,1,x.g],L);if(S.nu){aj('sol',m,[1,1,1,.5],L);aj('plat',m,[...q.teinte,q.g],L);continue;}aj(`mai${q.s}${q.e}${pres?0:1}`,m,[...q.teinte,q.g],L);{const R=M.P.rot[j],e=1/(TREMIE.a*U);if(x.rond&&d<S.lod*1.4)aj(x.centre?'ilot':'dome',m,[1,1,1,.5],L);if(x.centre==='metro'){const pl=PL;if(pl&&d<S.lod*1.6)aj('barrieres',m,[1,1,1,.5],L);aj(pl?'place':pres?'sol':'sol1',m,[R[0]*e,R[1]*e,1,.5],[on,0,porteeL,1]);}else aj(x.rond?pres?'solr':'solr1':pres?'sol':'sol1',m,[1,1,1,.5],L);}if(pres){if(q.obj>=0)aj('objet'+q.obj+q.s,m,[...(M.feuilles?[1.5,.9,.4]:[1,1,1]),q.g],L);}}}
     for(const o of S.nu?[]:S.poses)aj(o.lot,mul4(lift(o.m),lift(M.P.rot[o.j||0])),o.t||[1,1,1,.5],[S.noir&&!o.on?0:1,0,porteeL,0]);
     // tampon d'instances : tout pour la vue droite, puis tout pour la vue miroir
     let n=0;for(const g of G.values())n+=g.length;const dyn=S.dyn&&S.dyn.length?S.dyn:[];const F=new Float32Array((n+dyn.length)*2*24);let i=0;const met=(m,t,l,V)=>{const q=mul4(V,m);for(let a=0;a<4;a++)for(let b=0;b<4;b++)F[i+a*4+b]=q[b*4+a];for(let a=0;a<4;a++){F[i+16+a]=t[a];F[i+20+a]=l[a];}i+=24;};
@@ -198,15 +198,15 @@ class Rendu{
     gl.bindBuffer(gl.ARRAY_BUFFER,this.inst);gl.bufferData(gl.ARRAY_BUFFER,F,gl.DYNAMIC_DRAW);
     for(const o of dyn){if(!o.g){o.g=this.reserve(o);}}
     const pg=this.P,u=pg.u,tex=()=>{this.tex.forEach((t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D_ARRAY,t);});gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,this.pl);};
-    const halo=(W)=>{const o=[],aj=(p,h,c,r)=>{const v=app4(W,leve(k,p,h*U));if(k<=0&&v[2]>0)return;o.push(...v,...c,r*U);};if(st!=='couloirs'&&!M.jour)for(const c of S.vis){const l=S.lampe(c);if(!(l>0)||S.nu||hors(c))continue;const co=M.lampe.map(v=>v/255*(PL?.72:.62)*l*(M.neige?.6:1));if(!PL){if(!S.decor(c).centre)aj(col3(c.rel,2),3.1,co,2.6);}else if(c.dv<S.lod*2)for(let j=0;j<M.p;j++)aj(app3(mul3(c.rel,M.P.rot[j]),PL),2.93,co,st==='envers'?1.4:1.9);}for(const f of S.halos||[])if(!S.nu)aj(f.p,f.h,f.c,f.r);
+    const halo=(W)=>{const o=[],aj=(p,h,c,r)=>{const v=app4(W,leve(k,p,h*U));if(k<=0&&v[2]>0)return;o.push(...v,...c,r*U);};if(st!=='couloirs'&&!M.jour)for(const c of S.vis){const l=S.lampe(c);if(!(l>0)||S.nu||hors(c))continue;const co=M.lampe.map(v=>v/255*(PL?.72:.62)*l*(M.neige?.6:1));if(!PL){if(!S.decor(c).centre)aj(col3(c.rel,2),3.1,co,2.6);}else if(c.dv<S.lod*2)for(let j=0;j<M.p;j++)aj(app3(mul3(c.rel,M.P.rot[j]),S.decor(c).rond?M.PR:PL),2.93,co,st==='envers'?1.4:1.9);}for(const f of S.halos||[])if(!S.nu)aj(f.p,f.h,f.c,f.r);
       if(!o.length)return;gl.useProgram(this.Ph.p);gl.uniform4fv(this.Ph.u.uF,uF);gl.bindVertexArray(this.vh);gl.bindBuffer(gl.ARRAY_BUFFER,this.bh);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(o),gl.DYNAMIC_DRAW);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.depthMask(false);gl.drawArraysInstanced(gl.TRIANGLES,0,6,o.length/8);gl.depthMask(true);gl.disable(gl.BLEND);gl.bindVertexArray(null);gl.useProgram(pg.p);};
     // les lampes d'un secteur : au centre du carrefour, ou celle de l'angle et ses deux voisines (la somme est la même de part et d'autre du milieu de la rue)
-    const con=(st==='ville'||st==='envers')&&!M.jour?1:0,LA=new Float32Array(12);for(let i=0;i<3;i++)LA.set(leve(k,PL?app3(M.P.rot[[0,1,M.p-1][i]],PL):[0,0,1],(PL?2.93:hl)*U),i*4);
+    const con=(st==='ville'||st==='envers')&&!M.jour?1:0,LA=new Float32Array(24);for(let i=0;i<6;i++)LA.set(leve(k,PL?app3(M.P.rot[[0,1,M.p-1][i%3]],i>2?M.PR:PL):[0,0,1],(PL?2.93:hl)*U),i*4);
     const scene=(W,fb,mi)=>{
       gl.bindFramebuffer(gl.FRAMEBUFFER,fb.f);gl.viewport(0,0,fb.w,fb.h);gl.clearColor(...M.brume.map(v=>v/255),0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.useProgram(pg.p);tex();gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,mi?this.pl:this.fb[1].t);
       gl.uniform1i(u.uA,0);gl.uniform1i(u.uB,1);gl.uniform1i(u.uSA,2);gl.uniform1i(u.uSB,3);gl.uniform1i(u.uPl,4);gl.uniform1i(u.uRef,5);gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,this.sp);gl.uniform1i(u.uSp,6);
-      gl.uniform4fv(u.uF,uF);gl.uniform4fv(u.uLa,LA);gl.uniform1i(u.uNA,PL?3:1);gl.uniform1f(u.uFo,PL?1.55:(M.habit||'').startsWith('metro')?1.95:2.5);gl.uniform1f(u.uDel,PL&&st!=='envers'?1:0);gl.uniform1f(u.uCon,con);gl.uniform1i(u.uPav,100+this.D.ts.paves);{const v=[44,54,98],m=(M.amb[0]+M.amb[1]+M.amb[2])/3,cl=Math.min(1.12,Math.pow(m/65.3,.5))*(S.noir?.62:1);gl.uniform3fv(u.uTeinte,M.amb.map((a,i)=>st==='envers'?1:Math.pow(a/m/(v[i]/65.3),.75)*cl));}gl.uniform1f(u.uK,k);gl.uniform1f(u.uR,M.R);gl.uniform1f(u.uT,S.t%1000);gl.uniform1f(u.uMiroir,mi?1:0);
+      gl.uniform4fv(u.uF,uF);gl.uniform4fv(u.uLa,LA);gl.uniform1i(u.uNA,PL?3:1);gl.uniform1f(u.uFo,PL?1.55:(M.habit||'').startsWith('metro')?1.95:2.5);gl.uniform1f(u.uDel,PL&&st!=='envers'?1:0);gl.uniform1f(u.uCon,con);gl.uniform2i(u.uPav,100+this.D.ts.paves,100+this.D.ts.rond);{const v=[44,54,98],m=(M.amb[0]+M.amb[1]+M.amb[2])/3,cl=Math.min(1.12,Math.pow(m/65.3,.5))*(S.noir?.62:1);gl.uniform3fv(u.uTeinte,M.amb.map((a,i)=>st==='envers'?1:Math.pow(a/m/(v[i]/65.3),.75)*cl));}gl.uniform1f(u.uK,k);gl.uniform1f(u.uR,M.R);gl.uniform1f(u.uT,S.t%1000);gl.uniform1f(u.uMiroir,mi?1:0);
       gl.uniform3fv(u.uBrume,(S.brume||M.brume).map(v=>v/255));gl.uniform3fv(u.uAmb,M.amb.map(v=>S.nu?.5+.35*v/255:v/255*(S.noir?.62:1)));gl.uniform3fv(u.uLampe,M.lampe.map(v=>v/255));gl.uniform3fv(u.uLune,(M.sol||[.5,.6,.95]).map(v=>v*M.lune));
       const mo=S.reflets?S.mouille:[0,0,0];gl.uniform4f(u.uDens,S.noir?.05:S.fenetres,mo[0],mo[1],mo[2]);gl.uniform2f(u.uTaille,fb.w,fb.h);gl.uniform1f(u.uStyle,st==='envers'||M.encre?2:st==='couloirs'?1:0);gl.uniform1f(u.uPortee,S.portee||M.portee);gl.uniform1f(u.uPluie,S.pluie?1:0);{const x=M.P.rot[1];gl.uniform4f(u.uRue,x[0],x[3],Ck(k,M.a),Sk(k,M.a));}{const h=M.habit||'',me=h.startsWith('metro'),ts=this.D.ts,ta=st==='couloirs'?Sk(k,M.a)/Ck(k,M.a):0,K=ta/U,[so,pl]=me?['quai','voute']:h==='appart'?['parquet','moulure']:['moquette','plafond'];
         gl.uniform4f(u.uJoint,me&&M.p===3?ta/8:0,100+ts[so],100+ts[pl],ta&&M.p===4?Math.max(1,Math.round(K/1.28))*.5/ta:0);}gl.uniform1f(u.uBloc,Math.max(1,Math.round(Math.min(fb.w,fb.h)/256)));

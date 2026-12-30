@@ -140,38 +140,109 @@ def facteur(f,vue,tend=0):
     if not dos:m.poly([(X-5.8,9-b),(X+5.8,9-b),(X+5.2,7.2-b),(X-5.2,7.2-b)],0x141a30);m.trait([(X-4.6,7.8-b),(X+4.4,7.8-b)],.35,B3);m.ell(X,4.6-b,1.3,1.5,OR);m.ell(X-.2,4.4-b,.6,.8,0xfff0b0)
     return m.fin(B3)
 C0,C1,C2,C3=0x07060c,0x100e18,0x1e1b2c,0x55507a
-def chat(f,vue):
-    m=Im(28,22);ph=f/8*2*math.pi;s=math.sin(ph)
-    if vue=='profil':
-        m.trait([(6,11.4),(3,8.4-.6*s),(2.4,4.6+.6*s),(4,2.4+s)],1.6,C1)
-        for i,(x,q) in enumerate(((7.4,0),(9.6,.5),(16.4,.5),(18.8,0))):
-            g=math.sin(ph+q*2*math.pi);m.trait([(x,13),(x+g*1.2,16.4),(x+g*2.4,19.6-max(0,math.cos(ph+q*2*math.pi))*1.4)],1.8,C0 if i%2 else C1);m.ell(x+g*2.4+.6,20.2-max(0,math.cos(ph+q*2*math.pi))*1.4,1.1,.7,C2)
-        m.ell(12.6,11.6,7.6,3.6,C1);m.ell(12,10,6.4,1.7,C2);m.trait([(7,9.4),(16,9)],.5,C3)
-        m.ell(21,8.2,3.9,3.5,C1);m.ell(20.4,7,2.6,1.7,C2);m.poly([(17.8,6.4),(18.2,1.6),(20.8,4.8)],C0);m.poly([(24.4,6.4),(24.2,1.6),(21.6,4.6)],C1);m.poly([(23.8,5.4),(23.7,2.9),(22.4,4.6)],0x8a5a68)
-        m.lum=1;m.ell(20.4,8,.95,1.05,0xffd84a);m.ell(23.3,8,.85,1.0,0xffd84a);m.lum=0;m.ell(20.6,8.1,.32,.85,C0);m.ell(23.4,8.1,.3,.8,C0);m.ell(22.2,9.7,.55,.4,0xd88a90)
-        for y in(9.8,10.6):m.trait([(23.6,y),(26.4,y-.5)],.2,C3)
-        m.poly([(18,11),(24,11.2),(23.6,12.6),(18.2,12.6)],0xd83a30);m.ell(21.2,13.1,.95,.95,0xffe08a)
-        return m.fin(None,0xe4e6ff)
-    X=14
-    if vue=='dos':
-        for sg in(-1,1):
-            g=s*sg;m.trait([(X+sg*2.4,14),(X+sg*2.6,19.8-max(0,g)*1.6)],1.9,C1 if sg<0 else C0);m.ell(X+sg*2.6,20.4-max(0,g)*1.6,1.2,.7,C2)
-        m.ell(X,8.4,3.4,3,C1);m.poly([(X-3.2,7),(X-3,2.8),(X-.4,5.6)],C1);m.poly([(X+3.2,7),(X+3,2.8),(X+.4,5.6)],C0)
-        m.ell(X,13,4.4,5,C1);m.ell(X-1.2,12,2.6,3.8,C2);m.trait([(X-3,9.8),(X+3,9.8)],.7,0xd83a30);m.trait([(X,14),(X+1.2+s*.8,9),(X+.4+s*2.4,4),(X+2.2+s*3,1.4)],1.5,C2);m.trait([(X-.4,13.6),(X+.8+s*.8,9)],.4,C3)
-        return m.fin(None,0xe4e6ff)
-    if vue=='assis':
-        q=math.sin(ph)*1.4;m.trait([(X+4,19.4),(X+8,18.6+q*.2),(X+9.6+q*.4,15.4),(X+8.4+q,13)],1.5,C1)
-        m.ell(X,16,4.8,5,C1);m.ell(X-1.6,15,2.2,3.6,C2);m.trait([(X-1.6,14),(X-1.7,20)],1.8,C2);m.trait([(X+1.6,14),(X+1.7,20)],1.8,C1);m.ell(X-1.8,20.6,1.4,.8,C3);m.ell(X+1.8,20.6,1.4,.8,C2)
+# --- le chat -------------------------------------------------------------------------------------
+# Allures d'un vrai chat. Au pas, quatre temps : arrière gauche, avant gauche, arrière droite, avant droite. Au trot, les pattes vont par diagonales.
+# Au galop, le dos se ramasse puis se détend, et les deux pattes de derrière poussent presque ensemble.
+def patte(m,x,y,px,py,l,col,pli):   # hanche ou épaule (x,y), pied (px,py) ; « pli » : sens et force de la flexion du genou
+    mx,my=(x+px)/2,(y+py)/2;d=math.hypot(px-x,py-y);g=pli*max(0.,1-d/9.2)*3.2+pli*.5;m.trait([(x,y),(mx+g,my),(px-.2*pli,py-1.1),(px,py)],l,col);m.ell(px+.6,py+.2,1.15,.7,C2 if col==C1 else C1)
+def pied(ph,av,ar,leve,appui):       # trajet d'un pied : posé, il recule avec le sol ; levé, il revient vers l'avant en arc de cercle
+    ph%=1
+    if ph<appui:return av+(ar-av)*ph/appui,0
+    t=(ph-appui)/(1-appui);return ar+(av-ar)*(t*t*(3-2*t)),math.sin(t*math.pi)*leve
+def tete(m,x,y,yeux=1,oreilles=0,collier=1):   # tête de profil, légèrement tournée vers nous
+    # le collier fait le tour du cou : un anneau en travers, de la nuque à la gorge, bombé vers l'épaule ; la tête en cache le haut
+    m.poly([(x-3.4,y+.4),(x+2,y+2.6),(x+.6,y+5),(x-4.6,y+4.2)],C1)
+    if collier:m.trait([(x-4.1,y-.7),(x-4.3,y+1),(x-3.6,y+2.7),(x-2,y+4),(x+.2,y+4.5)],1.25,0xd83a30);m.trait([(x-4.5,y+.6),(x-4,y+2.4),(x-2.4,y+4)],.35,0x8c1e20)
+    m.ell(x,y,3.9,3.5,C1);m.ell(x-.6,y-1.2,2.6,1.7,C2)
+    o=oreilles;m.poly([(x-3.2,y-1.8),(x-2.8-o*2,y-6.6+o*2.2),(x-.2,y-3.4)],C0);m.poly([(x+3.4,y-1.8),(x+3.2-o*2,y-6.6+o*2.2),(x+.6,y-3.6)],C1);m.poly([(x+2.8,y-2.8),(x+2.7-o*1.6,y-5.3+o*1.8),(x+1.4,y-3.6)],0x8a5a68)
+    if yeux:
+        m.lum=1;m.ell(x-.6,y-.2,.95,1.05,0xffd84a);m.ell(x+2.3,y-.2,.85,1.0,0xffd84a);m.lum=0;m.ell(x-.4,y-.1,.32,.85,C0);m.ell(x+2.4,y-.1,.3,.8,C0)
+    m.ell(x+1.2,y+1.5,.55,.4,0xd88a90)
+    for z in(1.6,2.4):m.trait([(x+2.6,y+z),(x+5.4,y+z-.5)],.2,C3)
+    if collier:m.ell(x+.5,y+5.5,.95,.95,0xffe08a)
+def face(m,X,y,yeux='ouverts',bouche=0,dy=0):  # tête de face
+    y+=dy;m.ell(X,y,4.6,3.8,C1);m.ell(X-1,y-1.2,3,1.8,C2);m.poly([(X-4.2,y-1.4),(X-4.1,y-6.6),(X-.9,y-3)],C1);m.poly([(X+4.2,y-1.4),(X+4.1,y-6.6),(X+.9,y-3)],C1);m.poly([(X-3.6,y-2.4),(X-3.6,y-5),(X-1.8,y-3)],0x8a5a68);m.poly([(X+3.6,y-2.4),(X+3.6,y-5),(X+1.8,y-3)],0x8a5a68)
+    if yeux=='ouverts':
+        m.lum=1
+        for sg in(-1,1):m.ell(X+sg*1.9,y-.1,1.1,1.15,0xffd84a)
+        m.lum=0
+        for sg in(-1,1):m.ell(X+sg*1.9,y,.35,.95,C0)
+    elif yeux=='mi':
+        m.lum=1
+        for sg in(-1,1):m.ell(X+sg*1.9,y+.3,1.1,.45,0xffd84a)
+        m.lum=0
     else:
-        for sg in(-1,1):g=s*sg;m.trait([(X+sg*2.2,13),(X+sg*2.4,19.8-max(0,g)*1.6)],1.8,C1);m.ell(X+sg*2.4,20.4-max(0,g)*1.6,1.2,.7,C2)
-        m.ell(X,13,4,4.2,C1);m.trait([(X+2.4,12),(X+5+s,8),(X+6+s*2,4)],1.3,C1)
-    y=8;m.ell(X,y,4.6,3.8,C1);m.ell(X-1,y-1.2,3,1.8,C2);m.poly([(X-4.2,y-1.4),(X-4.1,y-6.6),(X-.9,y-3)],C1);m.poly([(X+4.2,y-1.4),(X+4.1,y-6.6),(X+.9,y-3)],C1);m.poly([(X-3.6,y-2.4),(X-3.6,y-5),(X-1.8,y-3)],0x8a5a68);m.poly([(X+3.6,y-2.4),(X+3.6,y-5),(X+1.8,y-3)],0x8a5a68)
-    m.lum=1
-    for sg in(-1,1):m.ell(X+sg*1.9,y-.1,1.1,1.15,0xffd84a)
-    m.lum=0
-    for sg in(-1,1):m.ell(X+sg*1.9,y,.35,.95,C0);[m.trait([(X+sg*1.6,y+1.6+j*.6),(X+sg*5.2,y+1.2+j*.9)],.2,C3) for j in(0,1)]
-    m.ell(X,y+1.5,.6,.45,0xd88a90);m.trait([(X-3.2,y+3.7),(X+3.2,y+3.7)],1.1,0xd83a30);m.ell(X,y+4.7,1,1,0xffe08a)
-    return m.fin(None,0xe4e6ff)
+        for sg in(-1,1):m.trait([(X+sg*.9,y),(X+sg*1.9,y+.5),(X+sg*2.9,y)],.5,0x9a96b8)
+    for sg in(-1,1):[m.trait([(X+sg*1.6,y+1.6+j*.6),(X+sg*5.2,y+1.2+j*.9)],.2,C3) for j in(0,1)]
+    m.ell(X,y+1.5-.3*(bouche>0),.6,.45,0xd88a90)
+    if bouche:m.ell(X,y+2.5+.2*bouche,.7+.45*bouche,.3+.85*bouche,0x6a1c2c);m.ell(X,y+2.8+.6*bouche,.4+.3*bouche,.2+.35*bouche,0xe08088)
+def chat(f,vue):
+    ph=f/8*2*math.pi;s=math.sin(ph);u=f/8
+    if vue in('profil','trot'):
+        m=Im(28,22);tr=vue=='trot';F=dict(ag=0,vg=.5,ad=.5,vd=0) if tr else dict(ag=0,vg=.25,ad=.5,vd=.75);ap=.5 if tr else .64;av,ar,lv=(4.2,-3.8,2.6) if tr else (3.2,-3.2,1.7)
+        b=(-.55*abs(math.sin(ph)) if tr else -.2*math.sin(2*ph));Q=(1.5 if tr else 0)
+        m.trait([(5.6,11.2+b),(2.8,8.8+Q*.8-.4*s),(1.9,5.4+Q+.5*s),(3.4+.6*s,2.8+Q*.8+.4*s)],1.5,C1)
+        x,l=pied(u-F['ad'],av,ar,lv,ap);patte(m,8.8,12.6+b,8.4+x,20-l,1.8,C0,-1)
+        x,l=pied(u-F['vd'],av,ar,lv,ap);patte(m,17.4,12.6+b,17.4+x,20-l,1.7,C0,.6)
+        m.ell(8.6,11.6+b,4,3.5,C1);m.ell(12.6,11.7+b,6.8,3.1,C1);m.ell(17,11.4+b,3.5,3.4,C1);m.ell(12,10+b,6.4,1.5,C2);m.trait([(6.6,9.2+b),(12,9.5+b),(16.6,8.8+b)],.5,C3)
+        x,l=pied(u-F['ag'],av,ar,lv,ap);patte(m,8,12.8+b,7.6+x,20.2-l,2,C1,-1)
+        x,l=pied(u-F['vg'],av,ar,lv,ap);patte(m,16.8,12.8+b,16.8+x,20.2-l,1.8,C1,.6)
+        tete(m,21,8.2+(b*.5 if tr else .25*math.sin(2*ph+1)));return m.fin(None,0xe4e6ff)
+    if vue=='galop':                 # une foulée : poussée des pattes arrière, extension, réception sur l'avant, dos ramassé
+        m=Im(38,22);e=math.cos(2*math.pi*(u-.34));y=10.8-1.1*max(0,math.sin(2*math.pi*(u-.16)))-.7*max(0,-e);hx=11.6-1.5*e;sx=22.6+1.3*e;dos=1.5*max(0,-e)
+        m.trait([(hx-3,y+.2),(hx-6.4,y-1.6+.8*s),(hx-9.6,y-1.8-1.2*s)],1.5,C1)
+        for dec,col,l in((.07,C0,1.8),(0,C1,2)):
+            x,h=pied(u-.98-dec,4.6,-5.6,3.2,.34);patte(m,hx,y+1.4,hx+x,20.2-h,l,col,-1.1)
+        x,h=pied(u-.5,5.8,-4.6,3.4,.32);patte(m,sx,y+1.4,sx+x,20.2-h,1.7,C0,.7)
+        m.ell(hx,y+.6,4.1,3.4,C1);m.ell((hx+sx)/2,y+.3-dos,(sx-hx)/2+2,2.9,C1);m.ell(sx,y+.5,3.5,3.2,C1);m.ell((hx+sx)/2,y-1.1-dos,(sx-hx)/2+1,1.4,C2);m.trait([(hx-2,y-1.8),((hx+sx)/2,y-2.1-dos*1.1),(sx,y-2)],.5,C3)
+        x,h=pied(u-.43,5.8,-4.6,3.4,.32);patte(m,sx-.4,y+1.6,sx-.4+x,20.2-h,1.8,C1,.7)
+        tete(m,sx+4.9,y-1.6,oreilles=.45);return m.fin(None,0xe4e6ff)
+    if vue=='saut':                  # 0 ramassé, regard levé ; 1 détente ; 2 en vol ; 3 réception sur les pattes avant
+        m=Im(38,30);k=f%4
+        if k==0:
+            m.trait([(8,26.4),(4,27.2),(1.6,26)],1.5,C1);patte(m,11.6,23,10.6,28,2,C0,-1.6);patte(m,20,23,20.4,28,1.8,C0,.8);m.ell(12,22.6,4.8,3.9,C1);m.ell(16.4,22.6,5.6,3.2,C1);m.ell(20.4,21.8,3.6,3.5,C1);m.ell(15.4,20.8,6,1.5,C2);patte(m,11,23.4,9.6,28.2,2.2,C1,-1.6);patte(m,20,23.4,19.6,28.2,1.9,C1,.8);tete(m,24.6,17)
+        if k==1:
+            m.trait([(9,22),(5,23),(2.6,20.6)],1.5,C1);patte(m,11,20.4,6.6,28,1.9,C0,-.4);m.poly([(8.6,22),(13,17.4),(23.4,9.6),(25.2,14.4),(15,23.4)],C1);m.ell(11.6,20.6,3.9,3.6,C1);m.ell(22.8,12.4,3.4,3.3,C1);m.trait([(11,17.6),(21.6,9.8)],1.1,C2);patte(m,11.6,21,7.6,28.2,2,C1,-.4);patte(m,23.6,13.4,28,16,1.7,C0,.8);patte(m,23,13.8,27,17.4,1.8,C1,.8);tete(m,26.4,7.8,oreilles=.2)
+        if k==2:
+            m.trait([(8.6,14),(4.4,11.6),(2.6,8.4)],1.5,C1);patte(m,11,16,7.4,20.6,1.8,C0,-.8);m.ell(11.6,14.6,4,3.5,C1);m.ell(16.6,13.4,6.4,3.1,C1);m.ell(22,12.6,3.5,3.3,C1);m.ell(16,11.8,6,1.4,C2);patte(m,11.8,16.4,9,21.2,2,C1,-.8);patte(m,23,14.6,27.4,18.2,1.7,C0,.8);patte(m,22.4,15,26.4,19,1.8,C1,.8);tete(m,26.4,9.4,oreilles=.2)
+        if k==3:
+            m.trait([(9,17),(5.6,13),(5.4,9)],1.5,C1);patte(m,12,20,10.6,26.6,1.8,C0,-1.2);patte(m,22,22.6,24.4,28,1.7,C0,.4);m.ell(12.2,18.6,4,3.6,C1);m.ell(16.8,19.8,6,3.1,C1);m.ell(21.6,20.8,3.5,3.4,C1);m.trait([(10.6,15.8),(20,18.2)],1.1,C2);patte(m,12.6,20.4,11.8,27.6,2,C1,-1.2);patte(m,21.4,23,23.4,28.2,1.8,C1,.4);tete(m,25.6,17.4)
+        return m.fin(None,0xe4e6ff)
+    if vue=='sautdos':               # le même saut, vu de derrière
+        m=Im(28,30);X=14;k=f%4;ty,cy,hy,rx,ry={0:(17,23,18,4.9,4.4),1:(9,16.4,10,3.8,7.4),2:(9,15,10,4.1,5.6),3:(15,20.6,16.6,4.4,5.2)}[k];sol={0:28.2,1:27.4,2:20.6,3:28.2}[k]
+        for sg in(-1,1):m.trait([(X+sg*2.4,cy+2),(X+sg*(3.4 if k==0 else 2.5),sol-1)],1.9,C1 if sg<0 else C0);m.ell(X+sg*(3.4 if k==0 else 2.5),sol,1.3,.7,C2)
+        if k in(1,2):
+            for sg in(-1,1):m.trait([(X+sg*2.6,hy+3),(X+sg*3.8,hy-2.4)],1.5,C1 if sg<0 else C0)
+        m.ell(X,hy-.6,3.4,3,C1);m.poly([(X-3.2,hy-2),(X-3,hy-6.2),(X-.4,hy-3.4)],C1);m.poly([(X+3.2,hy-2),(X+3,hy-6.2),(X+.4,hy-3.4)],C0)
+        m.ell(X,cy,rx,ry,C1);m.ell(X-1.2,cy-.8,rx*.58,ry*.74,C2);m.trait([(X-3.1,hy+1.4),(X-1.4,hy+1.9),(X+1.4,hy+1.9),(X+3.1,hy+1.4)],.8,0xd83a30);m.trait([(X,cy+ry*.6),(X+2.6,cy+ry*.9),(X+5,cy+ry*.6),(X+6.4,cy+ry*.1)],1.4,C2);return m.fin(None,0xe4e6ff)
+    X=14
+    if vue in('dos','galopdos'):
+        g=vue=='galopdos';m=Im(28,22);b=(-1.6*max(0,math.sin(ph)) if g else -.25*math.sin(2*ph));W=0 if g else .5*s
+        for sg,d in((-1,0),(1,.5)):
+            l=max(0,math.sin(ph+(.35*sg)))*3.2 if g else pied(u-d,1,-1,1.8,.64)[1];m.trait([(X+sg*2.4+W,14+b),(X+sg*2.7,19.8-l)],1.9,C1 if sg<0 else C0);m.ell(X+sg*2.7,20.4-l,1.2,.75,C2)
+        hy=8.4+b+(1.2 if g else 0);m.ell(X,hy,3.4,3,C1);m.poly([(X-3.2,hy-1.4),(X-3,hy-5.6),(X-.4,hy-2.8)],C1);m.poly([(X+3.2,hy-1.4),(X+3,hy-5.6),(X+.4,hy-2.8)],C0)
+        m.ell(X+W,13+b,4.4,4.8-(.5*max(0,-s) if g else 0),C1);m.ell(X-1.2+W,12+b,2.6,3.6,C2);m.trait([(X-3.1,hy+1.7),(X-1.4,hy+2.2),(X+1.4,hy+2.2),(X+3.1,hy+1.7)],.8,0xd83a30)
+        if g:m.trait([(X,15+b),(X+2*s,14.2+b),(X+4.4*s,13.6+b)],1.4,C2)
+        else:m.trait([(X+W,13.6),(X+.7+W+s*.3,9),(X+.5+s*.9,4.6),(X+1.7+s*1.3,1.8)],1.5,C2);m.trait([(X-.3+W,13.2),(X+.4+W+s*.3,9)],.4,C3)
+        return m.fin(None,0xe4e6ff)
+    if vue in('face','galopface'):
+        g=vue=='galopface';m=Im(28,22);b=(-1.6*max(0,math.sin(ph)) if g else -.25*math.sin(2*ph));W=0 if g else -.4*s
+        if not g:m.trait([(X+1.6+W,11),(X+4.6+.4*s,7),(X+5+.9*s,2.6)],1.3,C1)
+        for sg,d in((-1,0),(1,.5)):l=max(0,math.sin(ph+1+.35*sg))*3.2 if g else pied(u-d,1,-1,1.8,.64)[1];m.trait([(X+sg*2.2,13+b),(X+sg*2.4,19.8-l)],1.8,C1);m.ell(X+sg*2.4,20.4-l,1.2,.7,C2)
+        m.ell(X+W,13+b,4,4.2,C1);face(m,X,8.2+b+(1.4 if g else 0));y=8.2+b+(1.4 if g else 0);m.trait([(X-3.3,y+3.2),(X-1.6,y+3.9),(X+1.6,y+3.9),(X+3.3,y+3.2)],1.1,0xd83a30);m.ell(X,y+4.7,1,1,0xffe08a);return m.fin(None,0xe4e6ff)
+    if vue in('assis','miaule','cligne'):   # assis, la queue enroulée dont seul le bout bouge ; 'miaule' : 0 et 2 bouche entrouverte, 1 bouche ouverte, tête levée
+        m=Im(28,22);q=max(0,math.sin(ph))*1.5;m.trait([(X+3.6,19.6),(X+7.6,19.6),(X+9.6,18.4-q*.35),(X+9.8+q*.25,16.6-q)],1.5,C1)
+        m.ell(X,16,4.8,5,C1);m.ell(X-1.6,15,2.2,3.6,C2);m.trait([(X-1.6,14),(X-1.7,20)],1.8,C2);m.trait([(X+1.6,14),(X+1.7,20)],1.8,C1);m.ell(X-1.8,20.6,1.4,.8,C3);m.ell(X+1.8,20.6,1.4,.8,C2)
+        o={0:.45,1:1,2:.45}[f%3] if vue=='miaule' else 0;y=8;m.trait([(X-3.3,y+3.2),(X-1.6,y+3.9),(X+1.6,y+3.9),(X+3.3,y+3.2)],1.1,0xd83a30);m.ell(X,y+4.7,1,1,0xffe08a);face(m,X,y,'mi' if vue=='miaule' and f%3==1 or vue=='cligne' and f%3!=1 else 'fermes' if vue=='cligne' else 'ouverts',o,-.5*o);return m.fin(None,0xe4e6ff)
+    if vue=='couche':                # couché, les pattes repliées sous lui, la tête encore haute ; les yeux se ferment
+        m=Im(34,22);X=15;m.ell(X+1,17,9.2,4.2,C1);m.ell(X+5.4,16.4,5.4,4.6,C1);m.ell(X+1,15.2,7.6,2.3,C2);m.trait([(X+4,12.4),(X+8,12.8),(X+10.4,15)],.5,C3);m.trait([(X+9.6,18.6),(X+7,20.6),(X,20.8),(X-4,20.4)],1.6,C1);m.trait([(X+6.6,20),(X,20.2)],.4,C3)
+        y=11.4+.8*min(1,f/2);m.trait([(X-7.5,y+3.2),(X-6,y+3.9),(X-2.8,y+3.9),(X-1.3,y+3.2)],1.1,0xd83a30);m.ell(X-4.4,y+4.7,1,1,0xffe08a);m.ell(X-5.6,20.4,1.6,.8,C3);m.ell(X-2.6,20.4,1.6,.8,C2);face(m,X-4.4,y,['ouverts','mi','fermes','fermes'][f%4]);return m.fin(None,0xe4e6ff)
+    if vue=='dort':                  # en boule, le menton sur la queue ; seul le flanc se soulève
+        m=Im(34,22);X=17;r=.5-.5*math.cos(ph);h=.75*r
+        m.ell(X+1,16.4-h*.5,9.8,4.9+h*.5,C1);m.ell(X+4.6,15-h*.6,5.6,4.6+h*.5,C1);m.ell(X+1.4,13.8-h,7.2,2.2,C2);m.trait([(X-3,11.8-h*.8),(X+2,10.8-h),(X+7,11.8-h*.9),(X+9.8,15)],.55,C3);m.trait([(X+3.6,15.6),(X+6.8,17.2),(X+6.2,19.6)],.5,C2)
+        x=X-6;y=16.6;m.ell(x,y,4.3,3.5,C1);m.ell(x-.6,y-1.1,2.9,1.6,C2);m.poly([(x-4,y-1),(x-4.4,y-5.4),(x-1,y-2.8)],C1);m.poly([(x+3.4,y-1.4),(x+3,y-6),(x+.2,y-3)],C1);m.poly([(x-3.4,y-2),(x-3.7,y-4.2),(x-1.8,y-2.8)],0x8a5a68);m.poly([(x+2.8,y-2.4),(x+2.6,y-4.7),(x+1.1,y-3)],0x8a5a68)
+        for sg in(-1,1):m.trait([(x-.4+sg*.9,y+.2),(x-.4+sg*1.9,y+.8),(x-.4+sg*2.9,y+.3)],.5,0x9a96b8)
+        m.ell(x-.4,y+1.8,.6,.4,0xd88a90);m.trait([(X+9.8,17.6),(X+7.4,20),(X,20.7),(X-6,20.4),(X-9.4,19.2)],2,C1);m.trait([(X+7,19.4),(X,20.1),(X-6,19.8)],.45,C3);m.ell(X-1.4,18.6,.95,.95,0xffe08a);return m.fin(None,0xe4e6ff)
 def lettre(f,co=0):
     m=Im(26,20);m.lum=1;w=10.5*abs(math.cos(f/8*math.pi));w=max(w,.8);X=13;h=6.6;d=f>4
     A,B,C_=(E0,E1,0xfffae8) if not co else (0xffd890,0xf0b860,0xffe8b0)
@@ -212,8 +283,7 @@ for v in('face','dos','profil'):
     F['homme_'+v]=[homme(f,v) for f in range(8)];F['facteur_'+v]=[facteur(f,v) for f in range(8)]
 for v in('face','dos','profil'):F['valise_'+v]=[homme(f,v,1) for f in range(8)];F['voyageur_'+v]=[homme(f,v,1,1) for f in range(8)]
 F['facteur_tend']=[facteur(0,'face',1)]
-for v in('profil','dos','face'):F['chat_'+v]=[chat(f,v) for f in range(8)]
-F['chat_assis']=[chat(f,'assis') for f in range(8)]
+for v,n in dict(profil=8,trot=8,dos=8,face=8,galop=8,galopdos=8,galopface=8,saut=4,sautdos=4,assis=8,miaule=3,cligne=3,couche=4,dort=8).items():F['chat_'+v]=[chat(f,v) for f in range(n)]
 F['lettre']=[lettre(f) for f in range(8)];F['lanterne']=[lanterne(f) for f in range(8)];F['page']=[page(f) for f in range(8)];F['ombre']=[ombre()]
 W=1024;x=y=h=0;T={};P=[]
 for n,L in sorted(F.items(),key=lambda t:-t[1][0].shape[0]):

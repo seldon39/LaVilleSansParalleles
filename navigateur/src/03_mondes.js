@@ -48,7 +48,8 @@ class Monde{
     // demi-largeur de rue : réduite si les murs de deux rues voisines ne se coupaient pas dans la tuile
     let s=def.s*this.U;for(let i=0;i<40;i++){const c=this.coin(s);if(c&&dist(this.k,[0,0,1],c)<Math.min(P.rv*.8,P.a*1.35)&&c[2]>0)break;s*=.92;}
     this.s=s;this.P0=this.coin(s);this.PL=def.style==='couloirs'||def.style==='jardin'?null:this.coin(Math.max(s-.95*this.U,s*.68));   // PL : le réverbère, sur le trottoir, à l'angle du pâté
-    if(this.PL){const x=-this.P0[1]/this.P0[2],f=P.k<0?Math.atanh(x):P.k>0?Math.atan2(-this.P0[1],this.P0[2]):x;this.TB=Math.max(f+.9*this.U,Math.min(f+3.3*this.U,P.a-3*this.U));this.LT=Math.min(1.5*this.U,.45*s);}else this.TB=this.LT=0;   // TB : distance du centre aux barrières qui ferment la place d'une bouche de métro (cinq ou six mètres devant l'escalier) ; LT : largeur du trottoir
+    if(this.PL){const x=-this.P0[1]/this.P0[2],f=P.k<0?Math.atanh(x):P.k>0?Math.atan2(-this.P0[1],this.P0[2]):x;this.TB=Math.max(f+.9*this.U,Math.min(f+3.3*this.U,P.a-3*this.U));this.LT=Math.min(1.5*this.U,.45*s);{const D=q=>dist(P.k,[0,0,1],q),r=Math.min(D(this.coin(Math.max(s-.5*this.U,s*.8))),Math.max(D(this.PL),5.4*this.U));this.PR=polaire(P.k,Math.atan2(this.P0[0],-this.P0[1]),r);}this.RE=dist(P.k,[0,0,1],this.PR)-.42*this.U;this.IL=Math.max(.9*this.U,Math.min(1.5*this.U,.28*this.RE));}else this.TB=this.LT=this.IL=this.RE=0;   // un petit rond-point : PR, le réverbère reculé contre le mur ; RE, rayon de la chaussée ; IL, rayon de l'îlot
+      // TB : distance du centre aux barrières qui ferment la place d'une bouche de métro (cinq ou six mètres devant l'escalier) ; LT : largeur du trottoir
     const k=this.k;
     this.murs=[];for(let e=0;e<def.p;e++){const [a,b]=this.formes(s);this.murs.push([formeDe(k,a,P.rot[e]),formeDe(k,b,P.rot[e])]);}   // formes des deux murs du coin e
     this.bords=P.rot.map(r=>formeDe(k,[0,-Ck(k,P.a),-Sk(k,P.a)],r));

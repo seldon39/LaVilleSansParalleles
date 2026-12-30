@@ -136,7 +136,7 @@ function peintSols(){
   const L=[],n={};const add=(nom,f)=>{const T=new Toile(128,128);f(T);n[nom]=L.length;L.push(T);};
   add('paves',T=>T.f((x,y)=>{const l=y>>3,X=(x+(l&1)*5+((l*7)%3))%10,Y=y%8,j=X===9||Y===7,c=hache(l,((x+(l&1)*5+((l*7)%3))/10|0)%12,6)%7,b=X===0||Y===0;return [j?[38,40,54]:ton([104,106,128],.72+c*.06+(b?.14:0)),0,0,j?40:150];}));
   add('dalles',T=>T.f((x,y)=>{const l=y>>5,X=(x+(l&1)*16)%32,Y=y%32,j=X===31||Y===31;return [j?[74,72,82]:ton([148,144,150],.86+hache(l,(x+(l&1)*16)>>5,8)%5*.05+rnd()*.05+(X===0||Y===0?.08:0)),0,0,j?20:80];}));
-  add('rond',T=>T.f((x,y)=>{const l=y>>3,X=(x+(l&1)*4)%8,j=X===7||y%8===7;return [j?[40,38,52]:ton(l%4===0?[142,132,138]:[116,116,136],.8+hache(l,(x+(l&1)*4)>>3,2)%6*.06),0,0,j?40:150];}));
+  add('rond',T=>T.f((x,y)=>{const l=y>>3,X=(x+(l&1)*4)%8,j=X===7||y%8===7;return [j?[38,40,54]:ton([104,106,128],.72+hache(l,(x+(l&1)*4)>>3,2)%7*.06),0,0,j?40:150];}));
   add('gravier',T=>T.f((x,y)=>[ton([88,88,104],.7+rnd()*.5),0,0,20]));
   add('moquette',T=>T.f((x,y)=>{const m=(x>>4)+(y>>4)&1;return [ton(m?[142,118,58]:[126,102,50],.88+rnd()*.24),0,0,14];}));
   add('plafond',T=>T.f((x,y)=>{const j=x%32===31||y%32===31;return [j?[142,128,82]:ton([226,214,160],.94+rnd()*.06-(hache(x,y,3)%23===0?.2:0)),0,0,10];}));
@@ -149,7 +149,7 @@ function peintSols(){
   add('moulure',T=>T.f((x,y)=>{const X=x&63,Y=y&63,e=Math.min(X,Y,63-X,63-Y);return [e===0?[166,154,132]:e===8||e===11?[186,174,150]:e===9?[236,228,208]:[220,210,188],0,0,20];}));
   const pave=(x,y)=>{const l=y>>4,D=((l&1)*5+((l*7)%3))*2,X=(x+D)%20,Y=y&15,b=hache(l,((x+D)/20|0)%12,6),u=Math.min(X,18-X),v=Math.min(Y,14-Y);if(X>=19||Y===15||(u<=0&&v<=0))return [34,36,50];const r=u<=1||v<=1;return ton([104,106,128],.70+(b%7)*.06+(Y<=1||X<=1?.16:0)-(Y>=13||X>=17?.14:0)+(r?0:.03)+(grain(x,y,73)-.5)*.10);},
     dalle=(x,y)=>{const l=y>>6,X=(x+(l&1)*32)%64,Y=y&63,b=hache(l,(x+(l&1)*32)>>6,8);if(X===63||Y===63)return [70,68,78];return ton([148,144,150],.85+(b%5)*.05+(Y===0||X===0?.11:0)-(Y===62||X===62?.1:0)+(grain(x,y,74)-.5)*.07-(grain(x>>1,y>>1,75)<.02?.12:0));},
-    rond=(x,y)=>{const l=y>>4,X=(x+(l&1)*8)&15,Y=y&15,b=hache(l,(x+(l&1)*8)>>4,2);if(X===15||Y===15)return [38,36,50];return ton(l%4===0?[142,132,138]:[116,116,136],.78+(b%6)*.06+(Y===0||X===0?.12:0)-(Y===14?.12:0)+(grain(x,y,76)-.5)*.08);},
+    rond=(x,y)=>{const l=y>>4,X=(x+(l&1)*8)&15,Y=y&15,b=hache(l,(x+(l&1)*8)>>4,2);if(X===15||Y===15)return [34,36,50];return ton([104,106,128],.72+(b%7)*.06+(Y<=1||X<=1?.15:0)-(Y>=13?.14:0)+(grain(x,y,76)-.5)*.10);},
     F={paves:pave,dalles:dalle,rond:rond,herbe:(x,y)=>.86+(hache(x,y>>2,77)%9)*.03,allee:(x,y)=>.88+grain(x,y,78)*.22-(grain(x>>1,y>>1,79)<.05?.16:0)};
   for(const k in n)L[n[k]]=double(L[n[k]],F[k]||((x,y)=>.95+grain(x,y,80)*.09));
   return {L,n};

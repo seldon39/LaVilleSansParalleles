@@ -33,12 +33,14 @@ class Jeu{
   point(o){const r=this.rel(o);return r?app3(r,o.p||[0,0,1]):null;}
   loin(p){return dist(this.M.k,col3(this.P,2),p)*this.M.R;}
   // --- décor de chaque carrefour, tiré de son adresse ------------------------------------------
-  centreDe(a,cle){                                                                         // au centre d'un carrefour : l'horloge de la Poste, une horloge publique (une sur neuf environ, jamais voisines, tirée de l'adresse), ou rien
+  centreDe(a,cle){                                                                         // au centre d'un carrefour : l'horloge de la Poste, une horloge publique (un carrefour sur huit environ, jamais voisines, tirée de l'adresse), ou rien
     const M=this.M,P=M.P;if(M.style==='couloirs')return 0;if(this.sansHorloge&&cle!==this.cles.maison)return 0;if(cle===this.cles.maison)return M.gare?'metro':'horloge';if(cle===this.cles.gare)return 'metro';if(M.style!=='ville'||P.q===Infinity||(P.k>0&&M.p<5&&P.q<5))return 0;
-    const f=c=>hache(c,91,17)%9===0;if(!f(cle))return 0;for(let e=0;e<M.p;e++){const v=P.cle(P.va(a,e));if(v===this.cles.maison||v===this.cles.gare||(f(v)&&v<cle))return 0;}return 'horloge';}
+    const f=c=>hache(c,91,17)%6===0;if(!f(cle))return 0;for(let e=0;e<M.p;e++){const v=P.cle(P.va(a,e));if(v===this.cles.maison||v===this.cles.gare||(f(v)&&v<cle))return 0;}return 'horloge';}
   obst(c){return !this.passages&&this.decor(c).centre;}
-  decor(c){let d=this.decors.get(c.cle);if(!d||d.a!==c.a){const M=this.M,P=M.P,n=M.p;d={a:c.a,g:alea(c.cle,1),centre:this.centreDe(c.a,c.cle),coins:[]};
-      if(M.style!=='couloirs')for(let j=0;j<n;j++){const b=P.cleBloc(c.a,j),h=hache(c.cle,b,this.graine),B=hache(b,this.graine,21),t=(B>>>3)%10;/* un pâté est un seul bâtiment : couleur, style et hauteur viennent de son adresse */d.coins.push({s:(B>>>8)%4,e:M.etages[(B>>>12)%M.etages.length],t,teinte:(M.teintes||FACADES)[t].map(v=>v/255*(M.clair||1)),g:alea(c.cle,b,5),obj:(h>>>16)%9<5&&!(d.centre)?(h>>>16)%9:-1,num:1+(h>>>20)%98,b});}
+  place(c){return !!this.M.TB&&this.obst(c)==='metro';}                                     // une bouche de métro s'ouvre au milieu d'une place, fermée par une barrière dans chaque rue ; une horloge se dresse sur l'îlot d'un rond-point
+  decor(c){let d=this.decors.get(c.cle);if(!d||d.a!==c.a){const M=this.M,P=M.P,n=M.p;d={a:c.a,g:alea(c.cle,1),centre:this.centreDe(c.a,c.cle),coins:[]};d.rond=!!M.IL&&d.centre!=='metro';   // chaque carrefour est un petit giratoire, sauf la place d'une bouche de métro
+     
+      if(M.style!=='couloirs')for(let j=0;j<n;j++){const b=P.cleBloc(c.a,j),h=hache(c.cle,b,this.graine),B=hache(b,this.graine,21),t=(B>>>3)%10;/* un pâté est un seul bâtiment : couleur, style et hauteur viennent de son adresse */d.coins.push({s:(B>>>8)%4,e:M.etages[(B>>>12)%M.etages.length],t,teinte:(M.teintes||FACADES)[t].map(v=>v/255*(M.clair||1)),g:alea(c.cle,b,5),obj:this.banc&&this.banc.cle===c.cle&&this.banc.b===b?0:(h>>>16)%9<5&&!(d.centre)?(h>>>16)%9:-1,num:1+(h>>>20)%98,b});}
       if(this.decors.size>4000)this.decors.clear();this.decors.set(c.cle,d);}return d;}
   nomRue(a,e){const M=this.M,k=M.p%2?M.P.cleBord(a,e):M.P.cleRue(a,e),h=hache(k,this.graine,8),s=SAVANTS[h%SAVANTS.length],V=VOIES_LIEU[this.nom]||VOIES,v=V[(h>>>10)%V.length];return this.langue?v[1].replace('%s',SAV_EN[s]||s):v[0]+s;}
   plaqueRue(a,e){const s=this.nomRue(a,e);return s[0].toUpperCase()+s.slice(1);}                    // sur une plaque : « Avenue Dehn » ; dans une adresse : « 12, avenue Dehn »
@@ -61,20 +63,21 @@ class Jeu{
     return touche;}
   // position le long de la rue e et écart à son axe (positif à droite)
   reperage(e,p){const M=this.M,k=M.k,l=app3(inv3(k,M.P.rot[e]),p);return [k<0?Math.atanh(Math.max(-.9999999,Math.min(.9999999,-l[1]/l[2]))):k>0?Math.atan2(-l[1],l[2]):-l[1],asinK(k,l[0])];}
-  // aller de p à T sur une place de métro sans traverser la barrière qui ferme chaque rue : au besoin, viser d'abord le passage le plus proche
+  // aller de p à T sur une place sans traverser la barrière qui ferme chaque rue : au besoin, viser d'abord le passage le plus proche
   passage_(p,T){const M=this.M,k=M.k,U=M.U;for(let e=0;e<M.p;e++){const [a,x]=this.reperage(e,p),[b,y]=this.reperage(e,T);if(a<=0||b<=0&&a<M.TB||(a<M.TB)===(b<M.TB)&&Math.abs(a-M.TB)>.3*U)continue;
       const f=Math.abs(b-a)<1e-9?0:Math.max(0,Math.min(1,(M.TB-a)/(b-a))),n=x+(y-x)*f;if(Math.abs(n)>1.02*U||Math.abs(x)>1.02*U&&Math.abs(a-M.TB)<.3*U)continue;return col3(mul3(mul3(M.P.rot[e],avance(k,M.TB+(b<M.TB?-.1:.1)*U)),droite(k,(n<0?-1.3:1.3)*U)),2);}
     return T;}
   // hauteur du sol sous un point : la chaussée est à 0 ; le trottoir et la place d'une bouche de métro sont une marche plus haut
-  hauteur(c,p){const M=this.M,k=M.k;if(!M.PL)return 0;if(this.obst(c)==='metro'){let r=false;for(let e=0;e<M.p&&!r;e++)r=this.reperage(e,p)[0]>M.TB+PLACE*M.U&&Math.abs(asinK(k,forme(M.axes[e],p)))<M.s;if(!r)return TROT;}
+  hauteur(c,p){const M=this.M,k=M.k;if(!M.PL)return 0;if(this.place(c)){let r=false;for(let e=0;e<M.p&&!r;e++)r=this.reperage(e,p)[0]>M.TB+PLACE*M.U&&Math.abs(asinK(k,forme(M.axes[e],p)))<M.s;if(!r)return TROT;}
+    if(this.decor(c).rond){const d=dist(k,[0,0,1],p);if(d<M.IL)return this.obst(c)?TROT:DOME*(1-(d/M.IL)**2)+.05;if(d<M.RE)return 0;}
     for(const [a,b] of M.murs)if(Math.max(-asinK(k,forme(a,p)),-asinK(k,forme(b,p)))<M.LT)return TROT;return 0;}
   hauteurDe(p){const k=this.M.k;if(!this.M.PL)return 0;for(const c of this.V||[]){if(c.dv>40*this.M.U)break;const q=app3(inv3(k,c.rel),p);if(this.M.bords.every(b=>forme(b,q)<1e-9))return this.hauteur(c,q);}return 0;}
   // on ne traverse pas un réverbère : on glisse autour du pied
   poteau(q){const M=this.M,k=M.k,r=.34*M.U;let p=col3(q.P,2);
-    // la croix de Saint-André d'une place de métro : on passe à gauche ou à droite
-    if(this.obst(q.c)==='metro'){const U=M.U;for(let e=0;e<M.p;e++){const [t,n]=this.reperage(e,p),d=t-M.TB,x=.28*U-Math.abs(d),y=.9*U-Math.abs(n);if(!(x>0&&y>0)||t<=0)continue;
+    // la croix de Saint-André d'une place : on passe à gauche ou à droite
+    if(this.place(q.c)){const U=M.U;for(let e=0;e<M.p;e++){const [t,n]=this.reperage(e,p),d=t-M.TB,x=.28*U-Math.abs(d),y=.9*U-Math.abs(n);if(!(x>0&&y>0)||t<=0)continue;
       const a=ecart(direction(k,q.P,col3(mul3(M.P.rot[e],avance(k,M.a)),2))),b=x<y?(d<0?Math.PI:0):(n<0?-1:1)*Math.PI/2;q.P=mul3(mul3(mul3(q.P,tourne(a+b)),avance(k,Math.min(x,y))),tourne(-a-b));p=col3(q.P,2);}}
-    for(let j=0;j<M.p;j++){const l=app3(M.P.rot[j],M.PL),d=dist(k,l,p);if(d<r&&d>1e-6){const a=direction(k,q.P,l);q.P=mul3(mul3(mul3(q.P,tourne(a)),avance(k,d-r)),tourne(-a));return;}}}
+    for(let j=0;j<M.p;j++){const l=app3(M.P.rot[j],this.decor(q.c).rond?M.PR:M.PL),d=dist(k,l,p);if(d<r&&d>1e-6){const a=direction(k,q.P,l);q.P=mul3(mul3(mul3(q.P,tourne(a)),avance(k,d-r)),tourne(-a));return;}}}
   memeCap(P,np){const k=this.M.k,a=direction(k,P,np),d=dist(k,col3(P,2),np);return mul3(mul3(mul3(P,tourne(a)),avance(k,d)),tourne(-a));}
   // l'accueil : marcher sans fin sur l'axe de la rue, en contournant ce qui se trouve au milieu d'un carrefour. La position est remise sur la courbe à chaque
   // image : sans cela, un écart d'arrondi croît comme exp(t/R) et finit dans un mur.
@@ -133,7 +136,7 @@ class Jeu{
     if(but)cible=but;else{const n=chem.get(o.c.cle)||this.route(chem.dep,o.c);if(!n)return false;if(n.e<0)return true;const e=n.e,l=M.axes[e],ec=Math.abs(asinK(k,forme(l,p)))*M.R,au=direction(k,M.P.rot[e],p);
       cible=this.obst(o.c)?this.contourne(o,p,col3(mul3(M.P.rot[e],avance(k,M.a*1.02)),2),ec<1.3&&Math.abs(au)<1.6):ec<1.3&&(Math.abs(au)<1.6||dist(k,p,[0,0,1])*M.R<1.6)?col3(mul3(M.P.rot[e],avance(k,M.a*1.02)),2):[0,0,1];}
     if(but&&this.obst(o.c))cible=this.contourne(o,p,but,true);
-    if(M.TB&&this.obst(o.c)==='metro')cible=this.passage_(p,cible);
+    if(this.place(o.c))cible=this.passage_(p,cible);
     const d=direction(k,o.P,cible),r=dist(k,p,cible)*M.R,t=Math.max(-6*dt,Math.min(6*dt,d));if(r<.05)return false;o.P=mul3(o.P,tourne(t));const f=Math.max(0,Math.cos(d)),l=Math.min(r,v*dt*(.25+.75*f));const q={P:o.P,c:o.c};this.deplace(q,Math.cos(d-t)*l,Math.sin(d-t)*l);this.pousse(q,.36);this.passe(q);o.P=q.P;if(q.c!==o.c){o.c=q.c;o.a=q.c.a;}o.ph+=l*(this.passages?3.1:2.4);o.va=l/dt;return false;}
   // Une horloge ou une bouche de métro occupe le centre : si elle barre la route de p à T, passer sur un cercle autour d'elle, toujours dans le même sens.
   // « libre » : T est en vue, on y va tout droit si rien ne gêne ; sinon (T dans une autre rue) on s'approche d'abord du cercle.
@@ -199,7 +202,7 @@ class Jeu{
   lance(i,def){                                                                            // i : numéro de nuit ; 'fin' : tournée sans fin ; 'libre' : exploration
     const N=this.N=i==='libre'?{m:def.nom,o:[],t:['','']}:i==='fin'?this.tournee():i==='defi'?this.leDefi(def):NUITS[i];this.i=i;this.rg=typeof i==='number'?i*7919+17:i==='defi'?hache(def,3)&0x7fffffff:Math.floor(this.t*977)+this.cp*31+5;this.trouvees=null;this.absent=0;this.jokers=3;this.raison='';this.chasse=!!(N.h&&!N.h.vient||N.o.some(o=>o.h&&!o.h.vient||o.t==='quai'&&!o.calme));this.table=null;this.posee=0;
     // ce que valent les lettres en bas de l'écran : des lettres de rechange pendant une livraison, les lettres déjà retrouvées pendant une recherche, rien sinon
-    this.vies=!this.chasse?null:N.o.some(o=>o.t==='trouve')?'trouve':N.o.some(o=>o.t==='livre'&&!o.rouge||o.t==='quai'&&!o.calme&&!o.inv)?'joker':null;this.graine=i==='fin'||i==='defi'?this.rg%1000+3:1;this.etape=-1;this.fini=null;this.homme=this.guide=this.chat=null;this.poches=0;this.parcouru=0;this.duree=0;this.message=null;this.fondu=1;this.allumes=new Set();this.traces=[];this.noir=N.noir;this.rallume=null;this.rdv=null;this.buts=[];this.but=null;this.o=null;this.file=null;this.essDit=0;this.attend=null;this.pliage=this.leve=0;this.plSens=1;this.plVite=0;this.double=this.tour=this.longe=this.jaune=this.verte=null;this.fleche=0;this.delai=0;this.invite=null;this.papierDit=0;this.rare=this.rareG=null;this.rareN=this.rareV=this.rareR=0;
+    this.vies=!this.chasse?null:N.o.some(o=>o.t==='trouve')?'trouve':N.o.some(o=>o.t==='livre'&&!o.rouge||o.t==='quai'&&!o.calme&&!o.inv)?'joker':null;this.graine=i==='fin'||i==='defi'?this.rg%1000+3:1;this.etape=-1;this.fini=null;this.homme=this.guide=this.chat=this.banc=null;this.poches=0;this.parcouru=0;this.duree=0;this.message=null;this.fondu=1;this.allumes=new Set();this.traces=[];this.noir=N.noir;this.rallume=null;this.rdv=null;this.buts=[];this.but=null;this.o=null;this.file=null;this.essDit=0;this.attend=null;this.pliage=this.leve=0;this.plSens=1;this.plVite=0;this.double=this.tour=this.longe=this.jaune=this.verte=null;this.fleche=0;this.delai=0;this.invite=null;this.papierDit=0;this.rare=this.rareG=null;this.rareN=this.rareV=this.rareR=0;
     // un événement rare toutes les deux livraisons en moyenne : 2 chances sur 3 après une livraison calme, 3 sur 10 sinon ; quand la livraison passe par les couloirs ou l'appartement, il a lieu dedans une fois sur deux
     {const al=n=>alea(this.sel||0,i,n);this.rareO=typeof i==='number'&&i>1&&al(75)<(this.rareAv?.3:.65);const de=this.rareO&&i!==8&&al(74)<.5&&N.o.some(o=>o.m==='couloirs'||o.m==='appart');this.rareT=this.rareO&&!de?6+16*al(78):0;}
     this.ballon=0;this.mort=0;
@@ -223,7 +226,7 @@ class Jeu{
     if(g==='lampes'){const l=this.tire(o.n,o.d,1);for(const c of l)this.buts.push({a:c.a,cle:c.cle,H:this.Hde(c),p:[0,0,1],genre:'lampe'});this.dis('lampes');}
     if(g==='entre'||g==='suis'){const c=this.tire(1,[o.d,o.d])[0];
       if(g==='entre'){this.poseJaune(c);this.vague=ERRE;this.sauts=this.toc=0;this.dis('jauneR',7);}
-      else{this.buts=[this.jaune=this.porte(c,Math.floor(this.al()*this.M.p),0,'jaune')];const P=mul3(this.M.P.rot[0],avance(this.M.k,this.M.a*.62));this.chat=this.etre(this.ici,'chat',P);this.situe(this.chat);this.dis('suis');}}
+      else{this.buts=[this.jaune=this.porte(c,Math.floor(this.al()*this.M.p),0,'jaune')];const P=mul3(this.M.P.rot[0],avance(this.M.k,this.M.a*.62));this.banc={cle:c.cle,b:this.M.P.cleBloc(c.a,this.jaune.j)};this.decors.delete(c.cle);this.chat=this.etre(this.ici,'chat',P);this.situe(this.chat);this.dis('suis');}}
     if(g==='ramasse'){for(const c of this.tire(o.n,o.d,1))this.buts.push({a:c.a,cle:c.cle,H:this.Hde(c),p:[0,0,1],genre:'lettre'});this.dis(this.nom==='arbre'?'boucle':'ramasse',6);}
     if(g==='trouve'){this.trouvees=[];this.places=this.fonds(o.n);this.places.forEach((c,i)=>this.buts.push({a:c.a,cle:c.cle,H:this.Hde(c),p:[0,0,1],genre:'lettre'}));this.dis('trouveR',6);}
     if(g==='cherche'){const c=this.fonds(1,1)[0];this.guide=this.etre(c,'facteur');this.guide.attend=1;this.situe(this.guide);this.buts.push({etre:this.guide,genre:'facteur'});this.dis('cherche',6);}
@@ -418,13 +421,36 @@ class Jeu{
       else if(la){if(g.d>2.1)this.marche(g,Math.min(5.6,2.2+g.d*.5),this.chem,dt,g.c===this.ici||(g.d<9&&this.ligneDroite(g))?app3(inv3(M.k,g.c.rel),col3(this.P,2)):null);else g.va=0;}
       else if(this.o.ramene){const x=[...this.chem.values()].find(x=>x.n===2);if(x){g.a=x.c.a;g.P=I3();this.situe(g);}}
       if(g.c){g.m=mul3(g.c.rel,g.P);g.d=this.loin(col3(g.m,2));}}
-    if(c&&this.o.t==='suis'){if(!this.situe(c)){const x=[...this.chem.values()].find(x=>x.n===2);if(x){c.a=x.c.a;c.P=I3();this.situe(c);c.plan=null;}return;}
-      const j=this.jaune,pj=this.vus_.carte.get(j.cle);if(!pj||pj.loin){c.va=0;return;}
-      if(c.planC!==this.ici.cle){c.planC=this.ici.cle;c.plan=this.plan(pj);}
-      const b=app3(M.P.rot[M.P.calage(j.a,pj.a)],col3(this.devant(j.j,0,.75,this.D.porteU+1.5),2));
-      if(c.c===pj&&dist(M.k,col3(c.P,2),b)*M.R<.35){c.va=0;if(!c.arrive){c.arrive=1;this.dis('chatF',5);this.ev('miaou',{d:c.d,a:direction(M.k,this.P,col3(c.m||c.c.rel,2))});}}
-      else if(c.d<13||(c.d<20&&c.va>0)){this.marche(c,c.d<5?6.2:4.7,c.plan,dt,c.c===pj?b:null);}else{c.va=0;c.att=(c.att||0)+dt;if(c.att>7){c.att=0;this.dis('chatA',3);this.ev('miaou',{d:c.d,a:direction(M.k,this.P,col3(c.m||c.c.rel,2))});}}
-      if(c.c){c.m=mul3(c.c.rel,c.P);c.d=this.loin(col3(c.m,2));}}}
+    if(c&&this.o.t==='suis')this.chatVit(c,dt);}
+  // --- le chat noir ---------------------------------------------------------------------------
+  // Il guide comme un vrai chat : il file au galop, s'arrête au coin de la rue, s'assoit et se retourne, repart quand on le rejoint. Devant la porte jaune,
+  // il saute sur le banc, miaule, tourne une fois sur lui-même, se couche et s'endort.
+  devantBanc(c,n){const j=this.jaune,q=this.decor(c).coins,b=this.M.P.cleBloc(j.a,j.j);let i=(j.j+this.M.P.calage(j.a,c.a))%this.M.p;if(q[i].b!==b)i=Math.max(0,q.findIndex(x=>x.b===b));return this.devant(i,0,n,this.D.etal(q[i].s,.9));}
+  crie(c){c.cri=0;this.ev('miaou',{d:c.d,a:direction(this.M.k,this.P,col3(c.m||c.c.rel,2))});}
+  chatVit(c,dt){const M=this.M,k=M.k,U=M.U;c.T=(c.T||0)+dt;c.cri=(c.cri??9)+dt;c.va=0;if(c.et==='erre')c.et='assis';const etat=e=>{c.et=e;c.T=0;};
+    if(!this.situe(c)){const x=[...this.chem.values()].find(x=>x.n===2);if(x){c.a=x.c.a;c.P=I3();this.situe(c);c.plan=c.planC=null;etat('assis');c.v=0;}return;}
+    const pj=this.vus_.carte.get(this.jaune.cle);if(!pj||pj.loin)return;
+    if(c.et==='banc'){                                                                     // tout le reste se passe sur place, réglé par l'horloge c.T
+      const t=c.T,s=Math.max(0,Math.min(1,(t-.5)/.48));c.a=pj.a;c.c=pj;c.P=mul3(this.devantBanc(pj,1.42+(.74-1.42)*s),tourne(-Math.PI/2));c.y=.43*s+1.1*s*(1-s);if(t>2.6&&!c.arrive){c.arrive=1;this.crie(c);this.dis('chatF',5);}}
+    else{if(c.planC!==this.ici.cle){c.planC=this.ici.cle;c.plan=this.plan(pj);}
+      const A=col3(this.devantBanc(pj,1.42),2),la=c.c===pj,r=la?dist(k,col3(c.P,2),A)*M.R:99,pas=Math.hypot(this.vit,this.lat);
+      if(r<.12){c.v=0;if(c.et!=='pied')etat('pied');else if(c.T>.35&&c.d<9)etat('banc');}
+      else if(c.et==='pied')etat('va');
+      if(c.et==='assis'&&(c.d<6.5&&c.T>.45||c.d<3.5||la&&c.d<16))etat('va');
+      if(c.et==='va'){const n=c.plan.get(c.c.cle),dc=dist(k,col3(c.P,2),[0,0,1])*M.R;let but=Math.min(8.6,Math.max(5.2,pas+1.7));
+        const coin=!la&&n&&n.e>=0&&dc<(this.obst(c.c)?4.2:2.6)&&c.coin!==c.c.cle&&Math.abs(ecart(direction(k,c.P,col3(mul3(M.P.rot[n.e],avance(k,M.a)),2))))>.6;
+        if(la)but=Math.min(but,.7+1.5*r);else if(coin&&c.d>5||c.d>12)but=0;else if(c.d>10)but=2.4;
+        c.v=(c.v||0)+Math.max(-11*dt,Math.min(9*dt,but-(c.v||0)));
+        if(!but&&c.v<.35){c.v=0;if(coin)c.coin=c.c.cle;etat('assis');}
+        else{c.va=0;this.marche(c,Math.max(.4,c.v),c.plan,dt,la?A:null);c.fo=((c.fo||0)+c.va*dt/(c.va>3?1.5+.12*c.va:c.va>1.5?.85:.5))%64;}}
+      if((c.et==='assis'||c.et==='pied')&&c.d>8){c.att=(c.att||0)+dt;if(c.att>7){c.att=0;this.dis('chatA',3);this.crie(c);}}}
+    if(c.c){c.m=mul3(c.c.rel,c.P);c.d=this.loin(col3(c.m,2));}}
+  // l'image du chat : [nom, numéro d'image, vue imposée (sinon d'après sa marche)]
+  chatImage(c){const t=c.T||0,cri=c.cri??9,L=this.t%5.3,pose=()=>cri<.8?['miaule',cri<.12?0:cri<.6?1:2]:L>4.6&&L<5?['cligne',L<4.7?0:L<4.88?1:2]:['assis',Math.min(7,Math.floor((this.t%3.4)*5))];
+    if(c.et==='banc'){if(t<1.18)return ['saut',t<.5?0:t<.62?1:t<.94?2:3];if(t<1.75)return ['tour',t<1.45?1:2,t*2];if(t<6.4)return pose();
+      if(t<8.6){const i=Math.floor((t-6.4)/.55);return ['tour',(3+i)%4,t*2];}if(t<12)return ['couche',t<9.6?0:t<10.6?1:t<11?2:t<11.3?1:3];return ['dort',Math.floor((t-12)/3.3*8)&7];}
+    if(!(c.va>.12))return pose();const f=Math.floor((c.fo||0)*8)&7;return [c.va>3?'galop':c.va>1.5?'trot':'pas',f];}
+
   // direction à suivre vers le but, pour la flèche
   cap(){const b=this.but;if(!b||!b.pt)return null;if(this.passages&&this.reseau&&b.d>4){const x=this.prochain(b.cle||b.etre.a.cle);if(x&&x.n)return {a:direction(this.M.k,this.P,col3(x.c.rel,2)),d:Math.round((2*x.n)*this.M.a*this.M.R)};}return {a:direction(this.M.k,this.P,b.pt),d:b.d};}
 }
