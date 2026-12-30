@@ -7,7 +7,7 @@ for(const et of [1,5])for(let s=1;s<40;s++){const J=new g.Jeu(()=>{});J.sel=s;J.
   for(let i=0;i<60;i++){const an=q.sec.an,n=q.n,juste=(i*7+s)%4!==0,premier=q.premier;tot.n++;if(an){tot.an++;vu[an]=(vu[an]||0)+1;}if(q.sec.v)tot.v++;if(q.fin)break;ok(ouv(J,J.ici)===2,'deux ouvertures');
     const dem=(an!==null)===juste;
     if(i%5===2){saut(J,J.versQuai(!dem));ok(ouv(J,J.ici)===2,'sas ouvert des deux côtés');const x=JSON.stringify(q.nx[q.dans].sec);saut(J,J.bordDe(J.ici,q[q.dans].k0));ok(q.n===n&&q.sec.an===an&&!q.dans,'revenir du sas ne compte pas');saut(J,J.versQuai(!dem));ok(x===JSON.stringify(q.nx[q.dans].sec),'la section au bout du sas ne change pas');saut(J,J.bordDe(J.ici,q[q.dans].k0));}
-    section(J,!dem);ok(premier?q.n===n:q.n===(juste?n+1:0),`compteur étape ${et} ${n}->${q.n} juste ${juste}`);if(!juste&&!premier)ok(q.sec.an===null,'section normale après une erreur');}
+    section(J,!dem);ok(premier?q.n===n:q.n===(juste?n+1:Math.max(0,n-2)),`compteur étape ${et} ${n}->${q.n} juste ${juste}`);if(!juste&&!premier)ok(q.sec.an===null,'section normale après une erreur');}
   while(!q.fin)section(J,q.sec.an===null||q.premier);ok(J.buts[0]&&J.buts[0].genre==='verte'&&q.sec.an===null,'sortie verte');
   J.quai=null;J.passages=null;J.etape=et-1;J.suivant();J.attrape();ok(J.jokers===2&&J.quai.n===0&&!J.homme,'capture');}
 // de quel côté est la sortie, vue par quelqu'un qui entre : constant sur un trajet, opposé sur l'autre, inversé seulement par l'anomalie « cote »
@@ -23,7 +23,7 @@ for(const [n,et] of [[7,1],[7,5],[14,0],[14,2]]){const J=new g.Jeu(()=>{});J.sel
   P(J.bordDe(J.ici,q.kb),1,Math.PI);for(let t=0;t<150;t++)J.vaQuai(g.PAS);const n=q.vs.filter(v=>v.sec===q.sec).length+(J.homme?1:0);const e=J.versQuai(av),k=J.cleBord(J.ici,e);J.anc=M.P.va(J.anc,e);J.rayon();P(J.bordDe(J.ici,k),.5,Math.PI);J.vaQuai(g.PAS);J.vaQuai(g.PAS);const dos=q.vs.filter(v=>v.sec===q.sec).length+(J.homme?1:0);
   J.anc=M.P.va(J.anc,J.bordDe(J.ici,k));J.rayon();P(J.bordDe(J.ici,k),.5,Math.PI);J.vaQuai(g.PAS);const re=q.vs.filter(v=>v.sec===q.sec).length;ok(n===1,'quelqu\'un avant le sas '+an);ok(dos===0||!av,'effacé dans le sas '+an+' '+av);ok(re===(an==='voyageur'?0:1)||dos,'au retour '+an+' '+re);}}
 // la ligne de l'envers : la règle est retournée
-for(const et of [0,2])for(let s=1;s<60;s++){const J=new g.Jeu(()=>{});J.sel=s;J.lance(14);while(J.etape<et)J.suivant();const q=J.quai;for(let i=0;i<80&&!q.fin;i++){const an=q.sec.an!==null,n=q.n,pr=q.premier,juste=(i*5+s)%9!==0||pr,suis=pr||an===juste;section(J,suis);if(!pr)ok(q.n===(juste?n+1:0),`envers étape ${et} ${n}->${q.n} juste ${juste} anomalie ${an}`);else ok(q.n===0,'départ');ok(ouv(J,J.ici)===2,'deux ouvertures');}ok(q.fin,'envers : sortie trouvée');}
+for(const et of [0,2])for(let s=1;s<60;s++){const J=new g.Jeu(()=>{});J.sel=s;J.lance(14);while(J.etape<et)J.suivant();const q=J.quai;for(let i=0;i<80&&!q.fin;i++){const an=q.sec.an!==null,n=q.n,pr=q.premier,juste=(i*5+s)%9!==0||pr,suis=pr||an===juste;section(J,suis);if(!pr)ok(q.n===(juste?n+1:Math.max(0,n-2)),`envers étape ${et} ${n}->${q.n} juste ${juste} anomalie ${an}`);else ok(q.n===n,'départ');ok(ouv(J,J.ici)===2,'deux ouvertures');}ok(q.fin,'envers : sortie trouvée');}
 console.log('sections',tot.n,'anomalies',(tot.an/tot.n).toFixed(2),'voyageurs',(tot.v/tot.n).toFixed(2));console.log(vu);
 for(const n of ['metro','retour']){const M=new g.Monde(g.MONDES[n],n);console.log(n,'K',M.k,'couloir',(2*M.a*M.R).toFixed(2)+' m');}
 console.log(ko?ko+' échecs':'OK');
