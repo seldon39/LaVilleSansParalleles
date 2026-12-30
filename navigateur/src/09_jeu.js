@@ -21,7 +21,8 @@ class Jeu{
     const M=this.M,c=this.anc,P=M.P,cle=P.cle(c),s=this.souvenirs.get(cle);(this.connus||(this.connus=new Set())).add(cle);
     if(s){const e=P.calage(s.a,c);this.H=mul3(P.rot[e],s.H);}else this.souvenirs.set(cle,{a:c,H:norme(M.k,this.H)});
     if(this.souvenirs.size>60000)this.souvenirs=new Map([[this.cles.maison,this.souvenirs.get(this.cles.maison)],[cle,{a:c,H:this.H}]]);
-    const D=M.k>0?9:M.k?Math.min(M.style==='couloirs'?3.6:4.4,this.dmax||9):(this.dmax||4.6);this.vus_=P.autour(c,D,M.k<0?420:260);this.ici=this.vus_[0];
+    const D=M.k>0?9:M.k?Math.min(M.style==='couloirs'?3.6:4.4,this.dmax||9):(this.dmax||4.6);this.vus_=P.autour(c,D,M.k<0?420:260);this.ici=this.vus_[0];this.V=null;      // la liste des carrefours visibles est à refaire : l'ancienne parle d'un autre endroit, parfois d'un autre monde
+   
     this.chem=this.plan(this.ici);}
   voisin(c,e){if(!c.vois)c.vois=new Array(this.M.p);let v=c.vois[e];if(v)return v;const P=this.M.P,b=P.va(c.a,e),cl=P.cle(b);v=this.vus_.carte.get(cl);if(!v){let rel=mul3(c.rel,P.pas[e]);if((c.n&3)===3)rel=norme(this.M.k,rel);v={a:b,cle:cl,rel,n:c.n+1,d:dist(this.M.k,[0,0,1],col3(rel,2)),par:c,e,loin:1};this.vus_.carte.set(cl,v);}c.vois[e]=v;return v;}
   // Un bloc évidé (atrium) : les cinq coins de tuile qui le bordent n'ont plus de mur. vide(c,j) : le coin j de c donne-t-il sur un vide ?

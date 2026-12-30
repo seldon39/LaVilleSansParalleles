@@ -1,0 +1,11 @@
+// Toute l'aventure d'une traite avec le même jeu, comme un vrai joueur : chaque livraison part du monde où la précédente s'est arrêtée. Puis des livraisons et des tournées prises dans le désordre.
+const g=require('./charge')(9,`Jeu,NUITS,MONDES,peintMurs,peintSols,PAS,direction,col3,app3,inv3,mul3,ecart,dist,avance,tourne,asinK,forme,T,Sk,Ck`);g.Jeu.tx=g.peintMurs().n;g.Jeu.ts=g.peintSols().n;
+const src=require('fs').readFileSync(__dirname+'/robot.js','utf8');const robot=eval('(()=>{'+src.slice(src.indexOf('const M_='),src.indexOf('for(let n=0;n<g.NUITS'))+';return robot;})()');
+// ce que l'image lit avant même le premier pas : tous les carrefours visibles doivent être ceux du monde où l'on vient d'entrer
+const net=q=>{if(!j.V)j.V=j.visibles(false);for(const c of j.V||[]){if(j.vus_.carte.get(c.cle)!==c&&!c.loin){ko++;if(ko<6)console.log('ECHEC',q,j.nom,"carrefour d'un autre monde à l'écran");return;}for(let k=0;k<j.M.p;k++)j.vide(c,k);}};
+let ko=0;const j=new g.Jeu(()=>{}),joue=(n,cp)=>{try{if(cp!==undefined)j.cp=cp;j.lance(n);net('départ '+n);j.jokers=99;j.sansPiege=1;let t=0;while((!j.fini||j.raison==='place'&&(j.releve(),1))&&t<900){j.vis(robot(j,typeof n==='number'?n:20,0),g.PAS*2);t+=g.PAS*2;if(!isFinite(j.P[2]))throw new Error('NaN');}if(j.fini!=='gagne'){ko++;console.log('ECHEC',n,cp,j.nom,j.fini||'bloqué',j.o&&j.o.t);}}catch(e){ko++;console.log('ECHEC',n,cp,j.nom,e.stack.split('\n').slice(0,6).join(' | ').slice(0,700));}};
+for(let n=0;n<g.NUITS.length;n++)joue(n);for(let c=0;c<12;c++)joue('fin',c);
+// le désordre : on passe d'un monde à l'autre sans finir
+const S=[];for(let n=0;n<g.NUITS.length;n++)for(let e=0;e<g.NUITS[n].o.length;e++)S.push([n,e]);let h=7;const al=m=>(h=(h*1103515245+12345)&0x7fffffff,(h>>8)%m);
+for(let i=0;i<400;i++){const [n,e]=S[al(S.length)];let u='';try{if(al(5)===0){u=Object.keys(g.MONDES)[al(Object.keys(g.MONDES).length)];j.i='libre';j.monde(u);j.V=j.visibles(false);}else{j.lance(n);net('départ '+n);for(let k=0;k<e;k++){j.suivant();net('étape '+n+'.'+k);}for(let k=0;k<20;k++)j.vis({avant:1,cote:0,tourne:.02,court:1,action:0,leve:0},g.PAS);}}catch(x){if(ko++<6)console.log('ECHEC',n,e,u,x.stack.split('\n').slice(0,6).join(' | ').slice(0,700));}}
+console.log(ko?ko+' ÉCHECS':'OK');process.exit(ko?1:0);

@@ -54,7 +54,7 @@ class Pavage{
   }
   origine(){return {x:this.mo&&this.mo.id,m:[[1,0,0,0,1,0,0,0,1],[1,0,0,0,1,0,0,0,1]]};}
   // le coin j du carrefour a donne-t-il sur un square, si le carrefour de départ est dans l'état x0 ?
-  motif(a,j,x0){return this.mo.ri[j%this.p][a.x[x0]]===0;}
+  motif(a,j,x0){return !!this.mo&&!!a.x&&this.mo.ri[j%this.p][a.x[x0]]===0;}
   va(a,e){return {x:a.x&&a.x.map(s=>this.mo.pas[e][s]),m:a.m.map((x,i)=>mulP(x,this.mod[i].pas[e],this.mod[i].P))};}
   empreinte(v){let h=[0,0];for(let i=0;i<2;i++){const {P,g}=this.mod[i],x=v[i];h[i]=(x[0]*g[0]%P+x[1]*g[1]%P+x[2]*g[2]%P)%P;}return h[0]*33554432+h[1];}
   _pt(a,e,j){return a.m.map((x,i)=>{const {P,rot}=this.mod[i],r=rot[e];return [0,1,2].map(l=>(x[3*l]*r[j]+x[3*l+1]*r[3+j]+x[3*l+2]*r[6+j])%P);});}
