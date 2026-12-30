@@ -20,7 +20,7 @@ const FS=`#version 300 es
 precision highp float;precision highp int;precision highp sampler2DArray;precision highp sampler2D;
 in vec4 vP;in vec4 vN;in vec2 vUV;in vec3 vC;flat in ivec2 vM;flat in vec4 vT;flat in vec4 vL;flat in vec4 vLp[3];in vec4 vMod;in vec2 vTrou;
 uniform sampler2DArray uA,uB,uSA,uSB;uniform sampler2D uPl,uRef,uSp;uniform float uK,uR,uT,uMiroir;uniform vec3 uBrume,uAmb,uLampe,uLune;uniform vec4 uDens;uniform vec2 uTaille;uniform float uStyle,uPortee,uPluie,uBloc;uniform vec4 uRue;
-uniform vec4 uJoint;uniform float uLQ[6],uQp;uniform vec4 uLP[6];uniform vec4 uLC[6];uniform int uNL,uNA;uniform float uFo,uDel,uCon,uJau,uDem,uCr;uniform int uNP;uniform vec3 uTeinte;uniform ivec2 uPav;uniform vec4 uMain;
+uniform vec4 uJoint;uniform float uLQ[6],uQp;uniform vec4 uLP[6];uniform vec4 uLC[6];uniform int uNL,uNA;uniform float uFo,uDel,uCon,uJau,uDem,uCr,uMet;uniform int uNP;uniform vec3 uTeinte;uniform ivec2 uPav;uniform vec4 uMain;
 out vec4 o;
 float form(vec4 a,vec4 b){return dot(a.xyz,b.xyz)+uK*a.w*b.w;}
 float asinhk(float s,float c){return uK<0.?asinh(s):uK>0.?atan(s,c):s;}
@@ -61,9 +61,9 @@ void main(){
  vec3 L=am*(.72+.28*n.y)*(1.-uCon);L+=(1.-uCon)*uLune*max(0.,dot(n.xyz,normalize(vec3(.35,.8,.3))));
  bool sol=l>=100||kind==${K_SOL};if(uCon>.5&&l>=100)c*=l==uPav.x||l==uPav.y?vec3(.72,.75,.95):vec3(.77,.77,.90);
  float hl=vL.x;float e=hl*(.94+.06*sin(uT*7.+vT.w*50.)*sin(uT*3.1+vT.w*20.));
- if(e>0.&&uCon<.5)for(int i=0;i<3;i++){if(i>=uNA)break;L+=lampe(p,n,vLp[i],uLampe*uFo*e,vL.z,uQp);}
+ if(e>0.&&uCon<.5&&uMet<.5)for(int i=0;i<3;i++){if(i>=uNA)break;L+=lampe(p,n,vLp[i],uLampe*uFo*e,vL.z,uQp);}
  for(int i=0;i<6;i++){if(i>=uNL)break;if(i<uNP&&vL.y>.5&&int(vL.y+.5)!=i+1)continue;L+=lampe(p,n,uLP[i],uLC[i].rgb,uLC[i].w,uLQ[i]);}
- {float q=d/uMain.w;if(q<1.)L+=uMain.rgb*(uJau>.5&&kind!=${K_PORTE}?.4:mix(1.,.12,uCon))*(1.-q*q)*(1.-q*q)*(.35+.65*max(0.,-dot(n.xyz,normalize(p.xyz))));}
+ {float q=d/uMain.w;if(q<1.)L+=uMain.rgb*(uMet>.5?.16:uJau>.5&&kind!=${K_PORTE}?.4:mix(1.,.12,uCon))*(1.-q*q)*(1.-q*q)*(.35+.65*max(0.,-dot(n.xyz,normalize(p.xyz))));}
  bool vieux=uJau>.5&&kind==${K_PORTE};float creux=0.;
  if(uDem>0.){vec4 D=vLp[0]-p;float x=sqrt(max(1e-9,dot(D.xyz,D.xyz)+uK*D.w*D.w))*.5,m=(uK<0.?2.*asinh(x):uK>0.?2.*asin(min(1.,x)):2.*x)*uR/uDem;creux=smoothstep(.42,1.03,m);if(l<100&&vT.w>.35)creux*=vieux?0.:.45;}   // 0 sous le plafonnier, 1 à mi-chemin de la lampe suivante : les deux moitiés du couloir se rejoignent sur la même ombre. Le mur d'une porte en prend moins, et la porte pas du tout
  if(uJau>.5&&!vieux){   // les couloirs : une pénombre permanente et une nappe chaude sous chaque plafonnier ; quand il lâche, seule la nappe s'éteint. Sept tons, posés par touches (grain peint sur les murs, il ne glisse pas quand on marche)
@@ -75,8 +75,11 @@ void main(){
  if(uCon>.5&&!encre){float s=0.;if(e>0.)for(int i=0;i<3;i++)s=max(s,pres(p,vLp[i],vL.z,uQp));s*=e*(uStyle>1.5?.5:1.);float tr=bay4(gl_FragCoord.xy/uBloc)*.7;
   if(sol){float q=floor((.2+.8*s)*15.+.5+tr)/15.;L=L*.22+(.38+.5*q)*uTeinte+vec3(1.,.765,.416)*max(0.,q-.2)*(l<100?.75:1.75);}
   else{float q=step(0.,dot(n.xyz,vec3(.35,.3,.3)))+4.4*s;int i=int(clamp(floor(q+.5+tr),0.,5.));L=L*.22+FL[i]*mix(uTeinte,vec3(1.),float(i)/5.);}}
- if(uDem>0.&&uJau<.5&&kind!=${K_FEU}&&kind!=${K_LAMPE}&&kind!=${K_PLAQUE}){   // métro et appartement : la lumière sature en douceur (on garde les joints du carrelage au pied des lampes), puis se creuse entre deux plafonniers
-  float lm=max(L.r,max(L.g,L.b));if(lm>.72)L*=(.72+.36*(1.-exp(-(lm-.72)/.62)))/lm;L*=1.-uCr*creux;if(uCr>.4)L*=.58+.42*min(1.,e+(vL.z<.5?1.:0.));   // dans le métro, une lampe éteinte ou qui grésille est une anomalie : elle doit se voir
+ if(uMet>.5&&kind!=${K_FEU}&&kind!=${K_LAMPE}&&kind!=${K_PLAQUE}){   // le métro : deux lignes de tubes éclairent d'un bout à l'autre ; les murs sont vifs à hauteur d'homme, plus gris en bas et au-dessus des rampes, le plafond reste dans l'ombre
+  float al=min(1.,e),h=(1.-vUV.y)*2.8,x=(h-1.95)/1.05,pr=kind==${K_FACADE}?(.40+.44*exp(-x*x))*(1.-.42*smoothstep(2.42,2.72,h)):kind==${K_SOL}?.72:l>=100?.40:.74;
+  L=uLampe*al*pr*(1.-.14*creux)+am*(.32+.22*(1.-al))+max(vec3(0.),L-am*(.72+.28*n.y))*.85;if(encre)L*=.9;}
+ if(uDem>0.&&uJau<.5&&uMet<.5&&kind!=${K_FEU}&&kind!=${K_LAMPE}&&kind!=${K_PLAQUE}){   // métro et appartement : la lumière sature en douceur (on garde les joints du carrelage au pied des lampes), puis se creuse entre deux plafonniers
+  float lm=max(L.r,max(L.g,L.b));if(lm>.72)L*=(.72+.36*(1.-exp(-(lm-.72)/.62)))/lm;L*=1.-uCr*creux;
   if(kind==${K_FACADE})L*=(1.-.26*(1.-smoothstep(0.,.13,vUV.y)))*(1.-.22*smoothstep(.84,1.,vUV.y));}
  if(encre)L=vL.z<.5?vec3(1.,.985,.96):clamp(L*.95,vec3(.56,.57,.64),vec3(1.06,1.02,.98));
  if(kind==${K_FACADE}&&b.r>.5){vec2 w=floor(vec2(vUV.x,-vUV.y+.0));float h=ha(w+floor(vT.w*913.)+3.);float on=step(h,uDens.x);
@@ -219,7 +222,7 @@ class Rendu{
       gl.bindFramebuffer(gl.FRAMEBUFFER,fb.f);gl.viewport(0,0,fb.w,fb.h);gl.clearColor(...M.brume.map(v=>v/255),0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);if(mi){gl.enable(gl.SCISSOR_TEST);gl.scissor(0,0,fb.w,this.ciseau);}
       gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.useProgram(pg.p);tex();gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,mi?this.pl:this.fb[1].t);
       gl.uniform1i(u.uA,0);gl.uniform1i(u.uB,1);gl.uniform1i(u.uSA,2);gl.uniform1i(u.uSB,3);gl.uniform1i(u.uPl,4);gl.uniform1i(u.uRef,5);gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_2D,this.sp);gl.uniform1i(u.uSp,6);
-      gl.uniform4fv(u.uF,uF);gl.uniform4fv(u.uLa,LA);gl.uniform1i(u.uNA,PL?3:1);gl.uniform1f(u.uFo,PL?1.55:(M.habit||'').startsWith('metro')?1.95:M.habit==='appart'?1.75:2.5);gl.uniform1f(u.uDel,PL&&st!=='envers'?1:0);gl.uniform1f(u.uCon,con);gl.uniform1f(u.uJau,jau);gl.uniform1f(u.uDem,st==='couloirs'&&!M.encre?M.a*M.R*1.02:0);gl.uniform1i(u.uNP,S.feuxP||0);gl.uniform1f(u.uCr,M.habit==='appart'?.24:.42);gl.uniform2i(u.uPav,100+this.D.ts.paves,100+this.D.ts.rond);{const v=[44,54,98],m=(M.amb[0]+M.amb[1]+M.amb[2])/3,cl=Math.min(1.12,Math.pow(m/65.3,.5))*(S.noir?.62:1);gl.uniform3fv(u.uTeinte,M.amb.map((a,i)=>st==='envers'?1:Math.pow(a/m/(v[i]/65.3),.75)*cl));}gl.uniform1f(u.uK,k);gl.uniform1f(u.uR,M.R);gl.uniform1f(u.uT,S.t%1000);gl.uniform1f(u.uMiroir,mi?1:0);
+      gl.uniform4fv(u.uF,uF);gl.uniform4fv(u.uLa,LA);gl.uniform1i(u.uNA,PL?3:1);gl.uniform1f(u.uFo,PL?1.55:(M.habit||'').startsWith('metro')?1.95:M.habit==='appart'?1.75:2.5);gl.uniform1f(u.uDel,PL&&st!=='envers'?1:0);gl.uniform1f(u.uCon,con);gl.uniform1f(u.uJau,jau);gl.uniform1f(u.uDem,st==='couloirs'&&!M.encre?M.a*M.R*1.02:0);gl.uniform1i(u.uNP,S.feuxP||0);gl.uniform1f(u.uCr,.24);gl.uniform1f(u.uMet,(M.habit||'').startsWith('metro')?1:0);gl.uniform2i(u.uPav,100+this.D.ts.paves,100+this.D.ts.rond);{const v=[44,54,98],m=(M.amb[0]+M.amb[1]+M.amb[2])/3,cl=Math.min(1.12,Math.pow(m/65.3,.5))*(S.noir?.62:1);gl.uniform3fv(u.uTeinte,M.amb.map((a,i)=>st==='envers'?1:Math.pow(a/m/(v[i]/65.3),.75)*cl));}gl.uniform1f(u.uK,k);gl.uniform1f(u.uR,M.R);gl.uniform1f(u.uT,S.t%1000);gl.uniform1f(u.uMiroir,mi?1:0);
       gl.uniform3fv(u.uBrume,(S.brume||M.brume).map(v=>v/255));gl.uniform3fv(u.uAmb,M.amb.map(v=>S.nu?.5+.35*v/255:v/255*(S.noir?.62:1)));gl.uniform3fv(u.uLampe,M.lampe.map(v=>v/255));gl.uniform3fv(u.uLune,(M.sol||[.5,.6,.95]).map(v=>v*M.lune));
       const mo=S.reflets?S.mouille:[0,0,0];gl.uniform4f(u.uDens,S.noir?.05:S.fenetres,mo[0],mo[1],mo[2]);gl.uniform2f(u.uTaille,fb.w,fb.h);gl.uniform1f(u.uStyle,st==='envers'||M.encre?2:st==='couloirs'?1:0);gl.uniform1f(u.uPortee,S.portee||M.portee);gl.uniform1f(u.uPluie,S.pluie?1:0);{const x=M.P.rot[1];gl.uniform4f(u.uRue,x[0],x[3],Ck(k,M.a),Sk(k,M.a));}{const h=M.habit||'',me=h.startsWith('metro'),ts=this.D.ts,ta=st==='couloirs'?Sk(k,M.a)/Ck(k,M.a):0,K=ta/U,[so,pl]=me?['quai','voute']:h==='appart'?['parquet','moulure']:['moquette','plafond'];
         gl.uniform4f(u.uJoint,me&&M.p===3?ta/8:0,100+ts[so],100+ts[pl],ta&&M.p===4?Math.max(1,Math.round(K/1.28))*.5/ta:0);}gl.uniform1f(u.uBloc,Math.max(1,Math.round(Math.min(fb.w,fb.h)/256)));
