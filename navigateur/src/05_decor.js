@@ -186,7 +186,7 @@ class Decor{
     const ha=this.M.habit||'',me=ha.startsWith('metro'),ap=ha==='appart',x=this.tx,d2=ha==='metro2'?'2':'',T=me?{...x,papier:x['carreaux'+d2],close:x['mclose'+d2],tache:x.mtache,verte:x['mverte'+d2],battant:x['mbat'+d2],jaune2:x['mjaune'+d2]}:ap?{...x,papier:x.salon,close:x.sclose,verte:x.sverte}:x,S=me?{...this.ts,moquette:this.ts.quai,plafond:this.ts.voute}:ap?{...this.ts,moquette:this.ts.parquet,plafond:this.ts.moulure}:this.ts,M=this.M,k=this.k,U=M.U;
     // un tableau au milieu d'un pan de mur : affiches du métro, portraits et meubles de l'appartement
     const pan=(nom,t,l,h0,h1,ep,co)=>{for(const c of [0,1])this.lot(nom+'_'+c,(B,m)=>{const w=m(c),u=this.L/2,a=c?1:0;if(ep){B.mat(T.blanc,K_UNI,co);w.boite(u-l/2,u+l/2,0,ep-.005,h0,h1);}B.mat(t);w.face(u-l/2,u+l/2,h0,h1,ep||.02,[[a,1],[1-a,1],[1-a,0],[a,0]]);});};
-    if(me)for(let i=0;i<6;i++)for(const v of ['','x'])pan(`aff${v}${i}`,x[`aff${v}${i}`],1.3,.72,2.32,.05,[60,50,40]);
+    if(me)for(let i=0;i<6;i++)for(const v of ['','x'])pan(`aff${v}${i}`,M.encre&&x[`aff${v}${i}e`]||x[`aff${v}${i}`],1.3,.72,2.32,.05,[60,50,40]);
     if(ap){for(let i=0;i<4;i++)pan('por'+i,x['por'+i],.86,1.12,2.2,.06,[96,64,24]);pan('bib',x.livres,1.7,0,2.3,.3,[70,46,32]);pan('fen',x.fenetre,1.5,.7,2.5,.04,[226,216,194]);pan('fenj',x.fenetrej,1.5,.7,2.5,.04,[226,216,194]);
       this.lot('table',B=>{const O=I3();B.mat(T.blanc,K_UNI,[92,58,36]);this.tour(B,O,8,0,.06,.34,.28);this.tour(B,O,8,.06,.7,.07,.06);B.mat(T.blanc,K_UNI,[104,66,40]);this.tour(B,O,12,.7,.76,.62,.62,undefined,1);B.mat(T.blanc,K_UNI,[176,168,150]);this.tour(B,O,12,.762,.765,.4,.4,undefined,1);});
       // une embrasure entre deux pièces, posée au milieu du bord 0 : deux montants, un linteau
