@@ -80,17 +80,20 @@ class Jeu{
     const d=dist(M.k,av,col3(q.P,2))*M.R;this.parcouru=(this.parcouru||0)+d;this.mv+=d*2.1;const pp=Math.floor(this.mv/Math.PI);if(pp!==this.pp){this.pp=pp;if(d>.01)this.ev('pas',{court,c});}this.va=d/dt;
     this.nouvelle=this.passe(q);if(!this.nouvelle&&(this.nrm=(this.nrm||0)+1)%30===0)q.P=norme(M.k,q.P);this.P=q.P;}
   // --- visibilité : on suit les ouvertures entre pâtés de maisons, de carrefour en carrefour ------------
+  // Jusqu'où dessiner : tant qu'une maison de 10 m fait au moins deux ou trois points à l'écran. Vue à la distance d, elle fait 10/(R·sinh(d/R)) radians :
+  // en géométrie hyperbolique, au-delà, il y a une foule de carrefours et rien à voir. « cote » : jusqu'où ajouter les carrefours voisins de ceux qu'on voit ; « pres » : tout ce qui nous entoure.
+  bornes(){const M=this.M;return M.bornes||(M.bornes=M.k<0?[Math.min(M.portee,M.R*Math.asinh(10/(M.R*.009))),Math.min(95,2*M.R),Math.min(52,2*M.R)]:[M.portee,95,52]);}
   visibles(tout){
     const M=this.M,k=M.k,o=[],vu=new Map(),iP=inv3(k,this.P),pj=col3(this.P,2),met=c=>{if(!vu.has(c.cle)){c.dv=dist(k,pj,col3(c.rel,2));vu.set(c.cle,c);o.push(c);}};
     if(k>0||tout){for(const c of this.vus_)met(c);o.sort((a,b)=>a.dv-b.dv);return o;}
     if(!this.ouv){const g=mul3(M.P.rot[0],avance(k,M.a));const s=M.s*1.25;this.ouv=[col3(mul3(g,droite(k,-s)),2),col3(mul3(g,droite(k,s)),2)];this.ouvM=M;}
     if(this.ouvM!==M){this.ouv=null;return this.visibles(tout);}
-    const D=M.portee*M.U,pile=[[this.ici,-1,0,Math.PI,0]];met(this.ici);const direct=this.direct=new Set([this.ici.cle]);
+    const [vue,cote,pres]=this.REG||this.bornes(),D=vue*M.U,pile=[[this.ici,-1,0,Math.PI,0]];met(this.ici);const direct=this.direct=new Set([this.ici.cle]);
     while(pile.length){const [c,de,mi,la,n]=pile.pop();const R=mul3(iP,c.rel);
       for(let e=0;e<M.p;e++){if(e===de||!this.ouvert(c,e))continue;const E=mul3(R,M.P.rot[e]),A=app3(E,this.ouv[0]),B=app3(E,this.ouv[1]);let a=Math.atan2(A[0],-A[1]),b=Math.atan2(B[0],-B[1]);
         let lo,hi;if(n===0){const w=((b-a)%6.283185307+6.283185307)%6.283185307;lo=a;hi=a+(w>Math.PI+.2?6.2831853:w);if(w>Math.PI+.2){lo=a;hi=a+6.28;}}else{lo=mi+ecart(a-mi);hi=mi+ecart(b-mi);if(lo>hi){const t=lo;lo=hi;hi=t;}lo=Math.max(lo,mi-la);hi=Math.min(hi,mi+la);if(hi-lo<1e-5)continue;}
         const v=this.voisin(c,e);const d=dist(k,pj,col3(v.rel,2));if(d>D||n>26)continue;v.dv=d;met(v);direct.add(v.cle);const re=0;const f=M.P.calage(M.P.va(c.a,e),v.a);pile.push([v,f,(lo+hi)/2,(hi-lo)/2,n+1]);}}
-    if(!this.passages){const L=o.slice(),r=95*M.U;for(const c of L)if(c.dv<r)for(let e=0;e<M.p;e++){const v=this.voisin(c,e);if(!v.dvn){}met(v);}for(const c of this.vus_)if(dist(k,pj,col3(c.rel,2))<52*M.U)met(c);}
+    if(!this.passages){const L=o.slice(),r=cote*M.U;for(const c of L)if(c.dv<r)for(let e=0;e<M.p;e++){const v=this.voisin(c,e);if(!v.dvn){}met(v);}for(const c of this.vus_)if(dist(k,pj,col3(c.rel,2))<pres*M.U)met(c);}
     o.sort((a,b)=>a.dv-b.dv);return o;}
   aVue(o){const c=o.c&&this.vus_.carte.get(o.c.cle);return !!(c&&this.direct&&this.direct.has(c.cle));}   // son carrefour est-il dans le champ, au moins en partie ? (pour ne pas le faire surgir ou disparaître sous les yeux)
   voit(o,max){return !!o.c&&o.d<max&&this.degage(this.ici,col3(this.P,2),app3(inv3(this.M.k,this.ici.rel),col3(o.m,2)));}
@@ -179,7 +182,7 @@ class Jeu{
   lance(i,def){                                                                            // i : numéro de nuit ; 'fin' : tournée sans fin ; 'libre' : exploration
     const N=this.N=i==='libre'?{m:def.nom,o:[],t:['','']}:i==='fin'?this.tournee():i==='defi'?this.leDefi(def):NUITS[i];this.i=i;this.rg=typeof i==='number'?i*7919+17:i==='defi'?hache(def,3)&0x7fffffff:Math.floor(this.t*977)+this.cp*31+5;this.trouvees=null;this.absent=0;this.jokers=3;this.raison='';this.chasse=!!(N.h&&!N.h.vient||N.o.some(o=>o.h&&!o.h.vient||o.t==='quai'&&!o.calme));this.table=null;this.posee=0;
     // ce que valent les lettres en bas de l'écran : des lettres de rechange pendant une livraison, les lettres déjà retrouvées pendant une recherche, rien sinon
-    this.vies=!this.chasse?null:N.o.some(o=>o.t==='trouve')?'trouve':N.o.some(o=>o.t==='livre'&&!o.rouge||o.t==='quai'&&!o.calme&&!o.inv)?'joker':null;this.graine=i==='fin'||i==='defi'?this.rg%1000+3:1;this.etape=-1;this.fini=null;this.homme=this.guide=this.chat=null;this.poches=0;this.parcouru=0;this.duree=0;this.message=null;this.fondu=1;this.allumes=new Set();this.traces=[];this.noir=N.noir;this.rallume=null;this.rdv=null;this.buts=[];this.but=null;this.o=null;this.file=null;this.essDit=0;this.attend=null;this.pliage=this.leve=0;this.plSens=1;this.plVite=0;this.double=this.tour=this.longe=this.jaune=this.verte=null;this.fleche=0;this.delai=0;this.invite=null;this.papierDit=0;this.rare=null;this.rareT=typeof i==='number'&&i>1&&alea(this.sel||0,i,77)<.4?20+45*alea(this.sel||0,i,78):0;this.ballon=0;this.mort=0;
+    this.vies=!this.chasse?null:N.o.some(o=>o.t==='trouve')?'trouve':N.o.some(o=>o.t==='livre'&&!o.rouge||o.t==='quai'&&!o.calme&&!o.inv)?'joker':null;this.graine=i==='fin'||i==='defi'?this.rg%1000+3:1;this.etape=-1;this.fini=null;this.homme=this.guide=this.chat=null;this.poches=0;this.parcouru=0;this.duree=0;this.message=null;this.fondu=1;this.allumes=new Set();this.traces=[];this.noir=N.noir;this.rallume=null;this.rdv=null;this.buts=[];this.but=null;this.o=null;this.file=null;this.essDit=0;this.attend=null;this.pliage=this.leve=0;this.plSens=1;this.plVite=0;this.double=this.tour=this.longe=this.jaune=this.verte=null;this.fleche=0;this.delai=0;this.invite=null;this.papierDit=0;this.rare=this.rareG=null;this.rareN=this.rareV=this.rareR=0;this.rareT=typeof i==='number'&&i>1?6+16*alea(this.sel||0,i,78):0;this.ballon=0;this.mort=0;
     this.monde(N.m,i==='libre'?def.def:null);this.D=this.decorDe();this.debut=this.sauvePos();if(i!=='libre')this.suivant();return this;}
   decorDe(){const n=this.nom+'|'+this.M.p+'|'+this.M.q+'|'+this.M.R;const c=Jeu.cacheD||(Jeu.cacheD=new Map());if(!c.has(n)){if(c.size>5)c.clear();c.set(n,new Decor(this.M,Jeu.tx,Jeu.ts));}return c.get(n);}
   tournee(){const c=this.cp=(this.cp||0)+1,m=['ville','six','ruche','sept','ballon','etoile','planete','ville','infini','globe','caillou','ailleurs'][(c-1)%12],n=Math.min(6,2+(c>>1));return {m,n,t:[`${T.tournee[0]} ${c}`,`${T.tournee[1]} ${c}`],c:(m==='ville'?T.tourneeC:T.tourneeM).map(s=>s.replace('%n',n)),f:T.tourneeF,h:c>1&&MONDES[m].p*0===0&&new Pavage(MONDES[m].p,MONDES[m].q).k<=0?{d:3}:null,o:[{t:'livre',n,d:[1,m==='sept'||m==='ballon'||m==='ruche'?4:m==='caillou'?1:3],fleche:c<4?1:0},{t:'rentre',fleche:1}]};}
@@ -193,7 +196,7 @@ class Jeu{
     if(o.t==='quai')this.entreQuai(o);
     if(this.M.style==='couloirs'&&!this.passages){this.labyrinthe();this.debut=this.sauvePos();}
     const h=o.h||(this.etape===0||o.m?this.N.h:null);if(h){this.poseHomme(h.d);if(this.homme){this.homme.att=h.vient?6:o.t==='trouve'?14:4;this.homme.vient=h.vient;}}else if(o.m){this.homme=null;this.absent=0;}
-    if(o.m&&o.m!==M0)this.rare=null;if(this.passages&&!this.quai&&o.m&&o.m!==M0&&this.i!==8){this.rareT=typeof this.i==='number'&&alea(this.sel||0,this.i,79)<.6?3+9*alea(this.sel||0,this.i,78):0;}   // dedans, un tirage à part ; pas dans la livraison du chat noir, où il a déjà son rôle
+    if(o.m&&o.m!==M0)this.rare=null;if(this.passages&&!this.quai&&o.m&&o.m!==M0&&typeof this.i==='number')this.rareT=this.i===8||this.rareV&&alea(this.sel||0,this.i,79)<.5?0:2+5*alea(this.sel||0,this.i,77);   // dedans, un tirage à part : à coup sûr s'il ne s'est rien passé dehors, une fois sur deux sinon ; pas dans la livraison du chat noir, où il a déjà son rôle
     const g=o.t;this.fleche=o.fleche;this.delai=o.temps||0;
     if(g==='tour'){this.tour={b:this.M.P.cleBloc(this.home.a,0),n:0,q:this.M.q,faux:false,zone:true};this.dis('t0',6);}
     if(g==='livre'){for(const b of this.tireBalcons(o.n,o.d))this.buts.push(b);if(this.nom==='sept')this.dis('zigzag',7);if(this.nom==='ballon')this.dis('sphere',6);}
@@ -256,22 +259,29 @@ class Jeu{
     const o=ou(),pres=o&&o.d<15;if(av>3&&this.vague<=3&&o&&!pres)this.ev('toc',o);if(this.vague>0||pres)return;
     const max=Math.max(50,100-12*this.sauts),l=[];for(const x of this.chem.values())if(x.n>0&&x.c.cle!==b.cle&&x.c.cle!==this.cles.maison)for(let j=0;j<this.M.p;j++){const p=this.point(this.porte(x.c,j,0,'jaune')),d=p?this.loin(p):999;if(d>28&&d<max)l.push([x.c,j]);}
     if(!l.length){this.vague=2;return;}if(o)this.ev('claque',o);this.poseJaune(...l[Math.floor(this.al()*l.length)]);this.vague=ERRE;this.sauts++;this.toc=1.3;this.dis('jauneB',3);}
-  // --- événements rares : au plus un par lieu, jamais un humain, et rien ne les explique.
+  // --- événements rares : à peu près un par livraison, deux au plus (un dehors, un dedans), jamais un humain, et rien ne les explique.
   // Dans les rues : un réverbère qui s'éteint quand on passe dessous, un téléphone qui sonne quelque part, un chat assis sous une lampe.
   // Dans les couloirs et l'appartement : le chat seulement. Toutes les lumières clignotent, tout devient noir, et quand elles reviennent il n'est plus là. Dans le métro, jamais : une bizarrerie y veut dire quelque chose.
-  fRare(dt){const M=this.M,o=this.o,h=this.homme,k=M.k,C=!!this.passages,danger=!!h&&(h.et!=='erre'||h.vient||h.d<(C?14:30));let r=this.rare;if(C?!!this.quai||M.encre||(M.habit||'').startsWith('metro'):M.style!=='ville'||M.jour||this.noir){this.rare=null;return;}
-    if(!r){if(!(this.rareT>0)||danger||!(C?['sortie','trouve','cherche','salon']:['livre','rentre','tour','station','entre','longe']).includes(o.t))return;if((this.rareT-=dt)>0)return;
-      const al=n=>alea(this.sel||0,this.i,80+n+(C?10:0)+(this.rareN=(this.rareN||0)+1)*20),G=C?['chat']:['lampe','tel','chat'].filter(g=>!(this.vuR||[]).includes(g)&&!(g==='chat'&&this.chat)),g=(G.length?G:['lampe','tel'])[Math.floor(al(0)*(G.length||2))],cache=x=>!(this.direct&&this.direct.has(x.c.cle)),nu=x=>x.n>0&&!this.decor(x.c).centre&&this.vacille(x.c)===null&&!this.buts.some(b=>b.cle===x.c.cle);
-      const l=[...this.chem.values()].filter(x=>nu(x)&&(g==='lampe'?x.n===1:g==='tel'?x.n>=1&&x.n<=2:x.n>=(C?1:2)&&x.n<=3&&cache(x)));if(!l.length){this.rareT=C?1.5:4;return;}
-      const c=l[Math.floor(al(1)*l.length)].c,j=Math.floor(al(2)*M.p);r=this.rare={g,t:0,s:0,vu:0,...this.porte(c,j,0,'rare')};if(g==='chat'){r.P=mul3(M.P.rot[j],avance(k,(C?.35:.9)*M.U));r.p=col3(r.P,2);}if(!C)this.ev('rare',g);return;}
-    r.t+=dt;const p=this.point(r),d=p?this.loin(p):999,c=this.vus_.carte.get(r.cle),fin=()=>{this.rare=null;this.rareT=0;},relais=()=>this.ev('relais',{d,a:p?direction(k,this.P,p):0}),vue=c&&this.direct&&this.direct.has(r.cle);
-    if(C&&!r.off&&!vue&&r.t>14){this.rare=null;this.rareT=1;return;}                       // personne n'est passé par là : il attend ailleurs
-    if(danger&&!r.off){if(!vue||d<3.2){this.rare=null;this.rareT=6;return;}r.t-=dt;r.vu=0;}   // seulement quand on est tranquille : poursuivi, rien ne se produit, et le chat s'en va dès qu'on ne le regarde plus
-    if(d>140||r.t>150){fin();return;}
-    if(r.g==='lampe'){const e=d<11;if(e!==!!r.off&&(e||d>15)&&!(danger&&e)){r.off=e;relais();if(!e)fin();}}
-    else if(r.g==='tel'){if(d<9||r.t>45){fin();return;}if((r.s-=dt)<=0&&!danger){r.s=4.2;this.ev('tel',{d,a:direction(k,this.P,p)});}}
+  // Ils sont posés sur le chemin du joueur ; un événement passé inaperçu ne compte pas, il recommence ailleurs. Rien tant que l'homme nous cherche ou se tient tout près.
+  chemin_(){const b=this.but,cl=b&&(b.etre?b.etre.a.cle:b.cle);let x=cl===undefined||cl===null?null:this.chem.get(cl);const l=[];while(x&&x.n>0){l.unshift(x.c.cle);x=this.chem.get(x.vers.cle);}return l;}
+  fRare(dt){const M=this.M,o=this.o,h=this.homme,k=M.k,C=!!this.passages,danger=!!h&&!!h.c&&(h.et!=='erre'||h.vient||h.d<14);let r=this.rare;if(C?!!this.quai||M.encre||(M.habit||'').startsWith('metro'):M.style!=='ville'||this.nom==='matin'){this.rare=null;return;}
+    const seul=M.jour||this.noir;                                                          // de jour ou dans le noir, il ne reste que le téléphone
+    if(!this.rareG){const L=['lampe','tel','chat'].filter(g=>!(this.vuR||[]).includes(g)),l=L.length?L:['lampe','tel','chat'];this.rareG=l[Math.floor(alea(this.sel||0,this.i,76)*l.length)];if(this.rareG==='chat'&&!C&&!seul&&this.rareT>0)this.rareT=.001;}   // chacun son tour ; le chat, lui, est déjà assis là quand la livraison commence
+    if(!r){if(!(this.rareT>0)||danger||!(C?['sortie','trouve','cherche','salon']:['livre','rentre','tour','station','entre','longe','lampes','immeuble','suis']).includes(o.t))return;if((this.rareT-=dt)>0)return;
+      const N=this.rareN=(this.rareN||0)+1,al=n=>alea(this.sel||0,this.i,80+n+N*10),pref=this.rareG,
+        g=C?'chat':seul?'tel':this.rareR>24?'tel':this.rareR>12&&pref!=='tel'?(N&1?'lampe':'chat'):pref==='chat'&&this.chat?'lampe':pref,R=this.chemin_(),nu=x=>x.n>0&&!this.decor(x.c).centre&&this.vacille(x.c)===null&&!(C&&this.buts.some(b=>b.cle===x.c.cle)),loin=x=>this.duree<.3||!(this.direct&&this.direct.has(x.c.cle))||!C&&this.loin(col3(x.c.rel,2))>44;
+      let l=[...this.chem.values()].filter(x=>g==='tel'?x.n>=1&&x.n<=2:nu(x)&&(g==='lampe'?x.n<=2:x.n<=3&&loin(x)));if(g!=='tel'){const m=l.filter(x=>R.includes(x.c.cle));if(m.length)l=m;else if(R.length&&this.rareR<12)l=[];}
+      if(!l.length){this.rareT=C?.4:1;this.rareR++;return;}
+      const c=l[Math.floor(al(1)*l.length)].c,j=Math.floor(al(2)*M.p);r=this.rare={g,t:0,s:0,vu:0,...this.porte(c,j,0,'rare')};if(g==='chat'){r.P=mul3(M.P.rot[j],avance(k,(C?.35:.9)*M.U));r.p=col3(r.P,2);}return;}
+    r.t+=dt;const p=this.point(r),d=p?this.loin(p):999,c=this.vus_.carte.get(r.cle),relais=()=>this.ev('relais',{d,a:p?direction(k,this.P,p):0}),vue=c&&this.direct&&this.direct.has(r.cle);
+    const percu=()=>{if(!r.percu){r.percu=1;this.rareV++;if(!C)this.ev('rare',r.g);}},fin=()=>{this.rare=null;if(r.percu)this.rareT=0;else{this.rareT=C?.4:1.5;this.rareR++;}};
+    if(!r.off&&!vue&&!r.percu&&r.g!=='tel'&&r.t>(C?6:12)){fin();return;}                     // personne n'est passé par là : il attend ailleurs
+    if(danger&&!r.off){if(!vue||d<3.2){fin();return;}r.t-=dt;r.vu=0;}                      // poursuivi : rien ne se produit, et le chat s'en va dès qu'on ne le regarde plus
+    if(d>140||r.t>90){fin();return;}
+    if(r.g==='lampe'){const e=d<11;if(e!==!!r.off&&(e||d>15)&&!(danger&&e)){r.off=e;relais();if(e)percu();else fin();}}
+    else if(r.g==='tel'){if(r.t>4||d<9&&r.n){fin();return;}if((r.s-=dt)<=0&&!danger&&(r.n||0)<2){r.s=2.5;r.n=(r.n||0)+1;this.ev('tel',{d,a:direction(k,this.P,p)});percu();}}   // deux coups, pas plus : ce n'est pas pour nous
     else if(r.off){const a=r.e||0,e=r.e=a+dt,x=t=>a<=t&&e>t;if(!C){if(e>=.9){relais();fin();}}else{if(x(.36))relais();if(x(.82))this.ev('coupure');if(x(2.1))this.ev('courant');if(e>=2.6)fin();}}
-    else{if(vue&&Math.abs(direction(k,this.P,p))<.6&&this.degage(this.ici,col3(this.P,2),app3(inv3(k,this.ici.rel),p)))r.vu+=dt;if(!danger&&(d<(C?3.2:10)||C&&r.vu>1.3&&d<16)){r.off=1;r.noir=C?.9:.3;relais();}}   // il faut l'avoir vu ; il disparaît une fois le noir venu
+    else{const regarde=vue&&Math.abs(direction(k,this.P,p))<.6&&this.degage(this.ici,col3(this.P,2),app3(inv3(k,this.ici.rel),p));if(regarde&&d<(C?16:36))r.vu+=dt;if(!C&&r.vu>.8)percu();if(!danger&&(d<(C?3.2:10)||C&&r.vu>1.3)&&(r.vu>.25||d<3.2)){r.off=1;percu();r.noir=C?.9:.3;relais();}}   // il faut l'avoir vu ; il disparaît une fois le noir venu
     if(this.rare)this.rare.m=c&&r.P&&!(r.off&&r.e>r.noir)?mul3(this.rel(r)||I3(),r.P):null;}
   // Coupure générale : 0 tout est allumé, 1 noir complet. Deux ratés, 1,3 s de noir, un dernier raté au retour : jamais plus de trois éclats par seconde.
   panne(doux){const r=this.rare;if(!r||!r.off||!this.passages)return 0;const e=r.e||0;if(e>.82&&e<2.1)return 1;if(doux)return e<=.82?Math.max(0,(e-.4)/.42):Math.max(0,1-(e-2.1)/.4);return e<.11||e>.36&&e<.52||e>2.24&&e<2.36?.8:0;}

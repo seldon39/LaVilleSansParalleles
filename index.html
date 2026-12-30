@@ -839,7 +839,9 @@ class Rendu{
     // instances groupées par maillage
     const G=new Map(),aj=(n,m,t,l)=>{let g=G.get(n);if(!g)G.set(n,g=[]);g.push([m,t,l]);};
     const rot=M.P.rot.map(lift),st=M.style,hl=st==='couloirs'?2.7:st==='jardin'?3.1:5,porteeL=Math.min(M.a*M.R*1.02,16)*(M.habit==='appart'?1.75:M.habit?1.18:st==='couloirs'?1.02:1);
-    for(const c of S.vis){const t=lift(c.rel),d=c.dv,on=S.lampe(c),L=[on,0,porteeL,0],x=S.decor(c);
+    // hors du champ : un carrefour de rayon rv vu à la distance d occupe un angle asin(S(rv)/S(d)) de part et d'autre de sa direction ; le champ s'élargit quand on lève ou baisse les yeux
+    const den=cp-ty*Math.abs(sp),az=den>.05?Math.atan(ty*asp/den)+.03:9,Sr=k<=0&&!S.roulis&&M.P.rv<9?Sk(k,M.P.rv):0,hors=c=>{if(!Sr||az>3)return false;const q=Sr/Sk(k,c.dv);return q<1&&Math.abs(direction(k,S.P,col3(c.rel,2)))>az+Math.asin(q);};
+    for(const c of S.vis){if(hors(c))continue;const t=lift(c.rel),d=c.dv,on=S.lampe(c),L=[on,0,porteeL,0],x=S.decor(c);
       if(st==='couloirs'){for(let j=0;j<M.p;j++){const m=mul4(t,rot[j]);if(!S.nu)aj('mai',m,[...(S.teinte?S.teinte(c):[1,1,1]),.3],L);aj('sol',m,[M.P.rot[j][0],M.P.rot[j][1],1,x.g],L);const f=S.ferme(c,j);if(f)aj(f,m,[1,1,1,.4],L);}continue;}
       const pres=d<S.lod;if(!x.centre){aj('lanterne',t,[1,1,1,x.g],L);}else aj(x.centre==='metro'?'bouche':'horloge',t,[1,1,1,.5],[0,0,1,0]);
       for(let j=0;j<M.p;j++){const m=mul4(t,rot[j]),q=x.coins[j];if(S.nu){aj('sol',m,[1,1,1,.5],L);aj('plat',m,[...q.teinte,q.g],L);continue;}aj(`mai${q.s}${q.e}${pres?0:1}`,m,[...q.teinte,q.g],L);{const R=M.P.rot[j],e=1/(TREMIE.a*U);if(x.centre==='metro')aj(pres?'sol':'sol1',m,[R[0]*e,R[1]*e,1,.5],[on,0,porteeL,1]);else aj(pres?'sol':'sol1',m,[1,1,1,.5],L);}if(pres){if(!x.centre)aj('fils',m,[1,1,1,0],L);if(q.obj>=0)aj('objet'+q.obj,m,[...(M.feuilles?[1.5,.9,.4]:[1,1,1]),q.g],L);}}}
@@ -1099,17 +1101,20 @@ class Jeu{
     const d=dist(M.k,av,col3(q.P,2))*M.R;this.parcouru=(this.parcouru||0)+d;this.mv+=d*2.1;const pp=Math.floor(this.mv/Math.PI);if(pp!==this.pp){this.pp=pp;if(d>.01)this.ev('pas',{court,c});}this.va=d/dt;
     this.nouvelle=this.passe(q);if(!this.nouvelle&&(this.nrm=(this.nrm||0)+1)%30===0)q.P=norme(M.k,q.P);this.P=q.P;}
   // --- visibilité : on suit les ouvertures entre pâtés de maisons, de carrefour en carrefour ------------
+  // Jusqu'où dessiner : tant qu'une maison de 10 m fait au moins deux ou trois points à l'écran. Vue à la distance d, elle fait 10/(R·sinh(d/R)) radians :
+  // en géométrie hyperbolique, au-delà, il y a une foule de carrefours et rien à voir. « cote » : jusqu'où ajouter les carrefours voisins de ceux qu'on voit ; « pres » : tout ce qui nous entoure.
+  bornes(){const M=this.M;return M.bornes||(M.bornes=M.k<0?[Math.min(M.portee,M.R*Math.asinh(10/(M.R*.009))),Math.min(95,2*M.R),Math.min(52,2*M.R)]:[M.portee,95,52]);}
   visibles(tout){
     const M=this.M,k=M.k,o=[],vu=new Map(),iP=inv3(k,this.P),pj=col3(this.P,2),met=c=>{if(!vu.has(c.cle)){c.dv=dist(k,pj,col3(c.rel,2));vu.set(c.cle,c);o.push(c);}};
     if(k>0||tout){for(const c of this.vus_)met(c);o.sort((a,b)=>a.dv-b.dv);return o;}
     if(!this.ouv){const g=mul3(M.P.rot[0],avance(k,M.a));const s=M.s*1.25;this.ouv=[col3(mul3(g,droite(k,-s)),2),col3(mul3(g,droite(k,s)),2)];this.ouvM=M;}
     if(this.ouvM!==M){this.ouv=null;return this.visibles(tout);}
-    const D=M.portee*M.U,pile=[[this.ici,-1,0,Math.PI,0]];met(this.ici);const direct=this.direct=new Set([this.ici.cle]);
+    const [vue,cote,pres]=this.REG||this.bornes(),D=vue*M.U,pile=[[this.ici,-1,0,Math.PI,0]];met(this.ici);const direct=this.direct=new Set([this.ici.cle]);
     while(pile.length){const [c,de,mi,la,n]=pile.pop();const R=mul3(iP,c.rel);
       for(let e=0;e<M.p;e++){if(e===de||!this.ouvert(c,e))continue;const E=mul3(R,M.P.rot[e]),A=app3(E,this.ouv[0]),B=app3(E,this.ouv[1]);let a=Math.atan2(A[0],-A[1]),b=Math.atan2(B[0],-B[1]);
         let lo,hi;if(n===0){const w=((b-a)%6.283185307+6.283185307)%6.283185307;lo=a;hi=a+(w>Math.PI+.2?6.2831853:w);if(w>Math.PI+.2){lo=a;hi=a+6.28;}}else{lo=mi+ecart(a-mi);hi=mi+ecart(b-mi);if(lo>hi){const t=lo;lo=hi;hi=t;}lo=Math.max(lo,mi-la);hi=Math.min(hi,mi+la);if(hi-lo<1e-5)continue;}
         const v=this.voisin(c,e);const d=dist(k,pj,col3(v.rel,2));if(d>D||n>26)continue;v.dv=d;met(v);direct.add(v.cle);const re=0;const f=M.P.calage(M.P.va(c.a,e),v.a);pile.push([v,f,(lo+hi)/2,(hi-lo)/2,n+1]);}}
-    if(!this.passages){const L=o.slice(),r=95*M.U;for(const c of L)if(c.dv<r)for(let e=0;e<M.p;e++){const v=this.voisin(c,e);if(!v.dvn){}met(v);}for(const c of this.vus_)if(dist(k,pj,col3(c.rel,2))<52*M.U)met(c);}
+    if(!this.passages){const L=o.slice(),r=cote*M.U;for(const c of L)if(c.dv<r)for(let e=0;e<M.p;e++){const v=this.voisin(c,e);if(!v.dvn){}met(v);}for(const c of this.vus_)if(dist(k,pj,col3(c.rel,2))<pres*M.U)met(c);}
     o.sort((a,b)=>a.dv-b.dv);return o;}
   aVue(o){const c=o.c&&this.vus_.carte.get(o.c.cle);return !!(c&&this.direct&&this.direct.has(c.cle));}   // son carrefour est-il dans le champ, au moins en partie ? (pour ne pas le faire surgir ou disparaître sous les yeux)
   voit(o,max){return !!o.c&&o.d<max&&this.degage(this.ici,col3(this.P,2),app3(inv3(this.M.k,this.ici.rel),col3(o.m,2)));}
@@ -1198,7 +1203,7 @@ class Jeu{
   lance(i,def){                                                                            // i : numéro de nuit ; 'fin' : tournée sans fin ; 'libre' : exploration
     const N=this.N=i==='libre'?{m:def.nom,o:[],t:['','']}:i==='fin'?this.tournee():i==='defi'?this.leDefi(def):NUITS[i];this.i=i;this.rg=typeof i==='number'?i*7919+17:i==='defi'?hache(def,3)&0x7fffffff:Math.floor(this.t*977)+this.cp*31+5;this.trouvees=null;this.absent=0;this.jokers=3;this.raison='';this.chasse=!!(N.h&&!N.h.vient||N.o.some(o=>o.h&&!o.h.vient||o.t==='quai'&&!o.calme));this.table=null;this.posee=0;
     // ce que valent les lettres en bas de l'écran : des lettres de rechange pendant une livraison, les lettres déjà retrouvées pendant une recherche, rien sinon
-    this.vies=!this.chasse?null:N.o.some(o=>o.t==='trouve')?'trouve':N.o.some(o=>o.t==='livre'&&!o.rouge||o.t==='quai'&&!o.calme&&!o.inv)?'joker':null;this.graine=i==='fin'||i==='defi'?this.rg%1000+3:1;this.etape=-1;this.fini=null;this.homme=this.guide=this.chat=null;this.poches=0;this.parcouru=0;this.duree=0;this.message=null;this.fondu=1;this.allumes=new Set();this.traces=[];this.noir=N.noir;this.rallume=null;this.rdv=null;this.buts=[];this.but=null;this.o=null;this.file=null;this.essDit=0;this.attend=null;this.pliage=this.leve=0;this.plSens=1;this.plVite=0;this.double=this.tour=this.longe=this.jaune=this.verte=null;this.fleche=0;this.delai=0;this.invite=null;this.papierDit=0;this.rare=null;this.rareT=typeof i==='number'&&i>1&&alea(this.sel||0,i,77)<.4?20+45*alea(this.sel||0,i,78):0;this.ballon=0;this.mort=0;
+    this.vies=!this.chasse?null:N.o.some(o=>o.t==='trouve')?'trouve':N.o.some(o=>o.t==='livre'&&!o.rouge||o.t==='quai'&&!o.calme&&!o.inv)?'joker':null;this.graine=i==='fin'||i==='defi'?this.rg%1000+3:1;this.etape=-1;this.fini=null;this.homme=this.guide=this.chat=null;this.poches=0;this.parcouru=0;this.duree=0;this.message=null;this.fondu=1;this.allumes=new Set();this.traces=[];this.noir=N.noir;this.rallume=null;this.rdv=null;this.buts=[];this.but=null;this.o=null;this.file=null;this.essDit=0;this.attend=null;this.pliage=this.leve=0;this.plSens=1;this.plVite=0;this.double=this.tour=this.longe=this.jaune=this.verte=null;this.fleche=0;this.delai=0;this.invite=null;this.papierDit=0;this.rare=this.rareG=null;this.rareN=this.rareV=this.rareR=0;this.rareT=typeof i==='number'&&i>1?6+16*alea(this.sel||0,i,78):0;this.ballon=0;this.mort=0;
     this.monde(N.m,i==='libre'?def.def:null);this.D=this.decorDe();this.debut=this.sauvePos();if(i!=='libre')this.suivant();return this;}
   decorDe(){const n=this.nom+'|'+this.M.p+'|'+this.M.q+'|'+this.M.R;const c=Jeu.cacheD||(Jeu.cacheD=new Map());if(!c.has(n)){if(c.size>5)c.clear();c.set(n,new Decor(this.M,Jeu.tx,Jeu.ts));}return c.get(n);}
   tournee(){const c=this.cp=(this.cp||0)+1,m=['ville','six','ruche','sept','ballon','etoile','planete','ville','infini','globe','caillou','ailleurs'][(c-1)%12],n=Math.min(6,2+(c>>1));return {m,n,t:[`${T.tournee[0]} ${c}`,`${T.tournee[1]} ${c}`],c:(m==='ville'?T.tourneeC:T.tourneeM).map(s=>s.replace('%n',n)),f:T.tourneeF,h:c>1&&MONDES[m].p*0===0&&new Pavage(MONDES[m].p,MONDES[m].q).k<=0?{d:3}:null,o:[{t:'livre',n,d:[1,m==='sept'||m==='ballon'||m==='ruche'?4:m==='caillou'?1:3],fleche:c<4?1:0},{t:'rentre',fleche:1}]};}
@@ -1212,7 +1217,7 @@ class Jeu{
     if(o.t==='quai')this.entreQuai(o);
     if(this.M.style==='couloirs'&&!this.passages){this.labyrinthe();this.debut=this.sauvePos();}
     const h=o.h||(this.etape===0||o.m?this.N.h:null);if(h){this.poseHomme(h.d);if(this.homme){this.homme.att=h.vient?6:o.t==='trouve'?14:4;this.homme.vient=h.vient;}}else if(o.m){this.homme=null;this.absent=0;}
-    if(o.m&&o.m!==M0)this.rare=null;if(this.passages&&!this.quai&&o.m&&o.m!==M0&&this.i!==8){this.rareT=typeof this.i==='number'&&alea(this.sel||0,this.i,79)<.6?3+9*alea(this.sel||0,this.i,78):0;}   // dedans, un tirage à part ; pas dans la livraison du chat noir, où il a déjà son rôle
+    if(o.m&&o.m!==M0)this.rare=null;if(this.passages&&!this.quai&&o.m&&o.m!==M0&&typeof this.i==='number')this.rareT=this.i===8||this.rareV&&alea(this.sel||0,this.i,79)<.5?0:2+5*alea(this.sel||0,this.i,77);   // dedans, un tirage à part : à coup sûr s'il ne s'est rien passé dehors, une fois sur deux sinon ; pas dans la livraison du chat noir, où il a déjà son rôle
     const g=o.t;this.fleche=o.fleche;this.delai=o.temps||0;
     if(g==='tour'){this.tour={b:this.M.P.cleBloc(this.home.a,0),n:0,q:this.M.q,faux:false,zone:true};this.dis('t0',6);}
     if(g==='livre'){for(const b of this.tireBalcons(o.n,o.d))this.buts.push(b);if(this.nom==='sept')this.dis('zigzag',7);if(this.nom==='ballon')this.dis('sphere',6);}
@@ -1275,22 +1280,29 @@ class Jeu{
     const o=ou(),pres=o&&o.d<15;if(av>3&&this.vague<=3&&o&&!pres)this.ev('toc',o);if(this.vague>0||pres)return;
     const max=Math.max(50,100-12*this.sauts),l=[];for(const x of this.chem.values())if(x.n>0&&x.c.cle!==b.cle&&x.c.cle!==this.cles.maison)for(let j=0;j<this.M.p;j++){const p=this.point(this.porte(x.c,j,0,'jaune')),d=p?this.loin(p):999;if(d>28&&d<max)l.push([x.c,j]);}
     if(!l.length){this.vague=2;return;}if(o)this.ev('claque',o);this.poseJaune(...l[Math.floor(this.al()*l.length)]);this.vague=ERRE;this.sauts++;this.toc=1.3;this.dis('jauneB',3);}
-  // --- événements rares : au plus un par lieu, jamais un humain, et rien ne les explique.
+  // --- événements rares : à peu près un par livraison, deux au plus (un dehors, un dedans), jamais un humain, et rien ne les explique.
   // Dans les rues : un réverbère qui s'éteint quand on passe dessous, un téléphone qui sonne quelque part, un chat assis sous une lampe.
   // Dans les couloirs et l'appartement : le chat seulement. Toutes les lumières clignotent, tout devient noir, et quand elles reviennent il n'est plus là. Dans le métro, jamais : une bizarrerie y veut dire quelque chose.
-  fRare(dt){const M=this.M,o=this.o,h=this.homme,k=M.k,C=!!this.passages,danger=!!h&&(h.et!=='erre'||h.vient||h.d<(C?14:30));let r=this.rare;if(C?!!this.quai||M.encre||(M.habit||'').startsWith('metro'):M.style!=='ville'||M.jour||this.noir){this.rare=null;return;}
-    if(!r){if(!(this.rareT>0)||danger||!(C?['sortie','trouve','cherche','salon']:['livre','rentre','tour','station','entre','longe']).includes(o.t))return;if((this.rareT-=dt)>0)return;
-      const al=n=>alea(this.sel||0,this.i,80+n+(C?10:0)+(this.rareN=(this.rareN||0)+1)*20),G=C?['chat']:['lampe','tel','chat'].filter(g=>!(this.vuR||[]).includes(g)&&!(g==='chat'&&this.chat)),g=(G.length?G:['lampe','tel'])[Math.floor(al(0)*(G.length||2))],cache=x=>!(this.direct&&this.direct.has(x.c.cle)),nu=x=>x.n>0&&!this.decor(x.c).centre&&this.vacille(x.c)===null&&!this.buts.some(b=>b.cle===x.c.cle);
-      const l=[...this.chem.values()].filter(x=>nu(x)&&(g==='lampe'?x.n===1:g==='tel'?x.n>=1&&x.n<=2:x.n>=(C?1:2)&&x.n<=3&&cache(x)));if(!l.length){this.rareT=C?1.5:4;return;}
-      const c=l[Math.floor(al(1)*l.length)].c,j=Math.floor(al(2)*M.p);r=this.rare={g,t:0,s:0,vu:0,...this.porte(c,j,0,'rare')};if(g==='chat'){r.P=mul3(M.P.rot[j],avance(k,(C?.35:.9)*M.U));r.p=col3(r.P,2);}if(!C)this.ev('rare',g);return;}
-    r.t+=dt;const p=this.point(r),d=p?this.loin(p):999,c=this.vus_.carte.get(r.cle),fin=()=>{this.rare=null;this.rareT=0;},relais=()=>this.ev('relais',{d,a:p?direction(k,this.P,p):0}),vue=c&&this.direct&&this.direct.has(r.cle);
-    if(C&&!r.off&&!vue&&r.t>14){this.rare=null;this.rareT=1;return;}                       // personne n'est passé par là : il attend ailleurs
-    if(danger&&!r.off){if(!vue||d<3.2){this.rare=null;this.rareT=6;return;}r.t-=dt;r.vu=0;}   // seulement quand on est tranquille : poursuivi, rien ne se produit, et le chat s'en va dès qu'on ne le regarde plus
-    if(d>140||r.t>150){fin();return;}
-    if(r.g==='lampe'){const e=d<11;if(e!==!!r.off&&(e||d>15)&&!(danger&&e)){r.off=e;relais();if(!e)fin();}}
-    else if(r.g==='tel'){if(d<9||r.t>45){fin();return;}if((r.s-=dt)<=0&&!danger){r.s=4.2;this.ev('tel',{d,a:direction(k,this.P,p)});}}
+  // Ils sont posés sur le chemin du joueur ; un événement passé inaperçu ne compte pas, il recommence ailleurs. Rien tant que l'homme nous cherche ou se tient tout près.
+  chemin_(){const b=this.but,cl=b&&(b.etre?b.etre.a.cle:b.cle);let x=cl===undefined||cl===null?null:this.chem.get(cl);const l=[];while(x&&x.n>0){l.unshift(x.c.cle);x=this.chem.get(x.vers.cle);}return l;}
+  fRare(dt){const M=this.M,o=this.o,h=this.homme,k=M.k,C=!!this.passages,danger=!!h&&!!h.c&&(h.et!=='erre'||h.vient||h.d<14);let r=this.rare;if(C?!!this.quai||M.encre||(M.habit||'').startsWith('metro'):M.style!=='ville'||this.nom==='matin'){this.rare=null;return;}
+    const seul=M.jour||this.noir;                                                          // de jour ou dans le noir, il ne reste que le téléphone
+    if(!this.rareG){const L=['lampe','tel','chat'].filter(g=>!(this.vuR||[]).includes(g)),l=L.length?L:['lampe','tel','chat'];this.rareG=l[Math.floor(alea(this.sel||0,this.i,76)*l.length)];if(this.rareG==='chat'&&!C&&!seul&&this.rareT>0)this.rareT=.001;}   // chacun son tour ; le chat, lui, est déjà assis là quand la livraison commence
+    if(!r){if(!(this.rareT>0)||danger||!(C?['sortie','trouve','cherche','salon']:['livre','rentre','tour','station','entre','longe','lampes','immeuble','suis']).includes(o.t))return;if((this.rareT-=dt)>0)return;
+      const N=this.rareN=(this.rareN||0)+1,al=n=>alea(this.sel||0,this.i,80+n+N*10),pref=this.rareG,
+        g=C?'chat':seul?'tel':this.rareR>24?'tel':this.rareR>12&&pref!=='tel'?(N&1?'lampe':'chat'):pref==='chat'&&this.chat?'lampe':pref,R=this.chemin_(),nu=x=>x.n>0&&!this.decor(x.c).centre&&this.vacille(x.c)===null&&!(C&&this.buts.some(b=>b.cle===x.c.cle)),loin=x=>this.duree<.3||!(this.direct&&this.direct.has(x.c.cle))||!C&&this.loin(col3(x.c.rel,2))>44;
+      let l=[...this.chem.values()].filter(x=>g==='tel'?x.n>=1&&x.n<=2:nu(x)&&(g==='lampe'?x.n<=2:x.n<=3&&loin(x)));if(g!=='tel'){const m=l.filter(x=>R.includes(x.c.cle));if(m.length)l=m;else if(R.length&&this.rareR<12)l=[];}
+      if(!l.length){this.rareT=C?.4:1;this.rareR++;return;}
+      const c=l[Math.floor(al(1)*l.length)].c,j=Math.floor(al(2)*M.p);r=this.rare={g,t:0,s:0,vu:0,...this.porte(c,j,0,'rare')};if(g==='chat'){r.P=mul3(M.P.rot[j],avance(k,(C?.35:.9)*M.U));r.p=col3(r.P,2);}return;}
+    r.t+=dt;const p=this.point(r),d=p?this.loin(p):999,c=this.vus_.carte.get(r.cle),relais=()=>this.ev('relais',{d,a:p?direction(k,this.P,p):0}),vue=c&&this.direct&&this.direct.has(r.cle);
+    const percu=()=>{if(!r.percu){r.percu=1;this.rareV++;if(!C)this.ev('rare',r.g);}},fin=()=>{this.rare=null;if(r.percu)this.rareT=0;else{this.rareT=C?.4:1.5;this.rareR++;}};
+    if(!r.off&&!vue&&!r.percu&&r.g!=='tel'&&r.t>(C?6:12)){fin();return;}                     // personne n'est passé par là : il attend ailleurs
+    if(danger&&!r.off){if(!vue||d<3.2){fin();return;}r.t-=dt;r.vu=0;}                      // poursuivi : rien ne se produit, et le chat s'en va dès qu'on ne le regarde plus
+    if(d>140||r.t>90){fin();return;}
+    if(r.g==='lampe'){const e=d<11;if(e!==!!r.off&&(e||d>15)&&!(danger&&e)){r.off=e;relais();if(e)percu();else fin();}}
+    else if(r.g==='tel'){if(r.t>4||d<9&&r.n){fin();return;}if((r.s-=dt)<=0&&!danger&&(r.n||0)<2){r.s=2.5;r.n=(r.n||0)+1;this.ev('tel',{d,a:direction(k,this.P,p)});percu();}}   // deux coups, pas plus : ce n'est pas pour nous
     else if(r.off){const a=r.e||0,e=r.e=a+dt,x=t=>a<=t&&e>t;if(!C){if(e>=.9){relais();fin();}}else{if(x(.36))relais();if(x(.82))this.ev('coupure');if(x(2.1))this.ev('courant');if(e>=2.6)fin();}}
-    else{if(vue&&Math.abs(direction(k,this.P,p))<.6&&this.degage(this.ici,col3(this.P,2),app3(inv3(k,this.ici.rel),p)))r.vu+=dt;if(!danger&&(d<(C?3.2:10)||C&&r.vu>1.3&&d<16)){r.off=1;r.noir=C?.9:.3;relais();}}   // il faut l'avoir vu ; il disparaît une fois le noir venu
+    else{const regarde=vue&&Math.abs(direction(k,this.P,p))<.6&&this.degage(this.ici,col3(this.P,2),app3(inv3(k,this.ici.rel),p));if(regarde&&d<(C?16:36))r.vu+=dt;if(!C&&r.vu>.8)percu();if(!danger&&(d<(C?3.2:10)||C&&r.vu>1.3)&&(r.vu>.25||d<3.2)){r.off=1;percu();r.noir=C?.9:.3;relais();}}   // il faut l'avoir vu ; il disparaît une fois le noir venu
     if(this.rare)this.rare.m=c&&r.P&&!(r.off&&r.e>r.noir)?mul3(this.rel(r)||I3(),r.P):null;}
   // Coupure générale : 0 tout est allumé, 1 noir complet. Deux ratés, 1,3 s de noir, un dernier raté au retour : jamais plus de trois éclats par seconde.
   panne(doux){const r=this.rare;if(!r||!r.off||!this.passages)return 0;const e=r.e||0;if(e>.82&&e<2.1)return 1;if(doux)return e<=.82?Math.max(0,(e-.4)/.42):Math.max(0,1-(e-2.1)/.4);return e<.11||e>.36&&e<.52||e>2.24&&e<2.36?.8:0;}
@@ -1588,6 +1600,15 @@ function miaule(sr,al=Math.random){
     const br=al()*2-1,w=PI2*F[1]/sr;s1+=w*(br-s2-s1*.55);s2+=w*s1;const rau=1-0.02*Math.max(0,u-.72)*3.5*(.5+.5*Math.sin(ph[1]/2));        // la voix se casse un peu à la fin
     o[n]=(s*rau+s1*0.321*(.4+u))*force;}
   let m=0;for(const v of o)m=Math.max(m,Math.abs(v));const fi=Math.floor(.012*sr);for(let i=0;i<N;i++){o[i]/=m;if(i<fi)o[i]*=i/fi;if(N-i<fi*2)o[i]*=(N-i)/(fi*2);}return o;}
+// La sonnette d'un vieux téléphone : un marteau qui bat entre deux timbres de laiton, 25 allers et retours par seconde ; chaque timbre a ses partiels, non harmoniques, qui s'éteignent d'autant plus vite qu'ils sont aigus.
+function sonnette(sr){
+  const D=1.15,N=Math.ceil((D+.75)*sr),o=new Float32Array(N),V=25.26,T=[1181,1660],M=[[1,1,.42],[1.006,.6,.36],[2.71,0.69,.22],[5.15,0.54,.10],[8.2,0.37,.05]];
+  let x=7;const al=()=>(x=Math.imul(x,1103515245)+12345>>>0)/4294967296;const c=T.map(()=>M.map(()=>[0,0]));let pro=0,qui=0;const fr=new Float32Array(1);let cl=0,b1=0;
+  const rot=T.map(f=>M.map(([r,,d])=>{const w=2*Math.PI*f*r/sr,e=Math.exp(-1/(d*1.36*sr));return f*r<sr*.47?[e*Math.cos(w),e*Math.sin(w)]:null;}));
+  for(let n=0;n<N;n++){const t=n/sr;if(t<D&&t>=pro){const force=(.8+.4*al())*Math.min(1,.5+t*8);M.forEach(([,a],i)=>{const z=c[qui][i],p=al()*6.283*.15;z[0]+=a*force*Math.sin(p);z[1]+=a*force*Math.cos(p);});cl=force;qui=1-qui;pro+=1/(2*V)*(.94+.12*al());}
+    let s=0;for(let g=0;g<2;g++)for(let i=0;i<M.length;i++){const r=rot[g][i];if(!r)continue;const z=c[g][i],a=z[0]*r[0]-z[1]*r[1],b=z[0]*r[1]+z[1]*r[0];z[0]=a;z[1]=b;s+=b;}
+    cl*=.9965;const br=(al()*2-1)*cl;b1+=(br-b1)*.35;o[n]=s+(br-b1)*.08;}
+  let m=0;for(const v of o)m=Math.max(m,Math.abs(v));for(let i=0;i<N;i++)o[i]*=1/m*Math.min(1,(N-i)/(.05*sr));return o;}
 class Son{
   constructor(){this.ac=null;this.vol=.8;this.mus=.7;this.mode=null;this.temps=0;this.peur=0;this.efface=0;}
   // En arrière-plan, le moteur de son est fermé (sinon le vent et la pluie continuent sans le jeu). Au retour, il est rouvert ;
@@ -1671,7 +1692,7 @@ class Son{
     else if(e==='pasV'){const g=this.place(M.k,M.R,d.d,d.a,.9,5);this.bruit(t,.06,.4,420,1.2,g);this.bruit(t,.025,.5,1900,1.4,g);}
     // la porte vagabonde : trois coups frappés, puis elle claque ; portée ramenée à 14 m au plus, sinon la géométrie du lieu les rendrait inaudibles
     else if(e==='toc'){const g=this.place(M.k,M.R,Math.min(14,d.d),d.a,1.6,6);for(let i=0;i<3;i++){this.bruit(t+i*.24,.09,.6,330,3,g);this.bruit(t+i*.24,.02,.4,1500,1.2,g);}}
-    else if(e==='tel'){const g=this.place(M.k,M.R,Math.min(20,d.d),d.a,1.1,6);for(const u of [0,.62])for(let i=0;i<11;i++){this.note(89,t+u+i*.04,.07,.16,'cloche',g);this.note(93,t+u+i*.04+.02,.07,.12,'cloche',g);}}   // un vieux téléphone, derrière une fenêtre
+    else if(e==='tel'){const x=this.sn||(this.sn=sonnette(24000)),b=this.ac.createBuffer(1,x.length,24000),n=this.ac.createBufferSource(),q=this.ac.createGain(),g=this.place(M.k,M.R,Math.min(11,d.d),d.a,1,8);b.getChannelData(0).set(x);n.buffer=b;q.gain.value=.28;n.connect(q);q.connect(g);n.start(t);}   // derrière une fenêtre, quelque part
     else if(e==='coupure'||e==='courant'){const n=this.ng.gain,c=e==='coupure';n.cancelScheduledValues(t);n.setValueAtTime(n.value,t);n.setTargetAtTime(c?0:.035,t+(c?0:.3),c?.015:.12);   // le ronflement des néons se tait, puis revient
       if(c){this.bruit(t,.05,.35,150,1.2,s);this.note(40,t,.5,.12,'sine',s);this.bruit(t,.9,.06,500,.7,this.rev,'bandpass',120);}else for(const [u,v] of [[0,.16],[.14,.1],[.27,.2]]){this.bruit(t+u,.025,v,3800,2,s);this.note(98,t+u,.12,v*.3,'sine',s);}}
     else if(e==='relais'){const g=this.place(M.k,M.R,Math.min(14,d.d),d.a,1,6);this.bruit(t,.02,.5,2600,3,g);this.note(98,t,.08,.05,'sine',g);}
@@ -2095,7 +2116,7 @@ class UI{
     if(!J.V)J.V=J.visibles(false);if(this.neuf)this.charge();
     if(this.balV!==undefined&&J.i==='libre'){J.ballon+=(this.balV-J.ballon)*Math.min(1,dt*3);if(J.ballon<.05&&!this.balV)J.ballon=0;}
     if(J.i==='libre'&&this.outils){const m=this.outils.met(this.R.tm.n.blanc,this.R.D,!this.o.langue);if((this.tm=(this.tm||0)+1)%9===0&&this.onglet==='instr'&&$('mesure')){const h=m?maths(m):'';if(h!==this.dm){this.dm=h;$('mesure').innerHTML=h;}}}
-    const S=scene(J,this.R,{fov:this.fov||68,reflets:this.o.reflets&&this.q<2,palette:this.o.palette,lod:(this.o.fin<200?34:60)-Math.min(2,this.q)*18,sobre:this.q>1,doux:!this.o.yeux,asp:this.R.w/this.R.h});
+    const S=scene(J,this.R,{fov:this.fov||68,reflets:this.o.reflets&&this.q<2,palette:this.o.palette,lod:Math.min(J.M.k<0?2.2*J.M.R:60,this.o.fin<200?34:60)-Math.min(2,this.q)*(J.M.R<25?10:18),sobre:this.q>1,doux:!this.o.yeux,asp:this.R.w/this.R.h});
     if(this.nu&&J.i==='libre')S.nu=1;
     S.paup=this.cligne(dt);this.R.dessine(S);this.hud(dt);this.son.peur+=(S.peur-this.son.peur)*Math.min(1,dt*2);{const p=J.pliage||0,e=$('pli');if(p){if(!this.pl){this.pl=new Pli(e);}if(!this.plOn){this.plOn=1;this.grande(0);e.hidden=false;e.classList.remove('part');document.body.classList.add('pliage');}this.pl.dessine(p,e.clientWidth||16,e.clientHeight||9);}else if(this.plOn){this.plOn=0;document.body.classList.remove('pliage');if(this.etat==='jeu'){e.classList.add('part');setTimeout(()=>{if(!this.plOn)e.hidden=true;},650);}else e.hidden=true;}}
     this.son.gresille(this.etat==='jeu'&&!J.panne()?J.grille():null);this.son.joue();}

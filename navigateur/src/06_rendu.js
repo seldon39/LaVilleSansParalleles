@@ -171,7 +171,9 @@ class Rendu{
     // instances groupées par maillage
     const G=new Map(),aj=(n,m,t,l)=>{let g=G.get(n);if(!g)G.set(n,g=[]);g.push([m,t,l]);};
     const rot=M.P.rot.map(lift),st=M.style,hl=st==='couloirs'?2.7:st==='jardin'?3.1:5,porteeL=Math.min(M.a*M.R*1.02,16)*(M.habit==='appart'?1.75:M.habit?1.18:st==='couloirs'?1.02:1);
-    for(const c of S.vis){const t=lift(c.rel),d=c.dv,on=S.lampe(c),L=[on,0,porteeL,0],x=S.decor(c);
+    // hors du champ : un carrefour de rayon rv vu à la distance d occupe un angle asin(S(rv)/S(d)) de part et d'autre de sa direction ; le champ s'élargit quand on lève ou baisse les yeux
+    const den=cp-ty*Math.abs(sp),az=den>.05?Math.atan(ty*asp/den)+.03:9,Sr=k<=0&&!S.roulis&&M.P.rv<9?Sk(k,M.P.rv):0,hors=c=>{if(!Sr||az>3)return false;const q=Sr/Sk(k,c.dv);return q<1&&Math.abs(direction(k,S.P,col3(c.rel,2)))>az+Math.asin(q);};
+    for(const c of S.vis){if(hors(c))continue;const t=lift(c.rel),d=c.dv,on=S.lampe(c),L=[on,0,porteeL,0],x=S.decor(c);
       if(st==='couloirs'){for(let j=0;j<M.p;j++){const m=mul4(t,rot[j]);if(!S.nu)aj('mai',m,[...(S.teinte?S.teinte(c):[1,1,1]),.3],L);aj('sol',m,[M.P.rot[j][0],M.P.rot[j][1],1,x.g],L);const f=S.ferme(c,j);if(f)aj(f,m,[1,1,1,.4],L);}continue;}
       const pres=d<S.lod;if(!x.centre){aj('lanterne',t,[1,1,1,x.g],L);}else aj(x.centre==='metro'?'bouche':'horloge',t,[1,1,1,.5],[0,0,1,0]);
       for(let j=0;j<M.p;j++){const m=mul4(t,rot[j]),q=x.coins[j];if(S.nu){aj('sol',m,[1,1,1,.5],L);aj('plat',m,[...q.teinte,q.g],L);continue;}aj(`mai${q.s}${q.e}${pres?0:1}`,m,[...q.teinte,q.g],L);{const R=M.P.rot[j],e=1/(TREMIE.a*U);if(x.centre==='metro')aj(pres?'sol':'sol1',m,[R[0]*e,R[1]*e,1,.5],[on,0,porteeL,1]);else aj(pres?'sol':'sol1',m,[1,1,1,.5],L);}if(pres){if(!x.centre)aj('fils',m,[1,1,1,0],L);if(q.obj>=0)aj('objet'+q.obj,m,[...(M.feuilles?[1.5,.9,.4]:[1,1,1]),q.g],L);}}}

@@ -21,6 +21,15 @@ function miaule(sr,al=Math.random){
     const br=al()*2-1,w=PI2*F[1]/sr;s1+=w*(br-s2-s1*.55);s2+=w*s1;const rau=1-0.02*Math.max(0,u-.72)*3.5*(.5+.5*Math.sin(ph[1]/2));        // la voix se casse un peu à la fin
     o[n]=(s*rau+s1*0.321*(.4+u))*force;}
   let m=0;for(const v of o)m=Math.max(m,Math.abs(v));const fi=Math.floor(.012*sr);for(let i=0;i<N;i++){o[i]/=m;if(i<fi)o[i]*=i/fi;if(N-i<fi*2)o[i]*=(N-i)/(fi*2);}return o;}
+// La sonnette d'un vieux téléphone : un marteau qui bat entre deux timbres de laiton, 25 allers et retours par seconde ; chaque timbre a ses partiels, non harmoniques, qui s'éteignent d'autant plus vite qu'ils sont aigus.
+function sonnette(sr){
+  const D=1.15,N=Math.ceil((D+.75)*sr),o=new Float32Array(N),V=25.26,T=[1181,1660],M=[[1,1,.42],[1.006,.6,.36],[2.71,0.69,.22],[5.15,0.54,.10],[8.2,0.37,.05]];
+  let x=7;const al=()=>(x=Math.imul(x,1103515245)+12345>>>0)/4294967296;const c=T.map(()=>M.map(()=>[0,0]));let pro=0,qui=0;const fr=new Float32Array(1);let cl=0,b1=0;
+  const rot=T.map(f=>M.map(([r,,d])=>{const w=2*Math.PI*f*r/sr,e=Math.exp(-1/(d*1.36*sr));return f*r<sr*.47?[e*Math.cos(w),e*Math.sin(w)]:null;}));
+  for(let n=0;n<N;n++){const t=n/sr;if(t<D&&t>=pro){const force=(.8+.4*al())*Math.min(1,.5+t*8);M.forEach(([,a],i)=>{const z=c[qui][i],p=al()*6.283*.15;z[0]+=a*force*Math.sin(p);z[1]+=a*force*Math.cos(p);});cl=force;qui=1-qui;pro+=1/(2*V)*(.94+.12*al());}
+    let s=0;for(let g=0;g<2;g++)for(let i=0;i<M.length;i++){const r=rot[g][i];if(!r)continue;const z=c[g][i],a=z[0]*r[0]-z[1]*r[1],b=z[0]*r[1]+z[1]*r[0];z[0]=a;z[1]=b;s+=b;}
+    cl*=.9965;const br=(al()*2-1)*cl;b1+=(br-b1)*.35;o[n]=s+(br-b1)*.08;}
+  let m=0;for(const v of o)m=Math.max(m,Math.abs(v));for(let i=0;i<N;i++)o[i]*=1/m*Math.min(1,(N-i)/(.05*sr));return o;}
 class Son{
   constructor(){this.ac=null;this.vol=.8;this.mus=.7;this.mode=null;this.temps=0;this.peur=0;this.efface=0;}
   // En arrière-plan, le moteur de son est fermé (sinon le vent et la pluie continuent sans le jeu). Au retour, il est rouvert ;
@@ -104,7 +113,7 @@ class Son{
     else if(e==='pasV'){const g=this.place(M.k,M.R,d.d,d.a,.9,5);this.bruit(t,.06,.4,420,1.2,g);this.bruit(t,.025,.5,1900,1.4,g);}
     // la porte vagabonde : trois coups frappés, puis elle claque ; portée ramenée à 14 m au plus, sinon la géométrie du lieu les rendrait inaudibles
     else if(e==='toc'){const g=this.place(M.k,M.R,Math.min(14,d.d),d.a,1.6,6);for(let i=0;i<3;i++){this.bruit(t+i*.24,.09,.6,330,3,g);this.bruit(t+i*.24,.02,.4,1500,1.2,g);}}
-    else if(e==='tel'){const g=this.place(M.k,M.R,Math.min(20,d.d),d.a,1.1,6);for(const u of [0,.62])for(let i=0;i<11;i++){this.note(89,t+u+i*.04,.07,.16,'cloche',g);this.note(93,t+u+i*.04+.02,.07,.12,'cloche',g);}}   // un vieux téléphone, derrière une fenêtre
+    else if(e==='tel'){const x=this.sn||(this.sn=sonnette(24000)),b=this.ac.createBuffer(1,x.length,24000),n=this.ac.createBufferSource(),q=this.ac.createGain(),g=this.place(M.k,M.R,Math.min(11,d.d),d.a,1,8);b.getChannelData(0).set(x);n.buffer=b;q.gain.value=.28;n.connect(q);q.connect(g);n.start(t);}   // derrière une fenêtre, quelque part
     else if(e==='coupure'||e==='courant'){const n=this.ng.gain,c=e==='coupure';n.cancelScheduledValues(t);n.setValueAtTime(n.value,t);n.setTargetAtTime(c?0:.035,t+(c?0:.3),c?.015:.12);   // le ronflement des néons se tait, puis revient
       if(c){this.bruit(t,.05,.35,150,1.2,s);this.note(40,t,.5,.12,'sine',s);this.bruit(t,.9,.06,500,.7,this.rev,'bandpass',120);}else for(const [u,v] of [[0,.16],[.14,.1],[.27,.2]]){this.bruit(t+u,.025,v,3800,2,s);this.note(98,t+u,.12,v*.3,'sine',s);}}
     else if(e==='relais'){const g=this.place(M.k,M.R,Math.min(14,d.d),d.a,1,6);this.bruit(t,.02,.5,2600,3,g);this.note(98,t,.08,.05,'sine',g);}
