@@ -7,7 +7,7 @@ class Maille{
   constructor(M){this.M=M;this.f=[];this.n=0;this.c=[255,255,255];this.l=0;this.g=K_UNI;}
   mat(l,g=K_UNI,c=[255,255,255]){this.l=l;this.g=g;this.c=c;return this;}
   sommet(p,n,u,v,c=this.c){this.f.push(p[0],p[1],p[2],p[3],n[0],n[1],n[2],n[3],u,v,c[0]|c[1]<<8|c[2]<<16|0xff000000,this.l|this.g<<8);this.n++;}
-  quad(P,N,uv,c){const t=[0,1,2,0,2,3];for(const i of t)this.sommet(P[i],N.length===4&&N[0].length?N[i]:N,uv[i][0],uv[i][1],c);}
+  quad(P,N,uv,c){const t=[0,1,2,0,2,3];for(const i of t)this.sommet(P[i],N.length===4&&N[0].length?N[i]:N,uv[i][0],uv[i][1],c&&c[0].length?c[i]:c);}
   donnees(){const a=new ArrayBuffer(this.f.length*4),F=new Float32Array(a),U=new Uint32Array(a);for(let i=0;i<this.f.length;i+=12){for(let j=0;j<10;j++)F[i+j]=this.f[i+j];U[i+10]=this.f[i+10];U[i+11]=this.f[i+11];}return F;}
 }
 // point et base orthonormée (droite, haut, avant) au point du repère m, à la hauteur h (rayons de courbure)
@@ -236,7 +236,8 @@ class Decor{
     this.lot('mai',(B,m)=>{for(let c=0;c<2;c++){const w=m(c),N=this.nm;const z=me||ap?1:6;for(let i=0;i<N*z;i++){const a=i/z,b=(i+1)/z,v=z>1?Math.round(255*(c?.945+.055*i/(N*z-1):.945-.065*i/(N*z-1))):255;B.mat(T.papier,me||ap?K_FACADE:K_UNI)&&w.face(a*this.lm,b*this.lm,z>1?HL:0,HM,0,[[a,z>1?54/80:1],[b,z>1?54/80:1],[b,0],[a,0]],[v,v,v]);}if(z>1)for(let i=0;i<N;i++){B.mat(T.lambris,K_PORTE);w.face(i*this.lm,(i+1)*this.lm,0,HL,0,[[i,1],[i+1,1],[i+1,54/80],[i,54/80]]);}   /* les deux clartés de la console de part et d'autre d'un angle (.88 et 1), qui se rejoignent au milieu de la rue */}});
     this.lot('sol',(B,m)=>{const up=b=>hautVec(k,b,0),lp=(a,b,t)=>pointK(k,[0,1,2].map(i=>a[i]*(1-t)+b[i]*t)),N=4;
       for(let c=0;c<2;c++){const sg=this.sig[c],ax=M.P.rot[c],rep=mul3(ax,avance(k,M.a)),mil=col3(rep,2),q=col3(mul3(rep,droite(k,sg*M.s)),2),O=[0,0,1],uv=p=>[p[0]/U/2.56,p[1]/U/2.56];
-        for(let i=0;i<N;i++)for(let j=0;j<2;j++){const f=(a,b)=>lp(lp(O,mil,a),lp(M.P0,q,a),b),P=[f(i/N,j/2),f((i+1)/N,j/2),f((i+1)/N,(j+1)/2),f(i/N,(j+1)/2)];B.mat(S.moquette+100,K_SOL);B.quad(P.map(p=>leve(k,p,0)),P.map(up),P.map(uv));B.mat(S.plafond+100);B.quad(P.map(p=>leve(k,p,HM*U)),P.map(p=>up(p).map(t=>-t)),P.map(uv));}}
+        const J=me||ap?[[0,1,1],[.5,1,1],[1,1,1]]:[[0,1,1],[.45,1,1],[.8,.88,.9],[1,.56,.66]];   // du milieu à la paroi : place, clarté du sol, clarté du plafond (l'ombre de contact au pied et en haut des murs)
+        for(let i=0;i<N;i++)for(let j=0;j<J.length-1;j++){const [b0,s0,h0]=J[j],[b1,s1,h1]=J[j+1],f=(a,b)=>lp(lp(O,mil,a),lp(M.P0,q,a),b),P=[f(i/N,b0),f((i+1)/N,b0),f((i+1)/N,b1),f(i/N,b1)],cl=(a,b)=>[a,a,b,b].map(v=>{v=Math.round(255*v);return [v,v,v];});B.mat(S.moquette+100,K_SOL);B.quad(P.map(p=>leve(k,p,0)),P.map(up),P.map(uv),cl(s0,s1));B.mat(S.plafond+100);B.quad(P.map(p=>leve(k,p,HM*U)),P.map(p=>up(p).map(t=>-t)),P.map(uv),cl(h0,h1));}}
       const r=.62*U,a=0,b=2*Math.PI/M.p;const P=[[0,0,1],polaire(k,a,r),polaire(k,(a+b)/2,r*1.42),polaire(k,b,r)];B.mat(T.blanc,K_LAMPE,[255,250,220]);B.quad(P.map(p=>leve(k,p,(HM-.03)*U)),P.map(p=>up(p).map(t=>-t)),[[0,0],[1,0],[1,1],[0,1]]);});
     // ce qui ferme un passage, posé au milieu du bord 0
     if(ap)for(const n of ['close','verte'])this.lot(n,B=>{const R=avance(k,M.a),s=M.s*1.02/U,o=.92,pt=(X,h)=>leve(k,col3(mul3(R,droite(k,X*U)),2),h*U),nn=plat(col3(R,1)),q=(a,b,t,U0,U1)=>{B.mat(t,K_FACADE);B.quad([pt(a,0),pt(b,0),pt(b,HM),pt(a,HM)],nn,[[U0,1],[U1,1],[U1,0],[U0,0]]);};q(-s,-o,T.papier,-s/1.08,-o/1.08);q(o,s,T.papier,o/1.08,s/1.08);q(-o,o,T[n],0,1);});

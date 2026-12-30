@@ -64,11 +64,14 @@ void main(){
  if(e>0.&&uCon<.5)for(int i=0;i<3;i++){if(i>=uNA)break;L+=lampe(p,n,vLp[i],uLampe*uFo*e,vL.z,uQp);}
  for(int i=0;i<6;i++){if(i>=uNL)break;L+=lampe(p,n,uLP[i],uLC[i].rgb,uLC[i].w,uLQ[i]);}
  {float q=d/uMain.w;if(q<1.)L+=uMain.rgb*(uJau>.5&&kind!=${K_PORTE}?.4:mix(1.,.12,uCon))*(1.-q*q)*(1.-q*q)*(.35+.65*max(0.,-dot(n.xyz,normalize(p.xyz))));}
- bool vieux=uJau>.5&&kind==${K_PORTE};if(uJau>.5&&!vieux){   // les couloirs : une pénombre permanente et une nappe chaude sous chaque plafonnier ; quand il lâche, seule la nappe s'éteint. Sept tons, posés par touches (grain peint sur les murs, il ne glisse pas quand on marche)
+ bool vieux=uJau>.5&&kind==${K_PORTE};float creux=0.;
+ if(uJau>.5){vec4 D=vLp[0]-p;float x=sqrt(max(1e-9,dot(D.xyz,D.xyz)+uK*D.w*D.w))*.5,m=2.*asinh(x)*uR/vL.z;creux=smoothstep(.42,1.03,m);if(l<100&&vT.w>.35)creux*=vieux?0.:.45;}   // 0 sous le plafonnier, 1 à mi-chemin de la lampe suivante : les deux moitiés du couloir se rejoignent sur la même ombre. Le mur d'une porte en prend moins, et la porte pas du tout
+ if(uJau>.5&&!vieux){   // les couloirs : une pénombre permanente et une nappe chaude sous chaque plafonnier ; quand il lâche, seule la nappe s'éteint. Sept tons, posés par touches (grain peint sur les murs, il ne glisse pas quand on marche)
   float lu=max(0.,dot(L-am*(.72+.28*n.y),vec3(.3,.45,.25))),lo=1.-smoothstep(.5,1.3,d/uR);vec2 z=vUV*vec2(128.,l>=100?128.:160.);
-  float t=1.3+5.6*(1.-exp(-(l>=100?2.7:2.6)*lu))+(bruit(vUV*vec2(3.1,2.3)+3.)*.65+bruit(vUV*vec2(8.,6.)+11.)*.35-.5)*1.7*lo+((ha(floor(z))-.5)*.85+(ha(floor(z*.5)+7.)-.5)*.35)*lo;
+  float t=1.3-1.2*creux+5.6*(1.-exp(-(l>=100?2.7:2.6)*lu))+(bruit(vUV*vec2(3.1,2.3)+3.)*.65+bruit(vUV*vec2(8.,6.)+11.)*.35-.5)*1.7*lo+((ha(floor(z))-.5)*.85+(ha(floor(z*.5)+7.)-.5)*.35)*lo;
   L=(kind==${K_UNI}||l>=100?TJ[int(clamp(t,0.,6.))]:vec3(kind==${K_ENSEIGNE}?1.08:.72+.5*(1.-exp(-lu))));if(kind==${K_UNI}&&l<100)L*=vT.rgb;
   if(kind==${K_SOL})L=vec3(.90+.06*float(min(int(clamp(t*.8,0.,6.)),4)));}   // la moquette, gris sombre tirant sur le brun, reçoit une nappe discrète
+ if(uJau>.5&&kind!=${K_ENSEIGNE}&&kind!=${K_LAMPE}&&kind!=${K_FEU}&&kind!=${K_PLAQUE}){L*=1.-(vieux?.32:.37)*creux;if(kind==${K_UNI}&&l<100)L*=1.-.24*(1.-smoothstep(.0,.13,vUV.y));}
  if(uCon>.5&&!encre){float s=0.;if(e>0.)for(int i=0;i<3;i++)s=max(s,pres(p,vLp[i],vL.z,uQp));s*=e*(uStyle>1.5?.5:1.);float tr=bay4(gl_FragCoord.xy/uBloc)*.7;
   if(sol){float q=floor((.2+.8*s)*15.+.5+tr)/15.;L=L*.22+(.38+.5*q)*uTeinte+vec3(1.,.765,.416)*max(0.,q-.2)*(l<100?.75:1.75);}
   else{float q=step(0.,dot(n.xyz,vec3(.35,.3,.3)))+4.4*s;int i=int(clamp(floor(q+.5+tr),0.,5.));L=L*.22+FL[i]*mix(uTeinte,vec3(1.),float(i)/5.);}}
