@@ -167,7 +167,7 @@ class Jeu{
   lance(i,def){                                                                            // i : numéro de nuit ; 'fin' : tournée sans fin ; 'libre' : exploration
     const N=this.N=i==='libre'?{m:def.nom,o:[],t:['','']}:i==='fin'?this.tournee():NUITS[i];this.i=i;this.rg=typeof i==='number'?i*7919+17:Math.floor(this.t*977)+this.cp*31+5;this.trouvees=null;this.absent=0;this.jokers=3;this.raison='';this.chasse=!!(N.h&&!N.h.vient||N.o.some(o=>o.h&&!o.h.vient||o.t==='quai'&&!o.calme));this.table=null;this.posee=0;
     // ce que valent les lettres en bas de l'écran : des lettres de rechange pendant une livraison, les lettres déjà retrouvées pendant une recherche, rien sinon
-    this.vies=!this.chasse?null:N.o.some(o=>o.t==='trouve')?'trouve':N.o.some(o=>o.t==='livre'||o.t==='quai'&&!o.calme)?'joker':null;this.graine=i==='fin'?this.rg%1000+3:1;this.etape=-1;this.fini=null;this.homme=this.guide=this.chat=null;this.poches=0;this.parcouru=0;this.duree=0;this.message=null;this.fondu=1;this.allumes=new Set();this.traces=[];this.noir=N.noir;this.rallume=null;this.rdv=null;this.buts=[];this.but=null;this.o=null;this.file=null;this.essDit=0;this.attend=null;this.pliage=this.leve=0;this.double=this.tour=this.longe=this.jaune=this.verte=null;this.fleche=0;this.delai=0;this.invite=null;this.papierDit=0;this.ballon=0;this.mort=0;
+    this.vies=!this.chasse?null:N.o.some(o=>o.t==='trouve')?'trouve':N.o.some(o=>o.t==='livre'&&!o.rouge||o.t==='quai'&&!o.calme)?'joker':null;this.graine=i==='fin'?this.rg%1000+3:1;this.etape=-1;this.fini=null;this.homme=this.guide=this.chat=null;this.poches=0;this.parcouru=0;this.duree=0;this.message=null;this.fondu=1;this.allumes=new Set();this.traces=[];this.noir=N.noir;this.rallume=null;this.rdv=null;this.buts=[];this.but=null;this.o=null;this.file=null;this.essDit=0;this.attend=null;this.pliage=this.leve=0;this.double=this.tour=this.longe=this.jaune=this.verte=null;this.fleche=0;this.delai=0;this.invite=null;this.papierDit=0;this.ballon=0;this.mort=0;
     this.monde(N.m,i==='libre'?def.def:null);this.D=this.decorDe();this.debut=this.sauvePos();if(i!=='libre')this.suivant();return this;}
   decorDe(){const n=this.nom+'|'+this.M.p+'|'+this.M.q+'|'+this.M.R;const c=Jeu.cacheD||(Jeu.cacheD=new Map());if(!c.has(n)){if(c.size>5)c.clear();c.set(n,new Decor(this.M,Jeu.tx,Jeu.ts));}return c.get(n);}
   tournee(){const c=this.cp=(this.cp||0)+1,m=['ville','six','ruche','sept','ballon','etoile','planete','ville','infini','globe','caillou','ailleurs'][(c-1)%12],n=Math.min(6,2+(c>>1));return {m,n,t:[`${T.tournee[0]} ${c}`,`${T.tournee[1]} ${c}`],c:(m==='ville'?T.tourneeC:T.tourneeM).map(s=>s.replace('%n',n)),f:T.tourneeF,h:c>1&&MONDES[m].p*0===0&&new Pavage(MONDES[m].p,MONDES[m].q).k<=0?{d:3}:null,o:[{t:'livre',n,d:[1,m==='sept'||m==='ballon'||m==='ruche'?4:m==='caillou'?1:3],fleche:c<4?1:0},{t:'rentre',fleche:1}]};}
@@ -199,7 +199,6 @@ class Jeu{
     if(g==='tends')this.dis('vient',6);
     if(g==='plie')this.dis('plan',6);
     if(g==='tour'&&this.nom==='envers'){this.dis('roles',6);this.suite(['regarde',5]);this.guette();}
-    if(o.rouge){this.vies='joker';this.jokers=3;}else if(g==='dernier')this.vies=null;
     if(g==='dernier'){this.homme=null;this.absent=0;this.guette();this.buts=[{etre:this.attend,genre:'destin'}];this.dis('dernier',6);this.suite(['grand',6]);}
     if(g==='rencontre'){this.dis('leve',7);this.double={ph:0,arret:0,et:'miroir',vu:0};}
     this.ev('etape',o);}
@@ -267,7 +266,9 @@ class Jeu{
   gagne(){this.fini='gagne';this.ev('gagne');}
   // --- capture --------------------------------------------------------------------------------
   attrape(){
-    const c=!!this.passages,o=this.o;this.ev('pris');this.mort++;this.fondu=1.6;if(this.vies==='joker'&&this.jokers<=0){this.raison='vide';this.fini='rate';this.ev('rate');return;}if(this.vies==='joker')this.jokers--;
+    const c=!!this.passages,o=this.o;this.ev('pris');this.mort++;this.fondu=1.6;
+    if(o.rouge){this.raison='place';this.fini='rate';this.ev('rate');return;}                 // dans l'envers, il ne veut pas d'une lettre : il veut rentrer
+    if(this.vies==='joker'&&this.jokers<=0){this.raison='vide';this.fini='rate';this.ev('rate');return;}if(this.vies==='joker')this.jokers--;
     if(this.trouvees&&!this.trouvees.length&&(o.t==='trouve'||o.t==='sortie')&&!this.sansPiege){this.raison='piege';this.fini='rate';this.ev('rate');return;}   // rien à lui donner : on reste dans les couloirs, comme le facteur d'avant
                    // une lettre de rechange remplace celle qu'il a prise ; sans rechange, la nuit est perdue
     if(this.quai){this.ramene_();const o=this.o,r=this.rg;this.entreQuai(o);this.rg=r;this.homme=null;this.absent=0;this.dis('prisQ',5);return;}
@@ -275,8 +276,10 @@ class Jeu{
       else if(o.t==='cherche'||o.ramene){this.dis('prisF',5);this.ramene_();this.etape=this.N.o.findIndex(x=>x.t==='cherche');this.o=this.N.o[this.etape];const s=this.fonds(1,1)[0];this.guide=this.etre(s,'facteur');this.guide.attend=1;this.situe(this.guide);this.buts=[{etre:this.guide,genre:'facteur'}];}
       else this.dis('reveil',5);
       this.ramene_();}
-    else{let b=this.buts.indexOf(this.but);if(b<0||this.but.genre!=='boite')b=this.buts.findIndex(b=>b.genre==='boite');if(b>=0){const sauf=new Set(this.buts.map(x=>x.cle));this.ramene_();const n=this.tireBalcons(1,o.d,sauf)[0]||this.tireBalcons(1,o.d)[0];this.buts[b]=n;this.dis(o.rouge?'prisV':'pris',o.rouge?7:5);}else if(o.t==='lampes'){this.ramene_();const l=[...this.allumes].pop();if(l!==undefined){this.allumes.delete(l);const c=this.tire(1,o.d,1,new Set([l,...this.allumes,...this.buts.map(x=>x.cle)]))[0];this.buts.push({a:c.a,cle:c.cle,H:this.Hde(c),p:[0,0,1],genre:'lampe'});}this.dis(l!==undefined?'prisL':this.M.gare?'prisRM':'prisR',5);}else{this.dis(this.vies==='joker'?'fouille':this.M.gare?'prisRM':'prisR',5);this.ramene_();}}
+    else{let b=this.buts.indexOf(this.but);if(b<0||this.but.genre!=='boite')b=this.buts.findIndex(b=>b.genre==='boite');if(b>=0){const sauf=new Set(this.buts.map(x=>x.cle));this.ramene_();const n=this.tireBalcons(1,o.d,sauf)[0]||this.tireBalcons(1,o.d)[0];this.buts[b]=n;this.dis('pris',5);}else if(o.t==='lampes'){this.ramene_();const l=[...this.allumes].pop();if(l!==undefined){this.allumes.delete(l);const c=this.tire(1,o.d,1,new Set([l,...this.allumes,...this.buts.map(x=>x.cle)]))[0];this.buts.push({a:c.a,cle:c.cle,H:this.Hde(c),p:[0,0,1],genre:'lampe'});}this.dis(l!==undefined?'prisL':this.M.gare?'prisRM':'prisR',5);}else{this.dis(this.vies==='joker'?'fouille':this.M.gare?'prisRM':'prisR',5);this.ramene_();}}
     if(c){this.homme=null;this.absent=9+Math.min(3,this.mort-1)*5;}else{this.poseHomme(4);if(this.homme)this.homme.att=9+Math.min(5,this.mort-1)*4;}}
+  releve(){                                                                                // « Réessayer », dans l'envers : la poursuite reprend, les lettres livrées le restent
+    this.fini=null;this.raison='';this.message=null;this.fondu=1;this.course=1;this.ess=false;this.ramene_();this.poseHomme(4);if(this.homme)this.homme.att=9;}
   // --- une image de jeu -----------------------------------------------------------------------
   vis(E,dt){
     this.t+=dt;if(this.fondu>0)this.fondu=Math.max(0,this.fondu-dt*1.1);if(this.message&&(this.message.t-=dt)<=0)this.message=null;if(!this.message&&this.file&&this.file.length)this.dis(...this.file.shift());if(this.fini)return;this.duree+=dt;if(this.pliage){this.fPliage(dt,E.action);return;}
