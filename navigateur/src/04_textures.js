@@ -162,7 +162,7 @@ function peintSols(){
   add('dalles',T=>T.f((x,y)=>{const l=y>>5,X=(x+(l&1)*16)%32,Y=y%32,j=X===31||Y===31;return [j?[74,72,82]:ton([148,144,150],.86+hache(l,(x+(l&1)*16)>>5,8)%5*.05+rnd()*.05+(X===0||Y===0?.08:0)),0,0,j?20:80];}));
   add('rond',T=>T.f((x,y)=>{const l=y>>3,X=(x+(l&1)*4)%8,j=X===7||y%8===7;return [j?[38,40,54]:ton([104,106,128],.72+hache(l,(x+(l&1)*4)>>3,2)%7*.06),0,0,j?40:150];}));
   add('gravier',T=>T.f((x,y)=>[ton([88,88,104],.7+rnd()*.5),0,0,20]));
-  add('moquette',T=>T.f((x,y)=>{const w=Math.PI/32,q=.5+.5*Math.sin(x*w*2)*Math.sin(y*w*2),o=.5+.5*Math.sin(x*w+2)*Math.sin(y*w+1);return [ton([106,90,52],.55+.055*(4+4*rnd()+2.2*q+1.3*o)),0,0,14];}));
+  add('moquette',T=>T.f((x,y)=>{const w=Math.PI/32,q=.5+.5*Math.sin(x*w*2)*Math.sin(y*w*2),o=.5+.5*Math.sin(x*w+2)*Math.sin(y*w+1);return [ton([71,61,46],.55+.055*(4+4*rnd()+2.2*q+1.3*o)),0,0,14];}));
   add('plafond',T=>T.f((x,y)=>{const X=x%32,Y=y%32,j=X===31||Y===31;return [ton([185,174,124],j?.6:X===0||Y===0?.93:.8+.1*rnd()-(hache(x,y,3)%17===0?.12:0)),0,0,10];}));
   add('allee',T=>T.f((x,y)=>{const c=hache(x>>1,y>>1,41)%9;return [ton([188,164,124],.76+c*.035+rnd()*.07),0,0,16];}));
   add('herbe',T=>T.f((x,y)=>{const c=hache(x>>1,y>>2,42)%7,b=hache(x,y>>1,43)%5;return [ton([96,146,70],.66+c*.05+b*.03),0,0,10];}));
