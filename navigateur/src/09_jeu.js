@@ -14,7 +14,7 @@ class Jeu{
   dis(c,d=4.5,o){const s=typeof c==='string'&&T[c]?this.T(c,o):c;this.message={s,t:d,n:(this.message?.n||0)+1};this.ev('message',s);}
   // --- monde et adresse du joueur -------------------------------------------------------------
   monde(nom,def,arret){this.reseau=null;const M=this.M=new Monde(def||MONDES[nom],nom);this.nom=nom;if(nom==='ville'&&!def&&([6,10].includes(this.i)||this.i==='fin'&&(this.sel||0)%2))M.pluie=1;if(this.i==='libre'&&!def&&['ville','six','etoile'].includes(nom)&&!this.sansHorloge)M.pluie=(this.visites=(this.visites||0)+1)%2;   // en exploration, il pleut une visite sur deux
-    M.averse=M.pluie;if(this.sec)M.pluie=0;this.graine=this.graine||1;const P=M.P;this.home={a:P.origine(),H:I3()};this.anc=P.origine();this.H=I3();this.souvenirs=new Map([[P.cle(this.anc),{a:this.anc,H:I3()}]]);this.decors=new Map();this.passages=null;this.connus=new Set();
+    M.averse=M.pluie;if(this.sec)M.pluie=0;this.graine=this.graine||1;const P=M.P;this.home={a:P.origine(),H:I3()};this.anc=P.origine();this.H=I3();this.souvenirs=new Map([[P.cle(this.anc),{a:this.anc,H:I3()}]]);this.decors=new Map();this.passages=null;this.vides=null;this.connus=new Set();
     const u=P.a-6*M.U;this.pose(mul3(P.rot[0],avance(M.k,Math.max(u*.35,1.2*M.U,M.gare&&M.TB?M.TB+.8*M.U:0))));this.cielA=0;this.regard=0;this.vit=0;this.lat=0;this.course=1;this.ess=false;this.pas=0;this.mv=0;this.ballon=0;this.cles={maison:P.cle(this.anc),bord:P.cleBord(this.anc,0)};this.gare=null;this.quai=null;if(arret)M.gare=1;if(M.station){let a=this.anc,H=I3();for(const e of M.station){a=P.va(a,e);H=mul3(P.pasInv[e],H);}this.gare={a,cle:P.cle(a),H,p:[0,0,1],genre:'metro'};this.cles.gare=this.gare.cle;}if(M.gare){this.gare={a:this.anc,cle:this.cles.maison,H:I3(),p:[0,0,1],genre:'metro'};this.cles.gare=this.cles.maison;}this.ev('monde',M);this.rayon();}
   pose(P){this.P=P;}
   rayon(){                                                                                 // carrefours alentour, recalculés à chaque changement de tuile
@@ -24,6 +24,10 @@ class Jeu{
     const D=M.k>0?9:M.k?Math.min(M.style==='couloirs'?3.6:4.4,this.dmax||9):(this.dmax||4.6);this.vus_=P.autour(c,D,M.k<0?420:260);this.ici=this.vus_[0];
     this.chem=this.plan(this.ici);}
   voisin(c,e){if(!c.vois)c.vois=new Array(this.M.p);let v=c.vois[e];if(v)return v;const P=this.M.P,b=P.va(c.a,e),cl=P.cle(b);v=this.vus_.carte.get(cl);if(!v){let rel=mul3(c.rel,P.pas[e]);if((c.n&3)===3)rel=norme(this.M.k,rel);v={a:b,cle:cl,rel,n:c.n+1,d:dist(this.M.k,[0,0,1],col3(rel,2)),par:c,e,loin:1};this.vus_.carte.set(cl,v);}c.vois[e]=v;return v;}
+  // Un bloc évidé (atrium) : les cinq coins de tuile qui le bordent n'ont plus de mur. vide(c,j) : le coin j de c donne-t-il sur un vide ?
+  vide(c,j){if(!this.vides||!this.vides.size)return false;let v=c.vd;if(!v||c.vdS!==this.vides){c.vdS=this.vides;v=c.vd=[...Array(this.M.p).keys()].map(i=>this.vides.has(this.M.P.cleBloc(c.a,i)));}return v[j];}
+  // ce qu'il y a dedans, vu d'un des cinq coins : 0 un fauteuil, 1 un fauteuil de travers, 2 une plante
+  garni(c,j){const h=hache(c.cle,this.M.P.cleBloc(c.a,j),91)%7;return h<4?0:h<5?1:2;}
   ouvert(c,e,mou){if(!this.passages)return true;const t=this.passages.get(this.cleBord(c,e));return t==='libre'||(mou&&(t==='tache'||t==='sas'));}      // un sas : le joueur passe, celui qui le poursuit s'arrête au seuil
   cleBord(c,e){const b=c.kb||(c.kb=[]);return b[e]??(b[e]=this.M.P.cleBord(c.a,e));}
   plan(dep,mou){                                                                           // plus courts chemins dans les rues depuis un carrefour
@@ -73,7 +77,10 @@ class Jeu{
   pousse(q,r,joueur){const M=this.M,k=M.k,U=M.U;r*=U;let touche=0;
     const recule=(l,pen)=>{const m=q.P,a=l[0]*m[0]+l[1]*m[3]+l[2]*m[6],b=l[0]*m[1]+l[1]*m[4]+l[2]*m[7],an=Math.atan2(a,-b);q.P=mul3(mul3(mul3(m,tourne(an)),avance(k,-pen)),tourne(-an));touche=1;};
     for(let it=0;it<3;it++){const p=col3(q.P,2);let ok=true;
-      for(let j=0;j<M.p;j++){const [fa,fb]=M.murs[j],a=asinK(k,forme(fa,p))+r,b=asinK(k,forme(fb,p))+r;if(a>1e-9&&b>1e-9){ok=false;if(a<b)recule(fa,a);else recule(fb,b);break;}}
+      for(let j=0;j<M.p;j++){if(this.vide(q.c,j)){                                          // un atrium : le poteau d'angle, la table basse, le fauteuil ou la plante
+          for(const [o,R] of this.M.atrium(this.garni(q.c,j))){const z=app3(M.P.rot[j],o),d=dist(k,z,p),m=R*U+r-.06*U;if(d<m&&d>1e-7){const a=direction(k,q.P,z);q.P=mul3(mul3(mul3(q.P,tourne(a)),avance(k,d-m)),tourne(-a));if(!joueur)q.P=mul3(mul3(mul3(q.P,tourne(a+Math.PI/2)),avance(k,.05*U)),tourne(-a-Math.PI/2));touche=1;ok=false;}}
+          if(!ok)break;continue;}
+        const [fa,fb]=M.murs[j],a=asinK(k,forme(fa,p))+r,b=asinK(k,forme(fb,p))+r;if(a>1e-9&&b>1e-9){ok=false;if(a<b)recule(fa,a);else recule(fb,b);break;}}
       if(ok)break;}
     if(this.passages)for(let e=0;e<M.p;e++){const p=col3(q.P,2),d=asinK(k,forme(M.bords[e],p))+r;if(d>1e-9&&!this.ouvert(q.c,e,joueur))recule(M.bords[e],d);}
     const sas=this.quai&&M.p===3?this.sasDe(q.c):null,l=M.habit==='appart'?this.meubles(q.c):sas?this.bancs(q.c,sas):null;if(l){for(let s=0;s<l.length;s++){const b=l[s]&&MEUBLES[l[s].split('+')[0]];if(!b)continue;   // les meubles : une boîte contre le mur, dont on sort par le côté le plus proche
@@ -125,13 +132,15 @@ class Jeu{
   visibles(tout){
     const M=this.M,k=M.k,o=[],vu=new Map(),iP=inv3(k,this.P),pj=col3(this.P,2),met=c=>{if(!vu.has(c.cle)){c.dv=dist(k,pj,col3(c.rel,2));vu.set(c.cle,c);o.push(c);}};
     if(k>0||tout){for(const c of this.vus_)met(c);o.sort((a,b)=>a.dv-b.dv);this.direct=tout?null:new Set(o.filter(c=>c===this.ici||this.degage(this.ici,pj,col3(c.rel,2))).map(c=>c.cle));return o;}
-    if(!this.ouv){const g=mul3(M.P.rot[0],avance(k,M.a));const s=M.s*1.25;this.ouv=[col3(mul3(g,droite(k,-s)),2),col3(mul3(g,droite(k,s)),2)];this.ouvM=M;}
+    if(!this.ouv){const g=mul3(M.P.rot[0],avance(k,M.a));const s=M.s*1.25;this.ouv=[col3(mul3(g,droite(k,-s)),2),col3(mul3(g,droite(k,s)),2)];this.ouvL=M.P.b<9?[col3(mul3(g,droite(k,-M.P.b)),2),col3(mul3(g,droite(k,M.P.b)),2)]:this.ouv;this.ouvM=M;}      // ouvL : quand le mur d'un côté a disparu, l'ouverture va jusqu'au sommet de la tuile
+    
     if(this.ouvM!==M){this.ouv=null;return this.visibles(tout);}
     const [vue,cote,pres]=this.REG||this.bornes(),D=vue*M.U,pile=[[this.ici,-1,0,Math.PI,0]];met(this.ici);const direct=this.direct=new Set([this.ici.cle]);
     while(pile.length){const [c,de,mi,la,n]=pile.pop();const R=mul3(iP,c.rel);
-      for(let e=0;e<M.p;e++){if(e===de||!this.ouvert(c,e))continue;const E=mul3(R,M.P.rot[e]),A=app3(E,this.ouv[0]),B=app3(E,this.ouv[1]);let a=Math.atan2(A[0],-A[1]),b=Math.atan2(B[0],-B[1]);
+      for(let e=0;e<M.p;e++){if(e===de||!this.ouvert(c,e))continue;const E=mul3(R,M.P.rot[e]),A=app3(E,(this.vide(c,(e+M.p-1)%M.p)?this.ouvL:this.ouv)[0]),B=app3(E,(this.vide(c,e)?this.ouvL:this.ouv)[1]);let a=Math.atan2(A[0],-A[1]),b=Math.atan2(B[0],-B[1]);
         let lo,hi;if(n===0){const w=((b-a)%6.283185307+6.283185307)%6.283185307;lo=a;hi=a+(w>Math.PI+.2?6.2831853:w);if(w>Math.PI+.2){lo=a;hi=a+6.28;}}else{lo=mi+ecart(a-mi);hi=mi+ecart(b-mi);if(lo>hi){const t=lo;lo=hi;hi=t;}lo=Math.max(lo,mi-la);hi=Math.min(hi,mi+la);if(hi-lo<1e-5)continue;}
         const v=this.voisin(c,e);const d=dist(k,pj,col3(v.rel,2));if(d>D||n>26)continue;v.dv=d;met(v);direct.add(v.cle);const f=M.P.calage(M.P.va(c.a,e),v.a);pile.push([v,f,(lo+hi)/2,(hi-lo)/2,n+1]);}}
+    if(this.vides&&this.vides.size)for(const c of o)for(let j=0;j<M.p;j++)if(this.vide(c,j)){met(this.voisin(c,j));met(this.voisin(c,(j+1)%M.p));}      // un atrium se dessine en entier dès qu'on en voit un coin
     if(!this.passages){const L=o.slice(),r=cote*M.U;for(const c of L)if(c.dv<r)for(let e=0;e<M.p;e++){const v=this.voisin(c,e);if(!v.dvn){}met(v);}for(const c of this.vus_)if(dist(k,pj,col3(c.rel,2))<pres*M.U)met(c);}
     o.sort((a,b)=>a.dv-b.dv);return o;}
   aVue(o){const c=o.c&&this.vus_.carte.get(o.c.cle);return !!(c&&this.direct&&this.direct.has(c.cle));}   // son carrefour est-il dans le champ, au moins en partie ? (pour ne pas le faire surgir ou disparaître sous les yeux)
@@ -144,7 +153,7 @@ class Jeu{
   // Rien entre p et q (dans le repère de c) ? Exact : le long du segment (1-t)p+tq, la forme de chaque mur est affine en t. On suit le segment de carrefour en carrefour.
   degage(c,p,q){const M=this.M,k=M.k;let t0=0,de=-1;for(let n=0;n<30;n++){
       let t1=1,e=-1;for(let i=0;i<M.p;i++){if(i===de)continue;const u=forme(M.bords[i],p),v=forme(M.bords[i],q);if(v>1e-9&&v>u){const t=Math.max(t0,-u/(v-u));if(t<t1){t1=t;e=i;}}}
-      for(const m of M.murs){let a=t0,b=t1;for(const f of m){const u=forme(f,p),v=forme(f,q),d=v-u;if(Math.abs(d)<1e-15){if(u<=0)b=-1;}else if(d>0)a=Math.max(a,-u/d);else b=Math.min(b,-u/d);}if(b-a>1e-7)return false;}
+      for(let mj=0;mj<M.p;mj++){if(this.vide(c,mj))continue;const m=M.murs[mj];let a=t0,b=t1;for(const f of m){const u=forme(f,p),v=forme(f,q),d=v-u;if(Math.abs(d)<1e-15){if(u<=0)b=-1;}else if(d>0)a=Math.max(a,-u/d);else b=Math.min(b,-u/d);}if(b-a>1e-7)return false;}
       if(e<0)return true;if(!this.ouvert(c,e))return false;
       if(M.habit==='appart'){const x=pointK(k,[0,1,2].map(j=>p[j]*(1-t1)+q[j]*t1));if(!x||Math.abs(asinK(k,forme(M.axes[e],x)))>.92*M.U)return false;}
       const v=this.voisin(c,e),f=M.P.calage(M.P.va(c.a,e),v.a),T=mul3(M.P.rot[f],M.P.pasInv[e]);p=app3(T,p);q=app3(T,q);de=f;t0=t1;c=v;}
@@ -221,7 +230,7 @@ class Jeu{
     if(e<0)return false;const v=this.voisin(tr.c,e);h.tr={a:v.a,c:v,P:I3(),d:0,devine:1};h.guet=0;return true;}
   scrute(h,dt,T){h.va=0;h.P=mul3(h.P,tourne(3*dt));h.guet=(h.guet||0)+dt;return h.guet>T;}      // il regarde tout autour
   ligneDroite(h){                                                                          // la ligne droite entre l'être et le joueur reste-t-elle dans la rue ?
-    const M=this.M,k=M.k,a=col3(this.P,2),b=col3(h.m,2);for(let i=1;i<8;i++){const t=i/8,p=pointK(k,[0,1,2].map(j=>a[j]*(1-t)+b[j]*t));if(!p)return false;for(const c of [this.ici,h.c]){const q=app3(inv3(k,c.rel),p);let ded=true;for(const l of M.bords)if(forme(l,q)>0)ded=false;if(ded)for(const [f,g] of M.murs)if(forme(f,q)>-.3*M.U&&forme(g,q)>-.3*M.U)return false;}}return true;}
+    const M=this.M,k=M.k,a=col3(this.P,2),b=col3(h.m,2);for(let i=1;i<8;i++){const t=i/8,p=pointK(k,[0,1,2].map(j=>a[j]*(1-t)+b[j]*t));if(!p)return false;for(const c of [this.ici,h.c]){const q=app3(inv3(k,c.rel),p);let ded=true;for(const l of M.bords)if(forme(l,q)>0)ded=false;if(ded)for(let mj=0;mj<M.p;mj++){const [f,g]=M.murs[mj];if(!this.vide(c,mj)&&forme(f,q)>-.3*M.U&&forme(g,q)>-.3*M.U)return false;}}}return true;}
   // --- nuits ----------------------------------------------------------------------------------
   lance(i,def){                                                                            // i : numéro de nuit ; 'fin' : tournée sans fin ; 'libre' : exploration
     const N=this.N=i==='libre'?{m:def.nom,o:[],t:['','']}:i==='fin'?this.tournee():i==='defi'?this.leDefi(def):NUITS[i];this.i=i;this.rg=typeof i==='number'?i*7919+17:i==='defi'?hache(def,3)&0x7fffffff:Math.floor(this.t*977)+this.cp*31+5;this.trouvees=null;this.absent=0;this.jokers=3;this.raison='';this.chasse=!!(N.h&&!N.h.vient||N.o.some(o=>o.h&&!o.h.vient||o.t==='quai'&&!o.calme));this.table=null;this.posee=0;
@@ -400,12 +409,18 @@ class Jeu{
   labyrinthe(){                                                                            // un réseau de couloirs autour de l'entrée, tiré de nouveau à chaque partie ; toutes les salles sont à moins de 100 m à pied
     if(this.sel)this.rg=(this.rg^Math.imul(this.sel,2654435761))>>>0||7;
     const M=this.M,m=this.passages=new Map(),l=[this.ici],pied=this.pied=new Map([[this.ici.cle,0]]),mx=M.salles?4:Math.floor(100/(2*M.a*M.R)),N=M.salles?M.salles+Math.floor(this.al()*3):34+Math.floor(this.al()*9);let g=0;
-    while(l.length<N&&g++<2500){const c=l[Math.floor(Math.pow(this.al(),.55)*l.length)],n=pied.get(c.cle);if(n>=mx)continue;const e=Math.floor(this.al()*M.p),v=this.voisin(c,e);if(pied.has(v.cle))continue;pied.set(v.cle,n+1);l.push(v);m.set(this.cleBord(c,e),'libre');}
+    this.vides=new Set();const at=M.habit?[]:this.i===4?[9]:[8,22];
+    while(l.length<N&&g++<2500){if(at.length&&l.length>=at[0]){at.shift();this.creuse(l,pied,m,mx);}const c=l[Math.floor(Math.pow(this.al(),.55)*l.length)],n=pied.get(c.cle);if(n>=mx)continue;const e=Math.floor(this.al()*M.p),v=this.voisin(c,e);if(pied.has(v.cle))continue;pied.set(v.cle,n+1);l.push(v);m.set(this.cleBord(c,e),'libre');}
     for(const c of l)for(let e=0;e<M.p;e++){const v=this.voisin(c,e),k=this.cleBord(c,e);if(m.has(k))continue;if(pied.has(v.cle)){const r=this.al();m.set(k,M.salles?(r<.3?'libre':'close'):r<.42?'libre':r<.72?'tache':'close');}}
     this.salles=l;this.reseau=new Map(l.map(c=>[c.cle,c.vois.filter((v,e)=>v&&m.get(this.cleBord(c,e))==='libre').map(v=>v.cle)]));
     const f=[l[0].cle];pied.clear();pied.set(f[0],0);for(const k of f)for(const v of this.reseau.get(k))if(!pied.has(v)){pied.set(v,pied.get(k)+1);f.push(v);}      // distances à pied, raccourcis compris
     const but=Math.min(mx-1,Math.round(65/(2*M.a*M.R))),ch=l.slice(1).sort((a,b)=>Math.abs(pied.get(a.cle)-but)-Math.abs(pied.get(b.cle)-but));let fait=false;for(const c of ch){for(let e=0;e<M.p&&!fait;e++){const k=this.cleBord(c,e);if(!m.has(k)){m.set(k,'verte');fait=true;const r=mul3(M.P.rot[e],avance(M.k,M.a-.9*M.U));this.verte={a:c.a,cle:c.cle,H:this.Hde(c),p:col3(r,2),genre:'verte',e};}}if(fait)break;}
     this.chem=this.plan(this.ici);}
+  // creuser un atrium : un bloc dont on ouvre les cinq côtés. Jamais au départ, ni contre un autre atrium ; ses cinq carrefours se rejoignent tous.
+  creuse(l,pied,m,mx){const M=this.M,P=M.P;for(let t=0;t<60;t++){const c=l[Math.floor(this.al()*l.length)],n=pied.get(c.cle),j=Math.floor(this.al()*M.p);if(n<1||n>mx-3)continue;const b=P.cleBloc(c.a,j),T=[c],B=[];let x=c,e=(j+1)%M.p;
+      for(let i=0;i<M.q;i++){const k=this.cleBord(x,e),v=this.voisin(x,e);B.push(k);if(i<M.q-1)T.push(v);const eb=this.bordDe(v,k),jj=[...Array(M.p).keys()].find(q=>P.cleBloc(v.a,q)===b);e=eb===jj?(jj+1)%M.p:jj;x=v;}
+      if(x.cle!==c.cle||T.some(v=>v.cle===this.ici.cle||[...Array(M.p).keys()].some(q=>this.vides.has(P.cleBloc(v.a,q)))))continue;
+      this.vides.add(b);T.forEach((v,i)=>{if(!pied.has(v.cle)){pied.set(v.cle,n+Math.min(i,M.q-i));l.push(v);}});for(const k of B)m.set(k,'libre');return true;}return false;}
   // prochain carrefour vers un but, par les couloirs ouverts, et nombre de carrefours restants
   prochain(cle,sauf){if(cle===this.ici.cle)return {c:this.ici,n:0};const vu=new Map([[cle,0]]),l=[cle];if(sauf)vu.set(sauf,99);for(const k of l)for(const v of this.reseau.get(k)||[])if(!vu.has(v)){vu.set(v,vu.get(k)+1);if(v===this.ici.cle)return {c:this.vus_.carte.get(k),n:vu.get(v)};l.push(v);}return null;}
   fonds(n,pres,sauf){                                                                           // n salles au hasard dans le labyrinthe, à deux couloirs au moins du départ et si possible les unes des autres

@@ -58,10 +58,14 @@ class Monde{
     const k=this.k;
     this.murs=[];for(let e=0;e<def.p;e++){const [a,b]=this.formes(s);this.murs.push([formeDe(k,a,P.rot[e]),formeDe(k,b,P.rot[e])]);}   // formes des deux murs du coin e
     this.bords=P.rot.map(r=>formeDe(k,[0,-Ck(k,P.a),-Sk(k,P.a)],r));
+    this.V0=P.rv<9?polaire(k,Math.PI/def.p,P.rv):null;                                       // le sommet de la tuile, centre du bloc : c'est lui qu'un atrium met à découvert
     this.axes=P.rot.map(r=>formeDe(k,[1,0,0],r));
     this.Lmur=dist(k,this.P0,this.repMur(s,0,1).slice?col3(this.repMur(s,0,1),2):[0,0,1]);this.panL=this.Lmur/this.U;
   }
   // repère du mur de la rue e, côté sigma (+1 : à droite en sortant), posé sur le bord de la tuile et tourné vers le carrefour
+  // les obstacles d'un atrium, dans le repère du coin : [point, rayon en mètres] ; le poteau, la table basse, puis un fauteuil (0, 1) ou une plante (2)
+  atrium(g){const K=this.atr||(this.atr=[]);if(K[g])return K[g];const k=this.k,U=this.U,C=[0,0,1],l=[[this.P0,.17],[this.V0,.52]];l.push(g===2?[col3(mul3(vise(k,this.P0,this.V0),avance(k,1.15*U)),2),.3]:[col3(this.siege(),2),.46]);return K[g]=l;}
+  siege(){return mul3(mul3(vise(this.k,this.V0,[0,0,1]),avance(this.k,1.95*this.U)),tourne(Math.PI));}      // un fauteuil, tourné vers la table
   boite(j,c,l,p){const K=this.boites||(this.boites={}),n=[j,c,l,p].join();if(K[n])return K[n];const k=this.k,U=this.U,g=c?-1:1,W=mul3(this.P.rot[j],this.repMur(this.s,c,g)),u=this.panL/2,d=(v,m)=>formeDe(k,v,mul3(W,m));   // trois formes positives à l'intérieur d'un meuble : sa façade, ses deux flancs
     return K[n]=[d([-g,0,0],mul3(avance(k,u*U),droite(k,g*p*U))),d([0,-1,0],avance(k,(u-l)*U)),d([0,1,0],avance(k,(u+l)*U))];}
   repMur(s,e,sigma){const k=this.k;return mul3(mul3(mul3(this.P.rot[e%this.p],avance(k,this.P.a)),droite(k,sigma*s)),tourne(Math.PI));}
