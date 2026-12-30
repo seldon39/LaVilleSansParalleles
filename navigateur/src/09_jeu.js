@@ -15,7 +15,7 @@ class Jeu{
   // --- monde et adresse du joueur -------------------------------------------------------------
   monde(nom,def,arret){this.reseau=null;const M=this.M=new Monde(def||MONDES[nom],nom);this.nom=nom;if(nom==='ville'&&!def&&([6,10].includes(this.i)||this.i==='fin'&&(this.sel||0)%2))M.pluie=1;if(this.i==='libre'&&!def&&['ville','six','etoile'].includes(nom)&&!this.sansHorloge)M.pluie=(this.visites=(this.visites||0)+1)%2;   // en exploration, il pleut une visite sur deux
     M.averse=M.pluie;if(this.sec)M.pluie=0;this.graine=this.graine||1;const P=M.P;this.home={a:P.origine(),H:I3()};this.anc=P.origine();this.H=I3();this.souvenirs=new Map([[P.cle(this.anc),{a:this.anc,H:I3()}]]);this.decors=new Map();this.passages=null;this.vides=null;this.connus=new Set();
-    const u=P.a-6*M.U;this.pose(mul3(P.rot[0],avance(M.k,Math.max(u*.35,1.2*M.U,M.gare&&M.TB?M.TB+.8*M.U:0))));this.cielA=0;this.regard=0;this.vit=0;this.lat=0;this.course=1;this.ess=false;this.pas=0;this.mv=0;this.ballon=0;this.cles={maison:P.cle(this.anc),bord:P.cleBord(this.anc,0)};this.gare=null;this.quai=null;if(arret)M.gare=1;if(M.station){let a=this.anc,H=I3();for(const e of M.station){a=P.va(a,e);H=mul3(P.pasInv[e],H);}this.gare={a,cle:P.cle(a),H,p:[0,0,1],genre:'metro'};this.cles.gare=this.gare.cle;}if(M.gare){this.gare={a:this.anc,cle:this.cles.maison,H:I3(),p:[0,0,1],genre:'metro'};this.cles.gare=this.cles.maison;}this.ev('monde',M);this.rayon();}
+    const u=P.a-6*M.U;this.pose(mul3(P.rot[0],avance(M.k,Math.max(u*.35,1.2*M.U,M.gare&&M.TB&&!M.square()?M.TB+.8*M.U:0))));this.cielA=0;this.regard=0;this.vit=0;this.lat=0;this.course=1;this.ess=false;this.pas=0;this.mv=0;this.ballon=0;this.cles={maison:P.cle(this.anc),bord:P.cleBord(this.anc,0)};this.gare=null;this.metros=[];this.sqB=new Set();this.sqS=null;this.nomsS=new Map();this.quai=null;if(arret)M.gare=1;if(M.station){let a=this.anc,H=I3();for(const e of M.station){a=P.va(a,e);H=mul3(P.pasInv[e],H);}this.gare=this.metro(a,P.cle(a),H);this.cles.gare=this.gare.cle;}if(M.gare){this.gare=this.metro(this.anc,this.cles.maison,I3(),M.p-1);this.cles.gare=this.cles.maison;if(this.gare.F&&this.i!==0)this.pose(mul3(this.gare.F,avance(M.k,3.4*M.U)));}this.ev('monde',M);this.rayon();}
   pose(P){this.P=P;}
   rayon(){                                                                                 // carrefours alentour, recalculés à chaque changement de tuile
     const M=this.M,c=this.anc,P=M.P,cle=P.cle(c),s=this.souvenirs.get(cle);(this.connus||(this.connus=new Set())).add(cle);
@@ -25,10 +25,18 @@ class Jeu{
     this.chem=this.plan(this.ici);}
   voisin(c,e){if(!c.vois)c.vois=new Array(this.M.p);let v=c.vois[e];if(v)return v;const P=this.M.P,b=P.va(c.a,e),cl=P.cle(b);v=this.vus_.carte.get(cl);if(!v){let rel=mul3(c.rel,P.pas[e]);if((c.n&3)===3)rel=norme(this.M.k,rel);v={a:b,cle:cl,rel,n:c.n+1,d:dist(this.M.k,[0,0,1],col3(rel,2)),par:c,e,loin:1};this.vus_.carte.set(cl,v);}c.vois[e]=v;return v;}
   // Un bloc évidé (atrium) : les cinq coins de tuile qui le bordent n'ont plus de mur. vide(c,j) : le coin j de c donne-t-il sur un vide ?
-  // En ville, un pâté sur treize est un square ; jamais autour de la Poste ni du métro. Il ne dépend que de l'adresse : c'est toujours le même.
-  carre(b){const M=this.M,P=M.P;if(this.sansSq!==M){this.sansSq=M;this.sqN=new Set();for(const a of [this.home.a,this.gare&&this.gare.a])if(a)for(let j=0;j<M.p;j++)this.sqN.add(P.cleBloc(a,j));}return hache(b,this.graine,SQUARE)%13===0&&!this.sqN.has(b);}
-  plein(c,j){while(this.vide(c,j))j=(j+1)%this.M.p;return j;}                              // le premier coin bâti à partir de j
-  vide(c,j){if(this.nom==='ville'&&this.M.style==='ville'){let v=c.vd;if(!v||c.vdS!==this.graine){c.vdS=this.graine;v=c.vd=[...Array(this.M.p).keys()].map(i=>this.carre(this.M.P.cleBloc(c.a,i)));}return v[j];}
+  // Les squares : un pâté sur treize dans les villes sans fin, un ou deux sur une sphère ; jamais autour de la Poste ni du métro où l'on arrive. Tirés de l'adresse, une fois pour toutes.
+  carre(b){if(this.sqB.has(b))return true;const M=this.M,P=M.P;let S=this.sqS;if(!S){const N=new Set();for(const g of [this.home,...this.metros])for(let j=0;j<M.p;j++)N.add(P.cleBloc(g.a,j));S=this.sqS={N,f:null};
+      if(P.k>0){const l=new Set();for(const c of this.vus_)for(let j=0;j<M.p;j++)l.add(P.cleBloc(c.a,j));const n=l.size;S.f=new Set(n<6?[]:[...l].filter(b=>!N.has(b)).sort((a,b)=>hache(a,this.graine,SQUARE)-hache(b,this.graine,SQUARE)).slice(0,Math.max(1,Math.round(n/9))));}}
+    return S.f?S.f.has(b):hache(b,this.graine,SQUARE)%13===0&&!S.N.has(b);}
+  // au milieu : une bouche de métro, une horloge ou un kiosque ; le kiosque demande de la place
+  milieu(b){return this.sqB.has(b)?'metro':this.M.square().kiosque&&hache(b,this.graine,5)%5<3?'kiosque':'horloge';}
+  // Une bouche de métro s'ouvre au milieu d'un square, au bord du carrefour a ; l'escalier fait face à une allée. Si le pâté est trop petit, ou infini, elle reste au milieu du carrefour.
+  metro(a,cle,H,j){const M=this.M,k=M.k,P=M.P,g={a,cle,H,p:[0,0,1],genre:'metro'};if(M.square()){if(j===undefined)j=[...Array(M.p).keys()].find(i=>this.carre(P.cleBloc(a,i)));if(j===undefined){const N=new Set([...Array(M.p).keys()].map(i=>P.cleBloc(this.home.a,i)));j=Math.max(0,[...Array(M.p).keys()].findIndex(i=>!N.has(P.cleBloc(a,i))));}
+      const V=app3(P.rot[j],M.V0);g.F=vise(k,V,col3(mul3(P.rot[j],avance(k,M.a)),2));g.p=V;g.j=j;this.sqB=new Set(this.sqB).add(P.cleBloc(a,j));}
+    this.metros.push(g);return g;}
+  plein(c,j){for(let i=0;i<this.M.p&&this.vide(c,j);i++)j=(j+1)%this.M.p;return j;}                              // le premier coin bâti à partir de j
+  vide(c,j){if(this.M.style!=='couloirs'){if(!this.sqB||!this.M.square())return false;let v=c.vd;if(!v||c.vdS!==this.sqB){c.vdS=this.sqB;v=c.vd=[...Array(this.M.p).keys()].map(i=>this.carre(this.M.P.cleBloc(c.a,i)));}return v[j];}
     if(!this.vides||!this.vides.size)return false;let v=c.vd;if(!v||c.vdS!==this.vides){c.vdS=this.vides;v=c.vd=[...Array(this.M.p).keys()].map(i=>this.vides.has(this.M.P.cleBloc(c.a,i)));}return v[j];}
   // ce qu'il y a dedans, vu d'un des cinq coins : 0 un fauteuil, 1 un fauteuil de travers, 2 une plante
   garni(c,j){const h=hache(c.cle,this.M.P.cleBloc(c.a,j),91)%7;return h<4?0:h<5?1:2;}
@@ -45,9 +53,8 @@ class Jeu{
   point(o){const r=this.rel(o);return r?app3(r,o.p||[0,0,1]):null;}
   loin(p){return dist(this.M.k,col3(this.P,2),p)*this.M.R;}
   // --- décor de chaque carrefour, tiré de son adresse ------------------------------------------
-  centreDe(a,cle){                                                                         // au centre d'un carrefour : l'horloge de la Poste, une horloge publique (un carrefour sur huit environ, jamais voisines, tirée de l'adresse), ou rien
-    const M=this.M,P=M.P;if(M.style==='couloirs')return 0;if(this.sansHorloge&&cle!==this.cles.maison)return 0;if(cle===this.cles.maison)return M.gare?'metro':'horloge';if(cle===this.cles.gare)return 'metro';if(M.style!=='ville'||P.q===Infinity||(P.k>0&&M.p<5&&P.q<5))return 0;
-    const f=c=>hache(c,91,17)%6===0;if(!f(cle))return 0;for(let e=0;e<M.p;e++){const v=P.cle(P.va(a,e));if(v===this.cles.maison||v===this.cles.gare||(f(v)&&v<cle))return 0;}return 'horloge';}
+  centreDe(a,cle){                                                                         // au centre d'un carrefour : plus rien, sauf la bouche de métro quand aucun square ne peut l'accueillir, et la fontaine du jardin
+    const M=this.M,P=M.P;if(M.style==='couloirs')return 0;if(this.sansHorloge&&cle!==this.cles.maison)return 0;if(cle===this.cles.maison)return M.gare?M.square()?0:'metro':M.style==='jardin'?'horloge':0;if(cle===this.cles.gare)return M.square()?0:'metro';return 0;}
   obst(c){return !this.passages&&this.decor(c).centre;}
   place(c){return !!this.M.TB&&this.obst(c)==='metro';}                                     // une bouche de métro s'ouvre au milieu d'une place, fermée par une barrière dans chaque rue ; une horloge se dresse sur l'îlot d'un rond-point
   decor(c){let d=this.decors.get(c.cle);if(!d||d.a!==c.a){const M=this.M,P=M.P,n=M.p;d={a:c.a,g:alea(c.cle,1),centre:this.centreDe(c.a,c.cle),coins:[]};d.rond=!!M.IL&&d.centre!=='metro';   // chaque carrefour est un petit giratoire, sauf la place d'une bouche de métro
@@ -55,6 +62,8 @@ class Jeu{
       if(M.style!=='couloirs')for(let j=0;j<n;j++){const b=P.cleBloc(c.a,j),h=hache(c.cle,b,this.graine),B=hache(b,this.graine,21),t=(B>>>3)%10;/* un pâté est un seul bâtiment : couleur, style et hauteur viennent de son adresse */d.coins.push({s:(B>>>8)%4,e:M.etages[(B>>>12)%M.etages.length],t,teinte:(M.teintes||FACADES)[t].map(v=>v/255*(M.clair||1)),g:alea(c.cle,b,5),obj:this.banc&&this.banc.cle===c.cle&&this.banc.b===b?0:(h>>>16)%9<5&&!(d.centre)?(h>>>16)%9:-1,num:1+(h>>>20)%98,b});}
       if(this.decors.size>4000)this.decors.clear();this.decors.set(c.cle,d);}return d;}
   nomRue(a,e){const M=this.M,k=M.p%2?M.P.cleBord(a,e):M.P.cleRue(a,e),h=hache(k,this.graine,8),s=SAVANTS[h%SAVANTS.length],V=VOIES_LIEU[this.nom]||VOIES,v=V[(h>>>10)%V.length];return this.langue?v[1].replace('%s',SAV_EN[s]||s):v[0]+s;}
+  // le nom d'un square : « Square » s'il a des pelouses, « Place » s'il est trop petit ; deux squares proches n'ont jamais le même
+  nomSquare(b){let i=this.nomsS.get(b);if(i===undefined){const n=SQUARES.length,pris=new Set([...this.nomsS.values()].slice(1-n));i=hache(b,this.graine,31)%n;while(pris.has(i))i=(i+1)%n;this.nomsS.set(b,i);}const s=SQUARES[i],g=!!this.M.square().l;return this.langue?`${SAV_EN[s]||s} ${g?'Gardens':'Square'}`:`${g?'Square':'Place'} ${s}`;}
   plaqueRue(a,e){const s=this.nomRue(a,e);return s[0].toUpperCase()+s.slice(1);}                    // sur une plaque : « Avenue Dehn » ; dans une adresse : « 12, avenue Dehn »
   adresse(o){const d=this.decor({a:o.a,cle:this.M.P.cle(o.a)}),c=d.coins[o.j];return `${o.c?c.num+1:c.num}, ${this.nomRue(o.a,(o.j+o.c)%this.M.p)}`;}
   // l'autre rue du carrefour : deux rues ne se croisent qu'une fois, deux noms désignent donc un seul carrefour
@@ -65,7 +74,7 @@ class Jeu{
     const g=direction(M.k,M.P.rot[0],col3(mul3(M.P.rot[1],avance(M.k,M.a)),2))>0?1:p-1,mots=(r||[]).map(t=>T[t===0?'itD':t===p/2?'itA':t===g?'itR':'itG'][this.langue]);
     const s=T.itP[this.langue]+' '+(mots.length?mots.join(T.itE[this.langue]):T.itI[this.langue]);(this.itC||(this.itC=new Map())).set(cle+this.langue,s);return s;}
   facade(o){const d=this.decor({a:o.a,cle:this.M.P.cle(o.a)}),t=TEINTES[d.coins[o.j].t];return this.langue?t[1]+' front':'façade '+t[0];}
-  rueIci(){const M=this.M;let b=0,m=9;const p=col3(this.P,2);for(let e=0;e<M.p;e++){const d=direction(M.k,M.P.rot[e],p);if(Math.abs(d)<m){m=Math.abs(d);b=e;}}this.rueE=b;if(this.passages)return '';return this.plaqueRue(this.ici.a,b);}
+  rueIci(){const M=this.M;let b=0,m=9;const p=col3(this.P,2);for(let e=0;e<M.p;e++){const d=direction(M.k,M.P.rot[e],p);if(Math.abs(d)<m){m=Math.abs(d);b=e;}}this.rueE=b;this.squareIci=null;if(this.passages)return '';if(M.square()){const F=M.formes(M.s),vu=(f,q)=>f[0]*q[0]+f[1]*q[1]+f[2]*q[2]>0;for(let j=0;j<M.p;j++){if(!this.vide(this.ici,j))continue;const q=app3(inv3(M.k,M.P.rot[j]),p);if(vu(F[0],q)&&vu(F[1],q))return this.squareIci=this.nomSquare(M.P.cleBloc(this.ici.a,j));}}return this.plaqueRue(this.ici.a,b);}
   // --- repères sur les murs : porte du mur c (0 ou 1) du coin j
   devant(j,c,n=.5,u){const M=this.M,W=M.repMur(M.s,(j+c)%M.p,c?-1:1),D=this.D;u=u??D.porteU;return mul3(mul3(W,avance(M.k,u*M.U)),droite(M.k,(c?-1:1)*n*M.U));}
   porte(c,j,m,genre){j=this.plein(c,j);const M=this.M,a=c.a,r=this.devant(j,m,.5);return {a,cle:c.cle,H:inv3(M.k,mul3(inv3(M.k,this.H),c.rel)),j,c:m,p:col3(r,2),genre};}
@@ -82,7 +91,7 @@ class Jeu{
     const recule=(l,pen)=>{const m=q.P,a=l[0]*m[0]+l[1]*m[3]+l[2]*m[6],b=l[0]*m[1]+l[1]*m[4]+l[2]*m[7],an=Math.atan2(a,-b);q.P=mul3(mul3(mul3(m,tourne(an)),avance(k,-pen)),tourne(-an));touche=1;};
     for(let it=0;it<3;it++){const p=col3(q.P,2);let ok=true;
       for(let j=0;j<M.p;j++){if(this.vide(q.c,j)){                                          // un atrium : le poteau d'angle, la table basse, le fauteuil ou la plante
-          for(const [o,R] of this.passages?this.M.atrium(this.garni(q.c,j)):this.M.square().ob){const z=app3(M.P.rot[j],o),d=dist(k,z,p),m=R*U+r-.06*U;if(d<m&&d>1e-7){const a=direction(k,q.P,z);q.P=mul3(mul3(mul3(q.P,tourne(a)),avance(k,d-m)),tourne(-a));if(!joueur)q.P=mul3(mul3(mul3(q.P,tourne(a+Math.PI/2)),avance(k,.05*U)),tourne(-a-Math.PI/2));touche=1;ok=false;}}
+          for(const [o,R] of this.passages?this.M.atrium(this.garni(q.c,j)):(m=>[[M.V0,{metro:1.98,horloge:.85,kiosque:2.55}[m]],...M.square().ob.slice(0,m==='kiosque'?3:2)])(this.milieu(M.P.cleBloc(q.c.a,j)))){const z=app3(M.P.rot[j],o),d=dist(k,z,p),m=R*U+r-.06*U;if(d<m&&d>1e-7){const a=direction(k,q.P,z);q.P=mul3(mul3(mul3(q.P,tourne(a)),avance(k,d-m)),tourne(-a));if(!joueur)q.P=mul3(mul3(mul3(q.P,tourne(a+Math.PI/2)),avance(k,.05*U)),tourne(-a-Math.PI/2));touche=1;ok=false;}}
           if(!ok)break;continue;}
         const [fa,fb]=M.murs[j],a=asinK(k,forme(fa,p))+r,b=asinK(k,forme(fb,p))+r;if(a>1e-9&&b>1e-9){ok=false;if(a<b)recule(fa,a);else recule(fb,b);break;}}
       if(ok)break;}
@@ -144,7 +153,7 @@ class Jeu{
       for(let e=0;e<M.p;e++){if(e===de||!this.ouvert(c,e))continue;const E=mul3(R,M.P.rot[e]),A=app3(E,(this.vide(c,(e+M.p-1)%M.p)?this.ouvL:this.ouv)[0]),B=app3(E,(this.vide(c,e)?this.ouvL:this.ouv)[1]);let a=Math.atan2(A[0],-A[1]),b=Math.atan2(B[0],-B[1]);
         let lo,hi;if(n===0){const w=((b-a)%6.283185307+6.283185307)%6.283185307;lo=a;hi=a+(w>Math.PI+.2?6.2831853:w);if(w>Math.PI+.2){lo=a;hi=a+6.28;}}else{lo=mi+ecart(a-mi);hi=mi+ecart(b-mi);if(lo>hi){const t=lo;lo=hi;hi=t;}lo=Math.max(lo,mi-la);hi=Math.min(hi,mi+la);if(hi-lo<1e-5)continue;}
         const v=this.voisin(c,e);const d=dist(k,pj,col3(v.rel,2));if(d>D||n>26)continue;v.dv=d;met(v);direct.add(v.cle);const f=M.P.calage(M.P.va(c.a,e),v.a);pile.push([v,f,(lo+hi)/2,(hi-lo)/2,n+1]);}}
-    if(this.vides&&this.vides.size||this.nom==='ville')for(const c of o)for(let j=0;j<M.p;j++)if(this.vide(c,j)){met(this.voisin(c,j));met(this.voisin(c,(j+1)%M.p));}      // un atrium se dessine en entier dès qu'on en voit un coin
+    if(this.vides&&this.vides.size||M.style!=='couloirs'&&this.sqB&&M.square())for(const c of o)for(let j=0;j<M.p;j++)if(this.vide(c,j)){met(this.voisin(c,j));met(this.voisin(c,(j+1)%M.p));}      // un atrium se dessine en entier dès qu'on en voit un coin
     if(!this.passages){const L=o.slice(),r=cote*M.U;for(const c of L)if(c.dv<r)for(let e=0;e<M.p;e++){const v=this.voisin(c,e);if(!v.dvn){}met(v);}for(const c of this.vus_)if(dist(k,pj,col3(c.rel,2))<pres*M.U)met(c);}
     o.sort((a,b)=>a.dv-b.dv);return o;}
   aVue(o){const c=o.c&&this.vus_.carte.get(o.c.cle);return !!(c&&this.direct&&this.direct.has(c.cle));}   // son carrefour est-il dans le champ, au moins en partie ? (pour ne pas le faire surgir ou disparaître sous les yeux)
@@ -245,9 +254,9 @@ class Jeu{
     this.ballon=0;this.mort=0;
     this.monde(N.m,i==='libre'?def.def:null);this.D=this.decorDe();this.debut=this.sauvePos();if(i!=='libre')this.suivant();return this;}
   decorDe(){const n=this.nom+'|'+this.M.p+'|'+this.M.q+'|'+this.M.R;const c=Jeu.cacheD||(Jeu.cacheD=new Map());if(!c.has(n)){if(c.size>5)c.clear();c.set(n,new Decor(this.M,Jeu.tx,Jeu.ts));}return c.get(n);}
-  tournee(){const c=this.cp=(this.cp||0)+1,m=['ville','six','ruche','sept','ballon','etoile','planete','ville','infini','globe','caillou','ailleurs'][(c-1)%12],n=Math.min(6,2+(c>>1));return {m,n,t:[`${T.tournee[0]} ${c}`,`${T.tournee[1]} ${c}`],c:(m==='ville'?T.tourneeC:T.tourneeM).map(s=>s.replace('%n',n)),f:T.tourneeF,h:c>1&&MONDES[m].p*0===0&&new Pavage(MONDES[m].p,MONDES[m].q).k<=0?{d:3}:null,o:[{t:'livre',n,d:[1,m==='sept'||m==='ballon'||m==='ruche'?4:m==='caillou'?1:3],fleche:c<4?1:0},{t:'rentre',fleche:1}]};}
+  tournee(){const c=this.cp=(this.cp||0)+1,m=['ville','six','ruche','sept','ballon','etoile','planete','ville','infini','globe','caillou','ailleurs'][(c-1)%12],n=Math.min(6,2+(c>>1));return {m,n,t:[`${T.tournee[0]} ${c}`,`${T.tournee[1]} ${c}`],c:(m==='ville'?T.tourneeC:T.tourneeM).map((s,i)=>s.replace('%n',n).replace('%v',T.mondes[m][i])),f:T.tourneeF,h:c>1&&MONDES[m].p*0===0&&new Pavage(MONDES[m].p,MONDES[m].q).k<=0?{d:3}:null,o:[{t:'livre',n,d:[1,m==='sept'||m==='ballon'||m==='ruche'?4:m==='caillou'?1:3],fleche:c<4?1:0},{t:'rentre',fleche:1}]};}
   // Le défi : un nombre donne la ville, les adresses et les façades ; tous ceux qui ont le même nombre ont la même tournée.
-  leDefi(g){const L=['ville','plaine','six','ville','ballon','etoile','ruche','ville','globe','ailleurs'],m=L[hache(g,1)%L.length],n=3+hache(g,2)%2,k=new Pavage(MONDES[m].p,MONDES[m].q).k;return {m,n,t:T.defiT,c:T.defiC.map(s=>s.replace('%n',n)),f:T.defiF,h:k<=0?{d:3}:null,o:[{t:'livre',n,d:[1,m==='ville'||m==='plaine'||m==='six'?3:2],fleche:1},{t:'rentre',fleche:1}]};}
+  leDefi(g){const L=['ville','plaine','six','ville','ballon','etoile','ruche','ville','globe','ailleurs'],m=L[hache(g,1)%L.length],n=3+hache(g,2)%2,k=new Pavage(MONDES[m].p,MONDES[m].q).k;return {m,n,t:T.defiT,c:T.defiC.map((s,i)=>s.replace('%n',n).replace('%v',T.mondes[m][i])),f:T.defiF,h:k<=0?{d:3}:null,o:[{t:'livre',n,d:[1,m==='ville'||m==='plaine'||m==='six'?3:2],fleche:1},{t:'rentre',fleche:1}]};}
   sauvePos(){return {anc:this.anc,H:this.H,P:this.P,cielA:this.cielA};}
   ramene_(){const d=this.debut;this.anc=d.anc;this.H=d.H;this.P=d.P;this.cielA=d.cielA;this.vit=this.lat=0;this.regard=0;this.rayon();}
   suivant(){
@@ -270,7 +279,7 @@ class Jeu{
     if(g==='trouve'){this.trouvees=[];this.places=this.fonds(o.n);this.places.forEach((c,i)=>this.buts.push({a:c.a,cle:c.cle,H:this.Hde(c),p:[0,0,1],genre:'lettre'}));this.dis('trouveR',6);}
     if(g==='cherche'){const c=this.fonds(1,1)[0];this.guide=this.etre(c,'facteur');this.guide.attend=1;this.situe(this.guide);this.buts.push({etre:this.guide,genre:'facteur'});this.dis('cherche',6);}
     if(g==='sortie'){const v=this.verte;this.buts.push(v);if(this.nom==='appart')this.dis('service',7);else if(!o.ramene)this.dis(this.N.o.length===2?'seul':'sortie',5);}
-    if(g==='station'){if(o.arret){const S=new Set([this.cles.maison]),c=this.tire(1,o.d,1,S)[0]||this.tire(1,[1,9],1,S)[0];this.gare={a:c.a,cle:c.cle,H:this.Hde(c),p:[0,0,1],genre:'metro'};this.cles.gare=c.cle;this.decors.clear();}this.buts.push({...this.gare});this.dis(o.mot||'station',o.mot?8:6);}
+    if(g==='station'){if(o.arret){const S=new Set([this.cles.maison]),dj=this.M.square()?[...this.chem.values()].filter(x=>x.n>0&&x.n<=o.d[1]+1&&[...Array(this.M.p).keys()].some(i=>this.vide(x.c,i)&&!this.sqB.has(this.M.P.cleBloc(x.c.a,i)))).sort((a,b)=>b.n-a.n)[0]:null,c=dj?dj.c:this.tire(1,o.d,1,S)[0]||this.tire(1,[1,9],1,S)[0];this.gare=this.metro(c.a,c.cle,this.Hde(c));this.cles.gare=c.cle;this.decors.clear();}this.buts.push({...this.gare});this.dis(o.mot||'station',o.mot?8:6);}
     if(g==='immeuble'){const c=this.tire(1,o.d)[0];this.buts.push({...this.porte(c,Math.floor(this.al()*this.M.p),0,'immeuble')});this.dis('jour',7);}
     if(g==='salon'){                                                                              // la table, à deux pièces au moins de l'entrée et à trois au moins de l'escalier de service ; à défaut, le plus loin possible de lui
       const d=new Map([[this.verte.cle,0]]),f=[this.verte.cle];for(const k of f)for(const v of this.reseau.get(k))if(!d.has(v)){d.set(v,d.get(k)+1);f.push(v);}
@@ -293,8 +302,8 @@ class Jeu{
   deFace(){const M=this.M,k=M.k,p=col3(mul3(this.P,avance(k,6*M.a)),2);let c=null,m=1e9;for(const x of this.chem.values()){if(x.n<2||x.n>3)continue;const d=dist(k,p,col3(x.c.rel,2));if(d<m){m=d;c=x.c;}}if(!c||!this.homme)return;
     const h=this.homme=this.etre(c,'homme');h.vient=1;h.att=3;this.situe(h);h.P=mul3(h.P,tourne(direction(k,h.m,col3(this.P,2))));this.situe(h);this.remise=0;}
   // le voyageur du métro : il attend en haut des marches depuis le début de la tournée, et n'a rien à dire tant que tout n'est pas livré
-  posePasseur(){const M=this.M;this.guide=this.etre(this.gare,'passeur',mul3(mul3(M.P.rot[0],avance(M.k,3.1*M.U)),droite(M.k,1.5*M.U)));this.guide.attend=1;this.situe(this.guide);}
-  placeGare(){const g=this.gare,M=this.M;this.anc=g.a;this.H=g.H;this.P=mul3(M.P.rot[1],avance(M.k,Math.max(3.6*M.U,M.TB&&M.TB+.8*M.U)));this.rayon();}
+  posePasseur(){const M=this.M;this.guide=this.etre(this.gare,'passeur',mul3(mul3(this.gare.F||M.P.rot[0],avance(M.k,3.1*M.U)),droite(M.k,1.5*M.U)));this.guide.attend=1;this.situe(this.guide);}
+  placeGare(){const g=this.gare,M=this.M;this.anc=g.a;this.H=g.H;this.P=g.F?mul3(g.F,avance(M.k,3.4*M.U)):mul3(M.P.rot[1],avance(M.k,Math.max(3.6*M.U,M.TB&&M.TB+.8*M.U)));this.rayon();}
   // --- les quais : une suite de sections, séparées par des sas vides (quatre sièges, pas une affiche). Rien d'étrange : on avance. Un détail cloche : on fait demi-tour. Dans l'envers (o.inv), c'est le contraire.
   // Une section et un sas sont chacun un coude de couloir. On ne voit jamais au-delà du coude suivant : la section d'après est tirée quand on entre dans le sas, et la réponse compte quand on y entre.
   // Les bords sont repérés par leur clé, qui ne change pas quand la tuile est abordée d'un autre côté. sas : {cle, k0 (vers la section), k1 (de l'autre côté)}.
@@ -488,8 +497,8 @@ class Jeu{
     if(this.passages&&!this.papierDit)for(let e=0;e<M.p;e++)if(this.passages.get(this.cleBord(this.ici,e))==='tache'&&asinK(k,forme(M.bords[e],p))*M.R>-1.2){this.papierDit=1;this.dis('papier',5);}
     this.fGuides(dt);}
   lanterneEnVue(){                                                                         // la lanterne rouge (ou la bouche de métro) est-elle à l'écran : assez proche, dans le champ, sans mur devant ?
-    const M=this.M,c=this.vus_.carte.get(this.cles.maison);if(!c)return false;const m=M.gare?c.rel:mul3(mul3(c.rel,M.P.rot[M.P.calage(this.home.a,c.a)]),this.devant(0,0,1.5)),p=col3(m,2),d=this.loin(p);
-    return d<(M.gare?4:3)||d<20&&Math.abs(direction(M.k,this.P,p))<.5&&this.ligneDroite({c,m});}
+    const M=this.M,c=this.vus_.carte.get(this.cles.maison);if(!c)return false;const F=M.gare&&this.metros[0].F,m=F?mul3(this.rel(this.metros[0]),F):M.gare?c.rel:mul3(mul3(c.rel,M.P.rot[M.P.calage(this.home.a,c.a)]),this.devant(0,0,1.5)),p=col3(m,2),d=this.loin(p);
+    return d<(M.gare?4:3)||d<(F?27:20)&&Math.abs(direction(M.k,this.P,p))<.5&&this.ligneDroite({c,m});}
   fTour(p){const T_=this.tour,M=this.M,P=M.P,c=this.ici.a;let dans=-1;for(let j=0;j<M.p;j++)if(P.cleBloc(c,j)===T_.b)dans=j;
     if(dans<0){if(!T_.faux){T_.faux=true;this.dis('faux',4);}return;}
     if(T_.faux){T_.faux=false;this.message=null;}

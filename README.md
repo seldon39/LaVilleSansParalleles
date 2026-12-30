@@ -42,6 +42,10 @@ Un même moteur dessine les trois géométries de courbure constante : plane, hy
 | Quadriaville | {4,4}, plan | 4 coins par pâté de maisons |
 | Quintiaville | {4,5}, hyperbolique | 5 coins par pâté, la ville de la Poste |
 | Triaville | {8,3}, hyperbolique | 3 coins par pâté, 8 rues par carrefour |
+| Sextiaville | {4,6}, hyperbolique | 6 coins par pâté |
+| Septiaville | {3,7}, hyperbolique | 7 coins par pâté, 3 rues par carrefour |
+
+Le nom d'une ville dit le nombre de côtés de ses pâtés de maisons. Quand deux villes ont le même, un surnom les distingue : Triaville-le-Globe, Quintiaville-le-Ballon, Sextiaville-la-Ruche…
 
 Ici, {p,q} veut dire p rues par carrefour et q coins par pâté. Le mode « Explorer la géométrie » propose une vingtaine de lieux, des leçons avec formules, des instruments de mesure et des exercices.
 

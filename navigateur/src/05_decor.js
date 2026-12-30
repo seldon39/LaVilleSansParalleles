@@ -60,8 +60,8 @@ class Decor{
     this.lot('craie',(B,m)=>{const w=m(0),u=this.porteU;B.mat(this.tx.craie);w.face(u-.42,u+.42,1.0,2.05,-.3,[[0,1],[1,1],[1,0],[0,0]]);});
     for(const c of [0,1])this.lot('plaque'+c,(B,m)=>{const w=m(c),L=this.L,a=c?1:0;B.mat(0,K_PLAQUE);w.libre([[L-2.35,.17,3.0],[L-.15,.17,3.0],[L-.15,.17,3.36],[L-2.35,.17,3.36]],'n',[[a,1],[1-a,1],[1-a,0],[a,0]]);});
     for(let i=0;i<5;i++)for(let s=0;s<4;s++)this.lot('objet'+i+s,(B,m)=>this.objet(B,m,i,s));
-    this.lot('horloge',B=>this.horloge(B));this.lot('place',(B,m)=>this.sol(B,m,6,1));this.lot('barrieres',B=>this.barrieres(B));this.lot('ilot',B=>this.ilot(B));this.lot('dome',B=>this.ilot(B,1));this.lot('solr',(B,m)=>this.sol(B,m,9,0,1));this.lot('solr1',(B,m)=>this.sol(B,m,3,0,1));this.lot('lanterner',B=>this.lanterne(B,this.M.PR||this.M.PL));this.bouche();
-    if(this.M.nom==='ville')this.square();
+    this.lot('place',(B,m)=>this.sol(B,m,6,1));this.lot('barrieres',B=>this.barrieres(B));this.lot('ilot',B=>this.ilot(B));this.lot('dome',B=>this.ilot(B,1));this.lot('solr',(B,m)=>this.sol(B,m,9,0,1));this.lot('solr1',(B,m)=>this.sol(B,m,3,0,1));this.lot('lanterner',B=>this.lanterne(B,this.M.PR||this.M.PL));this.bouche();
+    if(this.M.square())this.square();
     this.lot('plat',B=>this.pave(B));                                                       // le plan nu : le pâté à plat, de la couleur de la façade
   }
   // --- une maison d'angle : deux façades, un toit, deux pignons
@@ -201,13 +201,13 @@ class Decor{
       barre(-a-.08,a+.08,-l-.11,-l-.05);for(let i=1;i<5;i++)bx(B,-a+i*a*.4-.02,-a+i*a*.4+.02,-l-.1,-l-.06,.3,1.05,V);
       for(const g of [-1,1])bx(B,g*(a+.08)-.04,g*(a+.08)+.04,-l-.12,-l-.04,0,3.2,V);bx(B,-a-.12,a+.12,-l-.14,-l-.02,2.62,3.22,V);});
     this.lot('enseigneM',B=>{const l=TREMIE.l;B.mat(0,K_PLAQUE);const h=.9*.24;for(const g of [-1,1]){const z=g>0?-l-.01:-l-.15;B.quad([pt(-.9*g,z,2.92-h),pt(.9*g,z,2.92-h),pt(.9*g,z,2.92+h),pt(-.9*g,z,2.92+h)],nm(0,z,1,-g),[[1,1],[0,1],[0,0],[1,0]]);}});}
-  horloge(B){const O=I3(),T=this.tx,M=this.M,k=this.k,U=M.U,p=M.p;B.mat(T.blanc,K_UNI,[96,92,104]);{const e=M.IL?.68:1;this.tour(B,O,8,0,.4,1.05*e,1.05*e,undefined,1);this.tour(B,O,8,.4,.85,.7*e,.55*e,undefined,1);}B.mat(T.blanc,K_UNI,[72,96,98]);this.tour(B,O,8,.8,3.6,.2,.15);this.tour(B,O,8,3.6,3.9,.2,.6,undefined,1);
-    // un cadran par rue : la tête de l'horloge compte les rues du carrefour, trois, quatre, cinq… comme la géométrie de la ville
+  horloge(B,p=this.M.p){const O=I3(),T=this.tx,M=this.M,k=this.k,U=M.U;B.mat(T.blanc,K_UNI,[96,92,104]);{const e=M.IL?.68:1;this.tour(B,O,8,0,.4,1.05*e,1.05*e,undefined,1);this.tour(B,O,8,.4,.85,.7*e,.55*e,undefined,1);}B.mat(T.blanc,K_UNI,[72,96,98]);this.tour(B,O,8,.8,3.6,.2,.15);this.tour(B,O,8,3.6,3.9,.2,.6,undefined,1);
+    // un cadran par allée : la tête de l'horloge compte les côtés du square, trois, quatre, cinq… comme la géométrie de la ville
     const n=p,D=tourne(-Math.PI/n),rh=n<4?1.08:Math.max(.92,Math.min(1.3,.5/Math.sin(Math.PI/n))),ap=rh*Math.cos(Math.PI/n);this.tour(B,D,n,3.9,5.75,rh,rh);this.tour(B,D,n,5.75,6.0,rh*1.18,rh*1.18,undefined,1);this.tour(B,D,n,6,7,rh*1.03,.03);
     for(let e=0;e<n;e++){const R=mul3(tourne(2*Math.PI*e/n),avance(k,(ap+.03)*U)),pt=(x,y,z=0)=>leve(k,col3(mul3(mul3(R,avance(k,z*U)),droite(k,x*U)),2),y*U),nn=plat(col3(R,1).map(t=>-t));
       const cy=4.83,ra=Math.min(.74,.94*rh*Math.sin(Math.PI/n));B.mat(T.blanc,K_FEU,[255,240,200]);const N=16;for(let i=0;i<N;i+=2){const q=j=>[ra*Math.sin(j/N*2*Math.PI),cy+ra*Math.cos(j/N*2*Math.PI)];B.quad([pt(0,cy),pt(...q(i)),pt(...q(i+1)),pt(...q(i+2))],nn,[[0,0],[1,0],[1,1],[0,1]]);}
       B.mat(T.blanc,K_UNI,[30,28,34]);for(let i=0;i<12;i++){const a=i*Math.PI/6,l=i%3?.09:.16,c=Math.cos(a),s=Math.sin(a),f=(r,d)=>pt(r*s+d*c,cy+r*c-d*s,.015),d=i%3?.02:.035;B.quad([f(ra*.92,-d),f(ra*.92,d),f(ra*.92-l,d),f(ra*.92-l,-d)],nn,[[0,0],[1,0],[1,1],[0,1]]);}}
-    this.cadran={n,r:(ap+.05),y:4.83,ra:Math.min(.74,.94*rh*Math.sin(Math.PI/n))};
+    return {n,r:(ap+.05),y:4.83,ra:Math.min(.74,.94*rh*Math.sin(Math.PI/n))};
   }
   // --- jardin : haies taillées, arbres, bassin
   jardin(){const T=this.tx,M=this.M,L=this.L;this.bouche();
@@ -230,14 +230,24 @@ class Decor{
     for(const g of [-1,1]){const ph=((g*t*ESC.v/pas)%1+1)%1,x0=g*ESC.x-ESC.l,x1=g*ESC.x+ESC.l;for(let i=-1;i<27;i++){const a=Math.max(1.05,ESC.t0-.4+(i+ph)*pas),b=Math.max(1.05,ESC.t0-.4+(i+1+ph)*pas);if(b-a<.01||b>ESC.T)continue;const h=montee(a+.2),h1=montee(b+.2);
       B.mat(G,K_UNI,i&1?[50,55,58]:[46,51,54]);B.quad([P(x0,a,h),P(x1,a,h),P(x1,b,h),P(x0,b,h)],H,Z);B.mat(G,K_UNI,[104,112,112]);B.quad([P(x0,a,h+.006),P(x1,a,h+.006),P(x1,a+.045,h+.006),P(x0,a+.045,h+.006)],H,Z);if(h1-h>.004){B.mat(G,K_UNI,[30,33,36]);B.quad([P(x0,b,h),P(x1,b,h),P(x1,b,h1),P(x0,b,h1)],F,Z);}}}
     return B;}
-  // Le square : un pâté sans maisons. Des allées de sable partent du milieu de chaque rue vers un kiosque ; entre elles, cinq pelouses, dix arbres et cinq bancs
+  // Le square : un pâté sans maisons. Des allées dallées comme les trottoirs partent du milieu de chaque rue vers un kiosque, ou une bouche de métro ; entre elles, des pelouses, des arbres et des bancs
   square(){const M=this.M,k=this.k,U=M.U,T=this.tx,G=T.blanc,V=M.V0,Q=M.square(),lp=(a,b,t)=>pointK(k,[0,1,2].map(i=>a[i]*(1-t)+b[i]*t)),up=b=>hautVec(k,b,0),z=[[0,0],[1,0],[1,1],[0,1]],uv=p=>[p[0]/U/5.12,p[1]/U/5.12],q1=col3(M.repMur(M.s,0,1),2),q2=col3(M.repMur(M.s,1,-1),2);
-    for(const l of [0,1])this.lot('squ'+(l||''),B=>{const N=l?2:5,f=(a,b)=>lp(lp(M.P0,q1,a),lp(q2,V,a),b),plan=(P,t,h,g=K_SOL,c)=>{B.mat(t+SOLS,g,c);B.quad(P.map(p=>leve(k,p,h*U)),P.map(up),P.map(uv));};
-      for(let i=0;i<N;i++)for(let j=0;j<N;j++)plan([f(i/N,j/N),f((i+1)/N,j/N),f((i+1)/N,(j+1)/N),f(i/N,(j+1)/N)],this.ts.gravier,TROT);
+    for(const l of [0,1])this.lot('squ'+(l||''),B=>{const N=l?2:4,plan=(P,t,h,g=K_SOL,c)=>{B.mat(t+SOLS,g,c);B.quad(P.map(p=>leve(k,p,h*U)),P.map(up),P.map(uv));};
+      for(const [a,b,c,d] of [[M.P0,q1,Q.c[0],Q.c[1]],[M.P0,Q.c[1],Q.c[2],q2]]){const f=(x,y)=>lp(lp(a,b,x),lp(d,c,x),y);for(let i=0;i<N;i++)for(let j=0;j<N;j++)plan([f(i/N,j/N),f((i+1)/N,j/N),f((i+1)/N,(j+1)/N),f(i/N,(j+1)/N)],this.ts.dalles,TROT,K_UNI);}
+      if(!Q.l)return;
       const [A,B0,G0,C,G1,B1]=Q.l,h=TROT+.12,n=l?1:3;for(const [a,b,c,d] of [[A,B0,G0,C],[A,C,G1,B1]])for(let i=0;i<n;i++)for(let j=0;j<n;j++){const g=(x,y)=>lp(lp(a,b,x),lp(d,c,x),y);plan([g(i/n,j/n),g((i+1)/n,j/n),g((i+1)/n,(j+1)/n),g(i/n,(j+1)/n)],this.ts.herbe,h,K_UNI,[176,158,196]);}
       if(!l)for(let i=0;i<6;i++){const a=Q.l[i],b=Q.l[(i+1)%6],W=vise(k,a,b),L=dist(k,a,b)/U,ns=Math.max(1,Math.round(L/2));const N_=plat(col3(W,0)),s=dist(k,col3(mul3(W,droite(k,.3*U)),2),lp(A,C,.5))<dist(k,col3(mul3(W,droite(k,-.3*U)),2),lp(A,C,.5))?-1:1,p=(u,n,y)=>leve(k,col3(mul3(mul3(W,avance(k,u*U)),droite(k,s*n*U)),2),y*U);   // la bordure de pierre
         for(let j=0;j<ns;j++){const u=L*j/ns,v=L*(j+1)/ns;B.mat(G,K_UNI,[112,109,128]);B.quad([p(u,.07,TROT),p(v,.07,TROT),p(v,.07,h+.03),p(u,.07,h+.03)],N_.map(t=>t*s),z);B.mat(G,K_SOL,[176,173,190]);B.quad([p(u,.07,h+.03),p(v,.07,h+.03),p(v,-.09,h+.03),p(u,-.09,h+.03)],up(a),z);}}
       const arbre=(c,H,r)=>{const R=repere(k,c);B.mat(G,K_UNI,[84,60,44]);this.tour(B,R,l?4:6,TROT,H*.5,.19,.12);this.feuillage(B,R,l?6:9,[[H*.34,r*.45],[H*.52,r],[H*.78,r*.8],[H,r*.12]]);};arbre(Q.ar[0],6.8,1.9);arbre(Q.ar[1],5.7,1.6);});
+    // le sol du milieu : plein sous le kiosque ; percé pour l'escalier du métro (repère : au centre, l'escalier vers l'avant)
+    const n2=2*M.q,rs=3*U,som=i=>col3(mul3(tourne(Math.PI*i/M.q),avance(k,rs)),2),pm=(P)=>P.map(p=>leve(k,p,TROT*U));
+    this.lot('sqk',B=>{const R=vise(k,V,col3(avance(k,M.a),2));B.mat(this.ts.dalles+SOLS,K_UNI);for(let i=0;i<n2;i++){const P=[[0,0,1],som(i),som(i+1),[0,0,1]].map(p=>app3(R,p));B.quad(pm(P),up(V),P.map(uv));}});
+    this.lot('sqm',B=>{const w=TREMIE.a+.1,l=TREMIE.l+.04,l0=TREMIE.l+.1,an=[];for(let i=0;i<n2;i++)an.push(Math.PI*i/M.q);for(const [x,y] of [[w,l],[w,-l0],[-w,-l0],[-w,l]]){const a=Math.atan2(x,y);an.push(a<0?a+2*Math.PI:a);}an.sort((a,b)=>a-b);
+      const dehors=a=>{const i=Math.min(n2-1,Math.floor(a/(Math.PI/M.q)+1e-9)),A=som(i),C=som(i+1),f=[Math.cos(a),0],x=[Math.sin(a),-Math.cos(a)],g=p=>[p[0]/p[2],p[1]/p[2]],[a0,a1]=g(A),[c0,c1]=g(C),dx=c0-a0,dy=c1-a1,t=(a0*dy-a1*dx)/(x[0]*dy-x[1]*dx);return pointK(k,[x[0]*t,x[1]*t,1]);},
+        dedans=a=>{const s=Math.sin(a),c=Math.cos(a),r=Math.min(Math.abs(s)>1e-9?w/Math.abs(s):9e9,Math.abs(c)>1e-9?(c>0?l:l0)/Math.abs(c):9e9);return col3(mul3(avance(k,r*c*U),droite(k,r*s*U)),2);};
+      B.mat(this.ts.dalles+SOLS,K_UNI);for(let i=0;i<an.length;i++){const a=an[i],b=i+1<an.length?an[i+1]:an[0]+2*Math.PI;if(b-a<1e-6)continue;const bb=b>=2*Math.PI?b-2*Math.PI:b;const P=[dedans(a),dehors(a),b>=2*Math.PI-1e-9?som(n2):dehors(bb),dedans(bb)];B.quad(pm(P),up([0,0,1]),P.map(uv));}});
+    this.lot('horlogeS',B=>{this.cadranS=this.horloge(B,M.q);});                               // une face par allée
+    if(!Q.l)return;
     this.lot('squm',B=>{const w=[1,-1].map(s=>new Mur(B,Q.ba,s)),b=(c,...x)=>this.meubleLibre(B,w,G,c,...x),e=TROT;for(let i=0;i<3;i++)b([70,50,36],-.2+i*.16,-.08+i*.16,0,.9,e+.42,e+.47);for(let i=0;i<2;i++)b([70,50,36],-.3,-.26,0,.9,e+.6+i*.18,e+.72+i*.18);for(const n of [.62])b(FER,-.28,.26,n,n+.08,e,e+.43);});
     this.lot('kiosque',B=>{const R=vise(k,V,[0,0,1]),n=10,F=[74,89,123],N=[40,50,80],e=TROT;B.mat(G,K_UNI,[112,109,128]);this.tour(B,R,n,e,e+.5,2.5,2.5);B.mat(G,K_SOL,[150,147,164]);this.tour(B,R,n,e+.5,e+.58,2.6,2.6,undefined,1);
       for(let i=0;i<n;i++){const X=mul3(mul3(R,tourne(2*Math.PI*i/n)),avance(k,2.35*U)),Y=mul3(mul3(R,tourne(2*Math.PI*(i+1)/n)),avance(k,2.35*U)),a=col3(X,2),b=col3(Y,2),nn=plat(col3(mul3(R,tourne(2*Math.PI*(i+.5)/n)),1).map(t=>-t));B.mat(G,K_UNI,F);this.tour(B,X,5,e+.58,3.35,.05,.04);
