@@ -4,7 +4,7 @@ function scene(J,R,opt){
   const M=J.M,k=M.k,U=M.U,C=M.style==='couloirs',l=R.tm.n.blanc,S={P:J.P,vis:J.V||[],oeil:1.62+Math.abs(Math.sin(J.mv))*.035*Math.min(1,J.va/3)+(J.ballon||0),regard:J.regard,cielA:J.cielA,t:J.t,fov:opt.fov||68,noir:J.noir,fenetres:M.jour?.03:M.neige?.5:.34,
     mouille:MOUILLE[J.nom]||(k>0?MOUILLE.ballon:MOUILLE.ville),pluie:M.pluie,reflets:opt.reflets,palette:opt.palette,lod:opt.lod*U,main:M.jour?[0,0,0,1]:C?[.55,.5,.36,7]:M.style==='envers'?[.35,.4,.6,8]:[.92,.68,.42,10],feux:[],poses:[],dyn:[],portee:J.ballon>1?Math.max(M.portee*2.2,900):0,peur:0,fondu:Math.min(1,J.fondu||0),fonduC:M.brume.map(v=>v*.35)};
   if(J.rallume!=null&&J.t-J.rallume>.5)S.noir=false;                    // les quatre réverbères rallumés, la lumière gagne toute la ville, de proche en proche
-  S.lampe=c=>M.jour?0:J.noir?(J.allumes.has(c.cle)||J.rallume!=null&&c.dv*M.R<(J.t-J.rallume)*34?1:0):(v=>v===0?.1:C?.95:1)(J.vacille(c));
+  S.lampe=c=>M.jour?0:J.noir?(J.allumes.has(c.cle)||J.rallume!=null&&c.dv*M.R<(J.t-J.rallume)*34?1:0):J.rare&&J.rare.off&&J.rare.cle===c.cle?.03:(v=>v===0?.1:C?.95:1)(J.vacille(c));
   S.decor=c=>J.decor(c);
   const ap=M.habit==='appart',Q=J.quai;S.ferme=(c,e)=>{if(!J.passages)return ap?'cadre':null;const v=c.vois&&c.vois[e];if(v&&v!==c&&c!==J.ici&&S.vis.includes(v)&&(v===J.ici||v.dv<c.dv||v.dv===c.dv&&v.cle<c.cle))return null;   // une porte appartient à deux salles : on la dessine depuis la plus proche
     const t=J.passages.get(J.cleBord(c,e));return t==='libre'?(ap?'cadre':null):Q&&Q.sec.an==='porte'&&!Q.fin&&J.cleBord(c,e)===J.cleBord(J.ici,3-Q.eb-Q.ef)?'jaune2':t||'close';};
@@ -29,7 +29,9 @@ function scene(J,R,opt){
     if((C||h.et!=='erre')&&!(h.att>0)&&!h.vient&&!h.offert){const a=direction(k,J.P,col3(h.m,2)),x=Math.max(0,1-h.d/25),b=h.et==='fixe'?1:h.et==='ecoute'&&h.t>0?.55:Math.exp(-(J.t-(h.tp??-9))*4.5);S.halo=[Math.sin(a),Math.cos(a),Math.min(1,1.3*Math.pow(x,1.15))*(.38+.62*b)*(h.et==='erre'?.75:1)*(Math.abs(a)<.5&&J.voit(h,30)?.6:1)];}}
   if(J.guide&&J.guide.c){const g=J.guide;if(g.genre==='double'&&g.d<4.5)img(g.m,'facteur_tend',0);else perso(g,'facteur',g.m);}
   if(J.attend&&J.attend.c)img(J.attend.m,'homme_face',0);
-  if(J.double&&J.double.et==='miroir'&&J.double.m)img(J.double.m,'facteur_face',J.va>.2?Math.floor(J.mv/Math.PI*4)&7:0);
+  // le double marche devant soi, de dos, du même pas ; quand on s'arrête assez longtemps, il se retourne : de profil, puis de face
+  if(J.double&&J.double.et!=='vient'&&J.double.m){const D=J.double,t=D.et==='tourne'?D.t:9;img(D.m,t>1.25?'facteur_dos':t>1.05?'facteur_profil':'facteur_face',D.et==='miroir'&&J.va>.2?Math.floor(J.mv/Math.PI*4)&7:0);}
+  if(J.rare&&J.rare.m)img(J.rare.m,J.rare.g==='chat'?'chat_assis':'facteur_dos',J.rare.g==='chat'?Math.floor(J.t*5)&7:0);
   if(J.chat&&J.chat.c){const c=J.chat;S.feux.push({p:col3(c.m,2),h:.5,c:[2.2,1.6,.6],r:5.5});   // le grelot du chat éclaire un peu le sol sous lui
     if(c.va>.25)perso(c,'chat',c.m);else img(c.m,'chat_assis',Math.floor(J.t*5)&7);}
   for(const b of J.buts||[]){const m=J.rel(b.etre||b);if(!m||b.etre)continue;const c=J.vus_.carte.get(b.cle);
