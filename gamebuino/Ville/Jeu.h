@@ -6,7 +6,7 @@
 #include "Textes.h"
 namespace P{
 enum{K_BAS=1,K_G=2,K_D=4,K_HAUT=8,K_A=16,K_B=32,K_MENU=64,K_HOME=128};
-enum Etat{E_TITRE,E_NUITS,E_CARTON,E_JEU,E_FIN,E_RATE,E_PAUSE,E_GENERIQUE,E_MONDES,E_EXPLI};
+enum Etat{E_TITRE,E_NUITS,E_CARTON,E_JEU,E_FIN,E_RATE,E_PAUSE,E_GENERIQUE,E_MONDES,E_EXPLI,E_LETTRE};
 enum Genre{M_LECON,M_LETTRES,M_PORTE,M_PANNE,M_COULOIRS,M_CHAT,M_ANCIEN,M_DERNIERE,M_ENVERS,M_BALADE};
 enum{F_FLECHE=1,F_LUI=2,F_NOIR=4,F_TEMPS=8,F_DUR=16};
 // petit snprintf : %d, %02d, %s
@@ -31,6 +31,7 @@ struct Jeu{
   struct Pt{Cell c;V p;u8 k;}pt[6];u8 npt;
   Etre lui,ami;float luiD,luiA;bool luiVoit,chasse;u8 vuT,flic;s16 perdu;u16 luiT;
   char adr[34],adr2[34],bd[10],be[26],rue[30];u8 msg[2];s16 msgT;Cell rueC;u8 rueA,rueE;Cell rC;u8 rI;u8 rS;
+  u8 rareG,rareE,rareS;s16 rareT,porteT;bool rareAv;float effort;   // événement rare : 1 le chat, 2 le téléphone ; porteT : la porte jaune change de rue ; effort : carrés du plan dépliés
   u8 led[6],coupLed;bool vCarte,vInd,indVu;s16 seul;float indA,indD;u8 indI;   // coupLed : images restantes de l'éclat rouge, relancé à chacun de ses pas
   const char*T(int i)const{return sv.langue?EN[i]:FR[i];}
   u32 rnd(){g^=g<<13;g^=g>>17;g^=g<<5;return g;}
@@ -39,7 +40,7 @@ struct Jeu{
   void boot(Synth*s,const Sauve*d,u32 graine){S=s;g=graine|1;memset(&sv,0,sizeof sv);sv.magie=0x56494C31;sv.son=4;sv.lum=2;if(d&&d->magie==sv.magie&&d->nuit<=12&&d->langue<2&&d->son<=6&&d->lum<4)sv=*d;
     if(!sv.vers){sv.et[9]=sv.et[10];sv.et[10]=sv.et12;sv.et12=0;if(sv.nuit>8)sv.nuit--;}   // partie d'avant la 1.6 : douze nuits, la dixième a rejoint la neuvième
     sv.vers=1;if(sv.nuit>11)sv.nuit=11;if(S)S->volume=sv.son;t=0;prev=0xFF;aSauver=quitter=false;M.ranK=0;titre();}
-  void monde(int k,u32 gr,int barre,bool noir,int fond=LOIN,bool envers_=false){geometrie(envers_);M.monde=(u8)k;M.noir=noir;M.A.vide((u8)barre,gr,fond);dansCouloirs=k==1;npt=0;butOn=false;lui.on=ami.on=false;luiD=9;chasse=luiVoit=false;flic=0;if(S){S->mode=(u8)(k?2:1);S->peur=0;}}
+  void monde(int k,u32 gr,int barre,bool noir,int fond=LOIN,bool envers_=false){geometrie(envers_);M.monde=(u8)k;M.noir=noir;M.A.vide((u8)barre,gr,fond);dansCouloirs=k==1;npt=0;butOn=false;lui.on=ami.on=false;rareG=0;luiD=9;chasse=luiVoit=false;flic=0;if(S){S->mode=(u8)(k?2:1);S->peur=0;}}
   void debutPose(){Pose z={{0,0},{1,0,0},{0,1,0},{0,0,-1}};q=z;vit=rotv=bob=0;souffle=1;essouffle=false;rueE=0;rue[0]=0;rueC.hi=0xFFFFFFFF;zc=0;}
   void titre(){e=E_TITRE;te=0;sel=0;monde(0,1,0,false);debutPose();q.c.lo=0x1b;q.c.hi=3u<<26;q.va(-.2f,0);M.npo=0;nuit=0;}
   void porte(Porte&p,Cell c,int v,int s,int genre){p.genre=(u8)genre;p.c[0]=c;p.v[0]=(u8)v;p.s[0]=(u8)s;int i=s?(v+1)&3:v;const Noeud&n=M.A.get(c);int j=Atlas::cote(n,i);p.c[1]=n.nb[i];p.v[1]=(u8)(s?j:(j+3)&3);p.s[1]=(u8)(s?0:1);}
@@ -60,7 +61,8 @@ struct Jeu{
       case M_CHAT:{q.tourne(1.1f);ami.on=true;ami.q=q;ami.q.va(.25f,0.f);ami.att=0;ami.et=0;ami.marche=0;Cell c=q.c;c=loin(c,m.d0);int v=rnd()&3,s=rnd()&1;porte(dest,c,v,s,3);ami.but=c;}break;
       case M_ENVERS:phase=9;break;                   // d'abord dans la ville : le plan à plier
       case M_DERNIERE:apparait(3);break;}
-    affiche();if(m.flags&F_LUI)luiT=m.genre==M_DERNIERE?0:350;}
+    affiche();if(m.flags&F_LUI)luiT=m.genre==M_DERNIERE?0:350;
+    porteT=0;rareT=k&&k<N_CHAT&&k!=6&&(int)(rnd()&15)<(rareAv?5:10)?(s16)(90+(rnd()&255)):0;rareAv=false;}   // un événement rare toutes les deux nuits à peu près
   // ---------------------------------------------------------------- promenade : les trois mondes, sans personne, avec leur carte
   void balade(int w){lance(N_LIBRE);m=BALADE;lui.on=false;dest.genre=0;butOn=false;adr[0]=adr2[0]=0;
     if(w==1){u32 gr=rnd()&1023;monde(1,gr,130,false,10);vus.vide();debutPose();M.npo=0;}
@@ -77,25 +79,30 @@ struct Jeu{
     if(!(q.c==avantC)){const Noeud&n=M.A.get(avantC);int i=0;for(int j=0;j<4;j++)if(n.nb[j]==q.c)i=j;int en=Atlas::cote(n,i);
       if(phase==10){if(i==((entre+1)&3)||!fait){fait++;son(SO_COIN);}else{fait=1;}if(fait==2)dis(X_EN2,70);else if(fait==3)dis(X_EN3,70);if(fait>=4){phase=11;fait=0;npt=0;vuT=0;dis(X_EN4,150);dest.c[0]=q.c;lettreE();luiT=200;}}
       else if(phase==12){droit=(droit&&i==((entre+2)&3))?droit+1:1;son(SO_COIN);npt=0;
-        if(droit>=5){gagne();return;}                              // passé à côté de lui sans le voir
+        if(droit>=5){lettre();return;}                              // passé à côté de lui sans le voir
         if(droit>1){Cell z=q.c;int j=en;for(int s=droit;s<4;s++){int o=(j+2)&3;const Noeud&y=M.A.get(z);j=Atlas::cote(y,o);z=y.nb[o];}pt[0].c=z;V u={1,0,0};pt[0].p=u;pt[0].k=6;npt=1;vuT=0;}}  // le bout de la rue, c'est là d'où l'on vient
       entre=(u8)en;avantC=q.c;}
     if(msgT==1&&msg[0]==X_EN6)dis(X_EN9,110);                      // ce facteur, c'est toi : sur la sphère, au bout de la rue droite, il y a ton propre dos
     if(phase==11&&pres(butV)){invite=X_GLISSE;if(act()){fait++;son(SO_LETTRE);if(fait<m.n)lettreE();else{phase=12;droit=0;lui.on=false;luiD=9;luiVoit=chasse=false;dest.genre=0;butOn=false;affiche();dis(X_EN5,150);}}}
     if(phase==10&&npt&&presDe(pt[0].c,pt[0].p,.35f)){npt=0;son(SO_VOL,50);}   // de près, il n'y a plus personne
     if(phase==12&&npt&&!vuT&&droit==2){V u={1,0,0};if(dist(vers(q.c,pt[0].c,u),q.p)<3.f){vuT=1;dis(X_EN8,130);son(SO_VU);}}
-    if(phase==12&&droit>2&&npt&&presDe(pt[0].c,pt[0].p,.2f)){gagne();return;}
-    if(phase==11)majRouge();}
+    if(phase==12&&droit>2&&npt&&presDe(pt[0].c,pt[0].p,.2f)){lettre();return;}
+    if(phase==13){invite=X_DEPLIER;const int n=(int)effort;effort-=.006f;if(effort<n)effort=(float)n;if(act()){effort+=.32f+pris*.03f;son(SO_CARTE);}if(effort>=6){phase=14;pli=114;lui.on=chasse=luiVoit=false;son(SO_LETTRE);return;}}
+    if(phase==11||phase==13)majRouge();}
+  // sa lettre, de votre écriture ; puis le plan à déplier en martelant A : un carré ouvert est acquis, le suivant se referme peu à peu, et le facteur arrive
+  void lettre(){e=E_LETTRE;page=0;te=0;son(SO_LETTRE);}
+  void deplie(){e=E_JEU;te=0;phase=13;effort=0;npt=0;butOn=lui.on=luiVoit=chasse=false;luiT=15;dis(X_SEME,60);}
   // le facteur à l'encre rouge : il marche toujours tout droit, et les rues se referment ; le fuir tout droit ramène à lui
   void majRouge(){
     if(!lui.on){luiD=9;if(luiT){luiT--;return;}Cell c;for(int k=0;k<6;k++){c.lo=k;c.hi=0;if(!voisine(q.c,c))break;}lui.q.c=c;V o={1,0,0},f={0,1,0},h={0,0,-1};lui.q.p=o;lui.q.f=f;lui.q.g=h;lui.but=c;lui.on=true;lui.et=0;luiVoit=chasse=false;}
     V o=vers(lui.q.c,q.c,q.p);luiD=dist(o,lui.q.p);luiA=angle(q,vers(q.c,lui.q.c,lui.q.p));
     if((t&3)==0){bool v=luiD<(luiVoit?1.5f:1.2f)&&ligne(lui.q,o);if(v&&!luiVoit){if(!vuT){vuT=1;dis(X_EN6,130);}son(SO_VU);}luiVoit=chasse=v;}
     if(luiVoit){avance(lui,o,.0160f);lui.but=lui.q.c;}
+    else if(phase==13)suitChemin(lui,q.c,.0160f);
     else{V z={1,0,0};if(lui.q.c==lui.but&&auCentre(lui)){const Noeud&n=M.A.get(lui.q.c);int b=0;float mx=-9;for(int i=0;i<4;i++){float x=rot(lui.q.f,-i).x;if(x>mx){mx=x;b=i;}}if((rnd()&3)==0)b=(b+1+2*(rnd()&1))&3;lui.but=n.nb[b];}
       if(!(lui.q.c==lui.but))z=vers(lui.q.c,lui.but,z);avance(lui,z,.0130f);}
     if((int)(lui.marche*8)!=pasLui){pasLui=(int)(lui.marche*8);coupLed=4;if(luiD<1.8f)son(SO_LUI,(int)(100-luiD*50));}
-    if(luiD<.055f){pris++;son(SO_VOL);lui.on=false;luiVoit=chasse=false;luiT=150;debutPose();avantC=q.c;droit=0;if(butOn)vise(butC,butP);dis(X_EN7,130);M.peur=15;}}
+    if(luiD<.055f){pris++;if(phase==13){rate(X_PLACE);return;}son(SO_VOL);lui.on=false;luiVoit=chasse=false;luiT=150;debutPose();avantC=q.c;droit=0;if(butOn)vise(butC,butP);dis(X_EN7,130);M.peur=15;}}
   bool avant()const{return !M.monde&&(m.genre==M_PORTE||m.genre==M_COULOIRS);}  // encore dehors, avant la porte jaune
   V leLong()const{V e={-SR,-CR,0};if(dest.s[0])e=mir(e);return rot(e,dest.v[0]);}      // direction du mur, à côté de la porte
   V aCote()const{V b=devant(dest,.034f)+leLong()*.095f;return b*(1/sqrtf(-dot(b,b)));}
@@ -168,7 +175,7 @@ struct Jeu{
     bool der=m.genre==M_DERNIERE;
     if((t&3)==0){float portee=M.monde?(luiVoit?2.0f:1.25f):chasse&&!luiVoit?1.3f:2.8f;  // dans les couloirs, tu le vois avant qu'il te voie
       bool v=d<portee&&(lui.att<=0||d<.5f)&&ligne(lui.q,o);
-      if(v&&!luiVoit&&!chasse){son(SO_VU);if(!der){vuT++;if(vuT<4&&!msgT)dis(X_VU,90);}}
+      if(v&&!luiVoit&&!chasse){son(SO_VU);if(!der&&!vuT++&&!msgT)dis(X_VU,90);}
       luiVoit=v;if(v){chasse=true;perdu=0;lui.et=1;lui.att=0;}}
     if(lui.att>0){lui.att--;if(luiVoit&&d<.5f)lui.att=0;}
     else if(luiVoit){lui.but=q.c;avance(lui,o,der?.0125f:m.flags&F_DUR?.0182f:.0170f);}
@@ -177,7 +184,7 @@ struct Jeu{
       bool bruit=vit>.020f&&d<2.4f;if(bruit&&lui.et==0){lui.et=2;vuC=q.c;}
       if(chasse&&lui.et==1){vuC=q.c;lui.et=3;}                       // il sait par où tu as tourné, pas plus
       Cell but=lui.et?vuC:erre;
-      if(lui.q.c==but&&auCentre(lui)){if(lui.et){lui.att=24;perdu+=40;lui.et=2;vuC=loin(lui.q.c,1);if(perdu>110){if(chasse&&!der)dis(X_SEME,90);chasse=false;lui.et=0;perdu=0;erre=loin(lui.q.c,2);}}else{lui.att=(s16)(rnd()&15);erre=loin(q.c,1+(int)(rnd()%3));}}
+      if(lui.q.c==but&&auCentre(lui)){if(lui.et){lui.att=24;perdu+=40;lui.et=2;vuC=loin(lui.q.c,1);if(perdu>110){chasse=false;lui.et=0;perdu=0;erre=loin(lui.q.c,2);}}else{lui.att=(s16)(rnd()&15);erre=loin(q.c,1+(int)(rnd()%3));}}
       else suitChemin(lui,but,lui.et?.0145f:der?.012f:.0110f);
       if(d>5.5f&&!M.monde){lui.on=false;luiT=60;}}
     if((int)(lui.marche*8)!=pasLui){pasLui=(int)(lui.marche*8);coupLed=4;if(d<2.2f)son(SO_LUI,(int)(100-d*42));}
@@ -232,8 +239,9 @@ struct Jeu{
       case E_CARTON:if(te>12&&(pr&K_A)){son(SO_CLIC);e=E_JEU;te=0;}if(pr&K_MENU)titre();break;
       case E_JEU:jouer(k);if((pr&K_MENU)&&e==E_JEU){ret=e;e=E_PAUSE;sel=0;son(SO_CLIC);}break;
       case E_FIN:if(te>30&&(pr&K_A)){son(SO_CLIC);if(nuit==N_ENVERS){titre();e=E_GENERIQUE;te=0;}else{lance(nuit==N_LIBRE?nuit:nuit+1);e=E_CARTON;te=0;}}else if(pr&K_MENU)titre();break;
-      case E_RATE:if(te>20&&(pr&K_A)){lance(nuit);e=E_JEU;te=0;}else if(pr&K_MENU)titre();break;
-      case E_GENERIQUE:flane();if(te>90&&(pr&(K_A|K_MENU)))titre();break;
+      case E_LETTRE:if(te>20&&(pr&K_A)){te=0;son(SO_CARTE);if(page)deplie();else page=1;}break;
+      case E_RATE:if(te>20&&(pr&K_A)){if(phase==13)deplie();else{lance(nuit);e=E_JEU;te=0;}}else if(pr&K_MENU)titre();break;
+      case E_GENERIQUE:flane();if(te>40&&(pr&K_A)){son(SO_COIN);lance(0);e=E_CARTON;te=0;}else if(pr&K_MENU)titre();break;   // volontaire : tout recommence
       case E_PAUSE:if(pr&K_BAS&&sel<4){sel++;son(SO_CLIC);}if(pr&K_HAUT&&sel){sel--;son(SO_CLIC);}
         if(sel==1||sel==2)reglage(sel==1);
         if(pr&(K_MENU|K_B))e=ret;else if(pr&K_A){if(sel==0){e=ret;son(SO_CLIC);}else if(sel==3){langue();}else if(sel==4){son(SO_CLIC);titre();}}break;}
@@ -257,6 +265,7 @@ struct Jeu{
   int invite;                                       // texte d'action affiché en bas, ou 0
   void jouer(u8 k){
     temps++;invite=0;
+    if(pli&&phase==14){vCarte=false;zc=0;pli-=2;if(pli==56)son(SO_LETTRE);if(!pli){monde(0,1,0,false);debutPose();porte(poste,q.c,0,0,1);affiche();gagne();}return;}   // le plan se rouvre : Quintiaville
     if(pli){vCarte=false;zc=0;if(++pli==115){entreEnvers();dis(X_PLI2,60);son(SO_PORTE);}else if(pli==80)son(SO_LETTRE);else if(pli>=175){pli=0;dis(X_EN1,150);}return;}   // le plan se plie, puis la ville se referme
     const bool bal=m.genre==M_BALADE;vCarte=(k&K_B)&&(!M.monde||bal);marcher(k);
     if(bal){if(ENV&&msgT==1&&msg[0]==X_LIBRE)dis(X_REG,170);return;}
@@ -264,7 +273,8 @@ struct Jeu{
     if(vInd){indice();indVu=true;}
     if(M.monde){if(seul<400)seul++;else if(!msgT&&!indVu&&!lui.on){dis(X_INDICE,130);seul=-1100;}}   // au bout de 16 s (tout de suite la première nuit), puis chaque minute, tant qu'il n'a pas servi
     if(m.flags&F_TEMPS&&chrono>0&&--chrono==0){rate(X_TARD);return;}
-    if(avant()){V o=vers(q.c,ami.q.c,ami.q.p);if(!ami.et&&dist(o,q.p)<.62f){ami.et=1;son(SO_COIN);dis(m.genre==M_PORTE?X_INV5:X_INV8,130);}
+    if(avant()){if(porteT<750)porteT++;else if(butD>.5f){porteT=0;adresse(m.genre==M_PORTE?3:2,3);invitant();ecritAdresse();son(SO_PORTE,50);dis(X_REPART,70);}   // toutes les trente secondes, sauf si l'on est devant
+      V o=vers(q.c,ami.q.c,ami.q.p);if(!ami.et&&dist(o,q.p)<.62f){ami.et=1;son(SO_COIN);dis(m.genre==M_PORTE?X_INV5:X_INV8,130);}
       if(pres(butV)){invite=X_SUIVRE;if(act()){son(SO_PORTE);entreCouloirs();}}return;}
     switch(m.genre){
       case M_ENVERS:if(ENV)envers();else if(!(k&(K_HAUT|K_BAS))){invite=X_PLIER;if(act()){pli=1;zc=0;son(SO_LETTRE);dis(X_PLI1,110);}}break;
@@ -279,7 +289,17 @@ struct Jeu{
       case M_ANCIEN:lAncien();break;
       case M_DERNIERE:if(lui.on&&luiD<.42f){V o=vers(q.c,lui.q.c,lui.q.p);if(pres(o,.42f)){invite=X_TENDS;if(act()&&luiD>.05f){fin();return;}}}break;}
     if(ENV&&e==E_JEU){return;}
-    if(e==E_JEU)majLui();}
+    if(e==E_JEU){if(m.genre==M_LETTRES||(M.monde&&m.genre!=M_ANCIEN))rares();majLui();}}
+  // ---------------------------------------------------------------- événements rares : rien ne les explique, et rien quand l'homme est tout près
+  // le chat, assis sous une lampe : la lumière saute trois fois, on cligne des yeux, il n'est plus là. Ou, en ville, deux coups de sonnette quelque part.
+  void rares(){if(!rareT&&!rareG)return;const bool dg=lui.on&&(chasse||luiD<(M.monde?1.4f:.5f));V u={1,0,0};
+    if(!rareG){if(dg||--rareT)return;rareE=rareS=0;
+      if(!M.monde&&!(rnd()&3)){rareG=2;rareAv=true;return;}
+      Cell c=M.monde?loin(q.c,2):pasVers(pasVers(q.c,butC),butC);if(c==q.c||ligne(q,vers(q.c,c,u))){rareT=20;return;}
+      V f={0,1,0},h={0,0,-1};ami.q.c=c;ami.q.p=u;ami.q.f=f;ami.q.g=h;ami.on=true;ami.att=0;rareG=1;return;}
+    if(rareG==2){if(rareE==0||rareE==50)son(SO_TEL,70);if(++rareE>90)rareG=0;return;}
+    if(rareE){if((rareE&7)==1&&rareE<20)son(SO_CLIC);if(++rareE==28)ami.on=false;if(rareE>36)rareG=0;return;}
+    V o=vers(q.c,ami.q.c,u);const bool v=ligne(q,o);if(v&&!dg&&pres(o,M.monde?.5f:.4f)){if(++rareS>12){rareE=1;rareAv=true;}}else if(!v&&++rareT>250){ami.on=false;rareG=0;rareT=20;}}
   void fin(){phase=9;Pose z=lui.q;gagne();lui.q=z;lui.on=true;M.noir=0;}
   void sortieC(){if(presDe(dest.c[0],devant(dest,.03f),.17f)){invite=X_SORS;if(act()){son(SO_PORTE);gagne();}}}
   void lecon(){ // cinq tournants à droite autour du pâté de maisons du coin 3
@@ -305,6 +325,7 @@ struct Jeu{
   void ambiance(){int p=0;if(e==E_JEU&&lui.on&&m.genre!=M_DERNIERE){float x=luiVoit?1.3f-luiD*.55f:(luiD<1.1f?.55f-luiD*.4f:0);p=(int)(x*13);if(p<0)p=0;if(p>15)p=15;}
     if(M.peur<p)M.peur++;else if(M.peur>p)M.peur--;if(S){S->peur=M.peur;S->mode=(u8)(e==E_PAUSE?0:e==E_JEU&&chasse&&luiVoit&&m.genre!=M_DERNIERE?3:M.monde?2:ENV?4:1);}
     if(M.monde&&e==E_JEU){if(flic)flic--;else if((rnd()&(lui.on&&luiD<1.6f?31:255))==0)flic=(u8)(2+(rnd()&7));M.noir=flic&&(flic&2);}
+    if(rareG==1&&rareE)M.noir=rareE<20&&(rareE&7)<3;
     if(coupLed&&e==E_JEU)coupLed--;
     int l=sv.lum;u8 a[6]={0,0,0,0,0,0};
     if(e==E_JEU&&lui.on&&luiD<2.2f&&l){                             // un éclat rouge à chacun de ses pas, du côté où il est ; éteint entre deux pas, et quand il s'arrête
@@ -330,7 +351,7 @@ struct Jeu{
       if(!M.monde&&!c.n()&&!c.lo&&m.genre!=M_LECON&&e!=E_TITRE&&M.projette(M.vis[k],lanterne(),x,gg))M.objet(x,gg,S_LANTERNE,128);
       for(int i=0;i<npt;i++)if(pt[i].c==c&&M.projette(M.vis[k],pt[i].p,x,gg)){if(pt[i].k==6)M.objet(x,gg,S_DEST,0);else if(pt[i].k==1)M.objet(x,gg,S_LANTERNE,128);else if(pt[i].k==3)M.objet(x,gg,S_LETTRE,64);else if(pt[i].k==2&&(t&8))M.objet(x,gg,S_REVERB,64);}
       if(lui.on&&lui.q.c==c&&M.projette(M.vis[k],lui.q.p,x,gg)){static const u8 P_[4]={0,1,0,2};if(ENV)M.objet(x,gg,S_ANCIEN,32|P_[(int)(lui.marche*14)&3]);else M.objet(x,gg,S_DEST,(lui.att>0?0:(int)(lui.marche*16)&3));}
-      if(ami.on&&ami.q.c==c&&M.projette(M.vis[k],ami.q.p,x,gg)){if(m.genre==M_CHAT){V d=ami.q.f;M.objet(x,gg,S_CHAT,(ami.att>=19?(int)(ami.marche*22)&3:0)|(dot(vers(q.c,ami.q.c,ami.q.p+d*.1f),q.g)<dot(vers(q.c,ami.q.c,ami.q.p),q.g)?16:0));}else{static const u8 P_[4]={0,1,0,2};M.objet(x,gg,S_ANCIEN,ami.et&&M.monde?P_[(int)(ami.marche*14)&3]:0);}}
+      if(ami.on&&ami.q.c==c&&M.projette(M.vis[k],ami.q.p,x,gg)){if(m.genre==M_CHAT||rareG==1){V d=ami.q.f;M.objet(x,gg,S_CHAT,(ami.att>=19?(int)(ami.marche*22)&3:0)|(dot(vers(q.c,ami.q.c,ami.q.p+d*.1f),q.g)<dot(vers(q.c,ami.q.c,ami.q.p),q.g)?16:0));}else{static const u8 P_[4]={0,1,0,2};M.objet(x,gg,S_ANCIEN,ami.et&&M.monde?P_[(int)(ami.marche*14)&3]:0);}}
     }}
   static const u16 OR=0xFE89,BLANC=0xFFFF,GRIS=0xB5BB,BLEU=0xCEFF;
   void ligneMenu(int y,const char*s,bool on){if(on){int w=largeur(s,1);M.centre(y,s,OR);M.texte((SW-w)/2-9,y,">",OR);}else M.centre(y,s,0xE73E);}
@@ -351,13 +372,15 @@ struct Jeu{
         if(te>28&&(te&16))M.centre(112,T(X_A),OR);}break;
       case E_FIN:{M.voile(0,0,SW,SH,te>8&&nuit!=N_LETTRE?2:1);ecritDans(be,26,"%s %d",T(X_NUIT),nuit<N_LIBRE?nuit+1:sv.libre);M.centre(8,be,GRIS);{static const char*const E_[4]={"",  "*","* *","* * *"};int n=te>10?(te-4)/7:0;if(n>etoiles)n=etoiles;M.centre(20,E_[n],0xFE89,2);}
         if(nuit!=N_LIBRE)for(int i=0;i<4;i++)M.centre(44+i*12,T(X_FIN+nuit*4+i),BLANC);ecritDans(adr,34,"%s : %d m   %s : %d:%02d",T(X_MARCHE),(int)metres,T(X_TEMPS),(int)(temps/1500),(int)(temps/25%60));M.centre(97,adr,GRIS);if(te>30&&(te&16))M.centre(114,T(X_SUITE),OR);}break;
-      case E_RATE:M.voile(0,0,SW,SH,2);M.centre(26,T(X_RATE),0xFA69,2);M.centre(56,T(msg[0]),BLANC);M.centre(68,T(msg[1]),BLANC);if(te>20&&(te&16))M.centre(100,T(X_ENCORE),OR);break;
-      case E_GENERIQUE:M.voile(0,36,SW,96,1);M.centre(44,T(X_MERCI),OR);M.centre(62,T(X_MERCI+1),BLANC);M.centre(78,T(X_MERCI+2),GRIS);break;
+      case E_LETTRE:M.voile(0,0,SW,SH,2);for(int i=0;i<4;i++)if(te>i*5)M.centre(34+i*12,T(X_LETTRE1+page*4+i),BLANC);if(te>20&&(te&16))M.centre(100,T(X_SUITE),OR);break;
+      case E_RATE:M.voile(0,0,SW,SH,2);if(phase!=13)M.centre(26,T(X_RATE),0xFA69,2);M.centre(56,T(msg[0]),BLANC);M.centre(68,T(msg[1]),BLANC);if(te>20&&(te&16))M.centre(100,T(X_ENCORE),OR);break;
+      case E_GENERIQUE:M.voile(0,36,SW,96,1);M.centre(44,T(X_MERCI),OR);M.centre(62,T(X_MERCI+1),BLANC);M.centre(78,T(X_MERCI+2),GRIS);if(te>40)M.centre(108,T(X_VOLONT),OR);break;
       case E_PAUSE:M.voile(0,0,SW,SH,2);M.centre(12,T(X_PAUSE),OR,2);ligneMenu(40,T(X_REPR),sel==0);jauge(53,T(X_SON),sv.son,6,sel==1);jaugeL(66);ligneMenu(79,T(X_LANGUE),sel==3);ligneMenu(92,T(X_ABANDON),sel==4);M.centre(106,T(X_REGAIDE),GRIS);M.centre(117,T(M.monde&&m.genre!=M_BALADE?X_INDAIDE:X_CARTEAIDE),GRIS);break;
       case E_JEU:enJeu();break;}}
   char bl[26];
   void jaugeL(int y){int k=ecritDans(bl,20,"%s  ",T(X_LUM));for(int i=0;i<3;i++)if(k<24)bl[k++]=i<sv.lum?'|':'.';bl[k]=0;ligneMenu(y,bl,sel==2);}
   void enJeu(){
+    if(rareG==1&&rareE>21){const int E=rareE,p=E<25?(E-21)*22:E<30?66:(35-E)*13;if(p>0){M.voile(0,0,SW,p,4);M.voile(0,SH-p,SW,SH,4);}}   // les paupières
     if(pli){if(msgT){M.voile(0,105,SW,SH,2);const char*b=T(msg[1]);M.centre(b[0]?107:112,T(msg[0]),BLANC);M.centre(118,b,BLANC);}return;}
     if(zc>=8){marques();return;}
     bool fl=butOn&&(m.flags&F_FLECHE||phase==1||m.genre==M_CHAT)&&!M.monde&&m.genre!=M_LECON;
@@ -367,7 +390,7 @@ struct Jeu{
     if(vInd){fleche(indA,indI);ecritDans(bd,10,"%d m",(int)(indD*10));M.centre(16+SPR[indI].h,bd,BLANC);}
     if(m.genre==M_LECON&&fait==5){V o=vers(q.c,pt[0].c,pt[0].p);fleche(angle(q,o),S_LANTERNE);}
     if(m.genre==M_LECON){be[0]=0;static const char*const C_[6]={". . . . .",". . . . .","* . . . .","* * . . .","* * * . .","* * * * ."};M.texte(4,3,C_[fait],OR);}
-    else if(ENV&&m.genre==M_ENVERS){ecritDans(be,26,"%d/%d",phase==10?(fait?fait-1:0):phase==11?fait+1:droit,phase==12?4:3);M.texte(4,3,be,OR);}
+    else if(ENV&&m.genre==M_ENVERS){ecritDans(be,26,"%d/%d",phase==10?(fait?fait-1:0):phase==11?fait+1:phase==13?(int)effort:droit,phase==12?4:phase==13?6:3);M.texte(4,3,be,OR);}
     else if(m.genre==M_LETTRES&&!phase){ecritDans(be,26,"%d/%d",fait+1,m.n);M.texte(4,3,be,OR);}
     else if((m.genre==M_PANNE&&!phase)||(m.genre==M_COULOIRS&&M.monde)){ecritDans(be,26,"%d/%d",fait,m.n);M.texte(4,3,be,OR);}
     if(m.flags&F_TEMPS){ecritDans(bl,26,"%d:%02d",chrono/1500,chrono/25%60);M.texte(4,14,bl,chrono<375?0xFA69:BLANC);}

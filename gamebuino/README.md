@@ -1,8 +1,17 @@
 # LA VILLE SANS PARALLÈLES — jeu pour Gamebuino META
 
-Version 1.13. Écrit par Claude (code, textures, personnages, histoire, musique), décembre 2026.
+Version 1.14, décembre 2026. Par seldon39, avec Claude. Code, dessins, textes et musique : Claude ; idées, direction et essais : seldon39.
 
 *English: the whole game is available in English. Pick “English” on the last line of the title menu; the choice is saved.*
+
+## Nouveau dans la version 1.14
+Ce qui pouvait venir de la version navigateur :
+- Nouvelle fin. Au bout de l'envers, on lit une lettre, puis il faut rouvrir le plan en appuyant vite sur A, avant que le facteur à l'encre rouge arrive. À la dernière page, se porter volontaire fait tout recommencer.
+- La porte jaune (nuits 5 et 8) change de rue toutes les trente secondes, sauf si l'on est près d'elle.
+- Des événements rares, environ un toutes les deux livraisons : le téléphone d'un appartement, ou un chat qui n'est plus là quand on rouvre les yeux. Jamais quand on est poursuivi.
+- Le chat miaule pour de bon.
+- Textes relus : le jeu vouvoie, la ville s'appelle Quintiaville, et les lettres n'annoncent plus la suite.
+- Restent propres au navigateur, faute de place : le métro, Triaville, les autres mondes de l'exploration, les leçons et les défis.
 
 ## Nouveau dans la version 1.13
 - L'horloge publique est indiquée sur la carte de la ville et sur celle de l'envers.
@@ -117,14 +126,17 @@ La nuit 11 se passe sur la sphère, pavée comme un cube gonflé : {4,3}, trois 
 ## Mesures (binaire livré, sur émulateur)
 | | Valeur | Limite demandée |
 |---|---|---|
-| Flash | 229 164 octets, 93,2 % | 95 % |
-| RAM, pile comprise | environ 25 300 octets, 77 % | 85 % |
+| Flash | 231 740 octets, 94,3 % | 95 % |
+| RAM, pile comprise | environ 25 500 octets, 78 % | 85 % |
 | Vitesse | 25 images/s dans les couloirs et la ville éteinte, 20 à 23 dans la ville éclairée, 12 sur les cartes, environ 22 à la nuit 11 | |
 
 Le jeu avance toujours de 25 pas par seconde, même quand l'image ralentit.
 
 ## Ce qui a été vérifié
-- Sur PC, un robot a joué les onze nuits et le mode libre avec 150 tirages différents (1 800 parties, version 1.13) : toutes finies.
+- Sur PC, un robot a joué les onze nuits et le mode libre avec 150 tirages différents (1 800 parties, version 1.14) : toutes finies.
+- La porte jaune qui change de rue : 40 parties où le facteur flâne plus d'une minute avant d'y aller, toutes finies.
+- La fin : à cinq, ou même trois appuis par seconde, le plan se rouvre à temps ; à deux, on se fait prendre, et on recommence aussitôt.
+- La nouvelle fin a été jouée de bout en bout sur l'émulateur, avec le vrai programme de la console. Rien n'a encore été essayé sur une vraie console.
 - Dans 80 parties, le joueur est pris exprès dans les couloirs : il perd tout, retrouve tout et finit la nuit.
 - Les 378 passages mous des trois labyrinthes, essayés dans les deux sens : le joueur passe toujours, le Destinataire jamais.
 - Le chat : 600 parties avec des joueurs simulés qui traînent, s'éloignent ou courent ; toutes finies, le chat jamais bloqué.
