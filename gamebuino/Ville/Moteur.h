@@ -61,7 +61,7 @@ struct Moteur{
   int haulant;                                                    // hauteur de la lanterne de la Poste : 92·tanh, Q8
   int hor;u8 monde;u8 noir;u8 alerte;                             // monde : 0 ville, 1 couloirs ; noir : éclairage éteint
   Porte po[3];u8 npo;Obj ob[MO];u8 nob;Tex tx[16];u8 ntx;
-  struct Voile{s16 x0,y0,x1,y1;u8 k;}vo[4];u8 nvo;struct Icone{s16 x,y;u8 t,f;}ic[10];u8 nic;u8 peur;union{u16 gcol[8];u16 kE[8][4];};u8 hE[8][4]; // dans l'envers, jusqu'à quatre immeubles par colonne : proximité et sommet ; peur 0..15 : l'image s'assombrit par les bords
+  struct Voile{s16 x0,y0,x1,y1;u8 k;}vo[4];u8 nvo;struct Icone{s16 x,y;u8 t,f;}ic[6];u8 nic;u8 peur;union{u16 gcol[8];u16 kE[8][4];};u8 hE[8][4]; // dans l'envers, jusqu'à quatre immeubles par colonne : proximité et sommet ; peur 0..15 : l'image s'assombrit par les bords
   Mur mu;enum{NP=10};u16 pal[NP][32];u16 palK[NP];u8 palN;
   union{Rangee ran[NR];const u16*ranE[2*NR];};u8 ranK;       // dans l'envers : une palette par rangée, NR au-dessus de l'horizon et NR au-dessous
   void rangees(){u8 k=(u8)(1+monde*2+(noir?1:0)+(ENV?8:0));if(k==ranK)return;ranK=k;if(ENV){rangeesE();return;}for(int j=0;j<NR;j++){const int i=monde?(5*j+2)/14:j,n=NIVY[i<74?i:73];ran[j].F=monde?763364u/(u32)(2*j+1):j<74?FY[j]:272630u/(u32)(2*j+1);ran[j].pal=monde?COULPAL+(noir?768:0)+n*32:noir?SOLNOIR+(n>>1)*128:SOLPAL+n*128;}}
@@ -139,7 +139,7 @@ struct Moteur{
   int voit(Cell c,V p,int type,int arg){int r=0;for(int k=0;k<nv;k++)if(A.t[vis[k].noeud].c==c){int x;u32 g;if(projette(vis[k],p,x,g)){objet(x,g,type,arg);r=1;}break;}return r;}
   // ---- dessin d'une colonne
   const u16*HOT palette(int teinte,int lum,int niv);
-  struct{s32 F,R,cz;s16 c,s;}hl[3];                                 // les horloges en vue : leur centre devant et à droite, cos ou cosh de la distance, cap du joueur
+  struct{s32 F,R,cz;s16 c,s;}hl;                                  // l'horloge du rond : son centre devant et à droite, cos ou cosh de la distance, cap du joueur
   void horloge(const Obj&o,int x0,u16*buf,const u16*p);
   int visible(int i,const Obj&o)const{if(!ENV)return gcol[i]<=o.k?SH:0;int l=SH;for(int n=0;n<4&&kE[i][n]>o.k;n++)l=hE[i][n];return l;}   // dans l'envers, ce qui est loin dépasse des toits
   void prepare(u16 id){const bool E=false;                                           // change de façade
@@ -277,7 +277,7 @@ static const Tambour HORL[11]={HT(.010,.232,.244,0,0),HT(.034,.215,.238,1,2),HT(
   HT(.040,.0,.009,1,0),HT(.029,.009,.018,1,0),HT(.018,.018,.059,1,0)};                                                                                                                                                      // du sol vers l'œil
 // un trait depuis le centre du cadran, dans la direction (x, y) ; les aiguilles marquent dix heures dix, la position la plus lisible en si petit
 static inline bool aiguille(int a,int b,int x,int y,int l){const int e=a*y-b*x,t=a*x+b*y;return e<120&&e>-120&&t>-90&&t<l;}
-void Moteur::horloge(const Obj&o,int x0,u16*buf,const u16*p){const auto&hl=this->hl[o.arg];
+void Moteur::horloge(const Obj&o,int x0,u16*buf,const u16*p){
   for(int x=x0;x<x0+8;x++){const int s=SX[x];const s32 r=RX[x<80?79-x:x-80],r2=(s32)(((u32)(r>>8)*(u32)(r>>8))>>2),b=hl.R-mqs(hl.F,s),m=hl.F+mqs(hl.R,s);if(b>6200||b<-6200||m<200)continue;
     u16*d=buf+(x-x0)*SH;const int vy=visible(x-x0,o);if(vy<=0)continue;const bool haut=ENV&&hl.cz<3300;  // loin dans l'envers, on la voit d'en haut : on la peint du sol au sommet
     for(int i=0;i<11;i++){const int q=!haut?i:i<3?8+i:10-i;const Tambour&T_=HORL[q];const int ec=ENV?478:256;const struct{int ray,h0,h1,ton,genre;}T={T_.ray*ec>>8,T_.h0*ec>>8,T_.h1*ec>>8,T_.ton,T_.genre};const s32 R2=T.ray*T.ray,D=(s32)(((s64)R2*r2)>>14)-b*b;if(D<=0)continue;
@@ -311,7 +311,7 @@ void Moteur::ecrit(Tex&t,int x0,u16*buf){
         if(z==1){int x=X+i-1-x0;if((unsigned)x>7||t.y<1||t.y>SH-9)continue;u16*p=buf+x*SH+t.y-1;const u16 c=t.c;for(;o;o>>=1,n>>=1,p++)if(o&1)*p=(n&1)?c:0x6108;continue;}
         for(int q=0;q<z;q++){int x=X+(i-1)*z+q-x0;if(x<0||x>7)continue;u16*d=buf+x*SH;for(int j=0;j<10;j++)if(o>>j&1){u16 c=(n>>j&1)?t.c:0x6108;for(int e=0;e<z;e++){int y=t.y+(j-1)*z+e;if(y>=0&&y<SH)d[y]=c;}}}}}
     X+=w;}}
-static inline u16 sombre(u16 c,int k){if(k==4)return 0;c=rev(c);if(k==1)c=(c&0xF7DE)>>1;else if(k==2)c=(c&0xE79C)>>2;else c=((c&0xE79C)>>2)+((c&0xF7DE)>>1);return rev(c);} // 1 : moitié, 2 : quart, 3 : trois quarts
+static inline u16 sombre(u16 c,int k){c=rev(c);if(k==1)c=(c&0xF7DE)>>1;else if(k==2)c=(c&0xE79C)>>2;else c=((c&0xE79C)>>2)+((c&0xF7DE)>>1);return rev(c);} // 1 : moitié, 2 : quart, 3 : trois quarts
 inline void Moteur::dessus(int x0,u16*buf){
   if(peur){for(int x=x0;x<x0+8;x++){int dx=2*x-159;dx=dx<0?-dx:dx;u16*d=buf+(x-x0)*SH;for(int q=0;q<4;q++){int R=256-peur*(11-q)+q*3;int h=0;if(dx<R)h=(int)(racine((u32)(R*R-dx*dx))*52>>7);int a=64-h,b=64+h;const int s=q&1,o=(x+(q>>1))&1;if(s){for(int y=0;y<a&&y<64;y++)if((y&1)==o)d[y]=sombre(d[y],1);for(int y=b<64?64:b;y<SH;y++)if((y&1)==o)d[y]=sombre(d[y],1);}else{for(int y=0;y<a&&y<64;y++)if((y&1)!=o)d[y]=sombre(d[y],1);for(int y=b<64?64:b;y<SH;y++)if((y&1)!=o)d[y]=sombre(d[y],1);}} /* quatre anneaux tramés */}}
   for(int i=0;i<nvo;i++){const Voile&v=vo[i];for(int x=x0<v.x0?v.x0:x0;x<x0+8&&x<v.x1;x++){u16*d=buf+(x-x0)*SH;int y=v.y0<0?0:v.y0,y1=v.y1>SH?SH:v.y1;if(v.k<3){const u32 m=v.k==1?0xF7DEF7DEu:0xE79CE79Cu;const int k=v.k;if(y&1&&y<y1){d[y]=sombre(d[y],k);y++;}u32*w=(u32*)(d+y);for(;y+1<y1;y+=2){u32 c=(rev2(*w)&m)>>k;*w++=rev2(c);}}for(;y<y1;y++)d[y]=sombre(d[y],v.k);}}
