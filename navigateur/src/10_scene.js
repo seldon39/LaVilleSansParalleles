@@ -31,7 +31,7 @@ function scene(J,R,opt){
   if(J.attend&&J.attend.c)img(J.attend.m,'homme_face',0);
   // le double marche devant soi, de dos, du même pas ; quand on s'arrête assez longtemps, il se retourne : de profil, puis de face
   if(J.double&&J.double.et!=='vient'&&J.double.m){const D=J.double,t=D.et==='tourne'?D.t:9;img(D.m,t>1.25?'facteur_dos':t>1.05?'facteur_profil':'facteur_face',D.et==='miroir'&&J.va>.2?Math.floor(J.mv/Math.PI*4)&7:0);}
-  if(J.rare&&J.rare.m)img(J.rare.m,J.rare.g==='chat'?'chat_assis':'facteur_dos',J.rare.g==='chat'?Math.floor(J.t*5)&7:0);
+  if(J.rare&&J.rare.m)img(J.rare.m,'chat_assis',Math.floor(J.t*5)&7);
   if(J.chat&&J.chat.c){const c=J.chat;S.feux.push({p:col3(c.m,2),h:.5,c:[2.2,1.6,.6],r:5.5});   // le grelot du chat éclaire un peu le sol sous lui
     if(c.va>.25)perso(c,'chat',c.m);else img(c.m,'chat_assis',Math.floor(J.t*5)&7);}
   for(const b of J.buts||[]){const m=J.rel(b.etre||b);if(!m||b.etre)continue;const c=J.vus_.carte.get(b.cle);

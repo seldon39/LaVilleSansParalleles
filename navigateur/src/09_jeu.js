@@ -255,18 +255,18 @@ class Jeu{
     const o=ou(),pres=o&&o.d<15;if(av>3&&this.vague<=3&&o&&!pres)this.ev('toc',o);if(this.vague>0||pres)return;
     const max=Math.max(50,100-12*this.sauts),l=[];for(const x of this.chem.values())if(x.n>0&&x.c.cle!==b.cle&&x.c.cle!==this.cles.maison)for(let j=0;j<this.M.p;j++){const p=this.point(this.porte(x.c,j,0,'jaune')),d=p?this.loin(p):999;if(d>28&&d<max)l.push([x.c,j]);}
     if(!l.length){this.vague=2;return;}if(o)this.ev('claque',o);this.poseJaune(...l[Math.floor(this.al()*l.length)]);this.vague=ERRE;this.sauts++;this.toc=1.3;this.dis('jauneB',3);}
-  // --- événements rares, dans les rues seulement (jamais dans le métro ni les couloirs, où une bizarrerie veut dire quelque chose) : au plus un par livraison, et rien ne les explique
+  // --- événements rares, dans les rues seulement (jamais dans le métro ni les couloirs, où une bizarrerie veut dire quelque chose) : au plus un par livraison, jamais un humain, et rien ne les explique
   fRare(dt){const M=this.M,o=this.o,h=this.homme,k=M.k;let r=this.rare;if(M.style!=='ville'||M.jour||this.noir||this.passages){this.rare=null;return;}
     if(!r){if(!(this.rareT>0)||h&&(h.et!=='erre'||h.d<30||h.vient)||!['livre','rentre','tour','station','entre','longe'].includes(o.t))return;if((this.rareT-=dt)>0)return;
-      const al=n=>alea(this.sel||0,this.i,80+n),G=['lampe','tel','chat','dos'].filter(g=>!(this.vuR||[]).includes(g)&&!(g==='dos'&&this.guide)&&!(g==='chat'&&this.chat)),g=(G.length?G:['lampe','tel'])[Math.floor(al(0)*(G.length||2))],cache=x=>!(this.direct&&this.direct.has(x.c.cle)),nu=x=>x.n>0&&!this.decor(x.c).centre&&this.vacille(x.c)===null;
+      const al=n=>alea(this.sel||0,this.i,80+n),G=['lampe','tel','chat'].filter(g=>!(this.vuR||[]).includes(g)&&!(g==='chat'&&this.chat)),g=(G.length?G:['lampe','tel'])[Math.floor(al(0)*(G.length||2))],cache=x=>!(this.direct&&this.direct.has(x.c.cle)),nu=x=>x.n>0&&!this.decor(x.c).centre&&this.vacille(x.c)===null;
       const l=[...this.chem.values()].filter(x=>nu(x)&&(g==='lampe'?x.n===1:g==='tel'?x.n>=1&&x.n<=2:x.n>=2&&x.n<=3&&cache(x)));if(!l.length){this.rareT=4;return;}
-      const c=l[Math.floor(al(1)*l.length)].c,j=Math.floor(al(2)*M.p);r=this.rare={g,t:0,s:0,...this.porte(c,j,0,'rare')};if(g==='chat'||g==='dos'){r.P=mul3(M.P.rot[j],avance(k,.9*M.U));r.p=col3(r.P,2);}this.ev('rare',g);return;}
+      const c=l[Math.floor(al(1)*l.length)].c,j=Math.floor(al(2)*M.p);r=this.rare={g,t:0,s:0,...this.porte(c,j,0,'rare')};if(g==='chat'){r.P=mul3(M.P.rot[j],avance(k,.9*M.U));r.p=col3(r.P,2);}this.ev('rare',g);return;}
     r.t+=dt;const p=this.point(r),d=p?this.loin(p):999,c=this.vus_.carte.get(r.cle),fin=()=>{this.rare=null;this.rareT=0;},relais=()=>this.ev('relais',{d,a:p?direction(k,this.P,p):0});
     if(d>140||r.t>150){fin();return;}
     if(r.g==='lampe'){const e=d<11;if(e!==!!r.off&&(e||d>15)){r.off=e;relais();if(!e)fin();}}
     else if(r.g==='tel'){if(d<9||r.t>45){fin();return;}if((r.s-=dt)<=0){r.s=4.2;this.ev('tel',{d,a:direction(k,this.P,p)});}}
     else if(r.fin>0){if((r.fin-=dt)<=0)fin();}
-    else if(d<(r.g==='chat'?10:14)&&c){r.off=1;r.fin=.32;relais();}
+    else if(d<10&&c){r.off=1;r.fin=.32;relais();}
     if(this.rare){this.rare.m=c&&this.rare.P&&!r.off?mul3(this.rel(r)||I3(),r.P):null;}}
   // lampes en fin de vie : une sur huit dans les couloirs, une sur quinze en ville. Calmes quelques secondes, puis une salve de ratés.
   // Rend null (lampe saine), 1 (allumée) ou 0 (éteinte) ; la lumière et le grésillement lisent la même valeur.
