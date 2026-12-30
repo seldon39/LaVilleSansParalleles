@@ -9,7 +9,7 @@ function robot(j,n,gr){const E={avant:0,cote:0,tourne:0,court:0,action:0,leve:0}
   if(c)for(let e=0;e<M.p;e++)if(ici.vois[e]===c)return vers(e);return pt||[0,0,1];};
  if(o.t==='rien'){}
  else if(o.t==='tour'){const P=M.P;for(let i=0;i<M.p;i++)if(P.cleBloc(ici.a,i)===j.tour.b){const e=i;const v=ici.vois[e];cible=chemin(v.cle);}}
- else if(o.t==='quai'&&!j.quai.fin){const q=j.quai,eb=j.bordVers(q.prev);let ef=0;for(let e=0;e<M.p;e++)if(e!==eb&&j.passages.get(j.cleBord(ici,e))==='battant')ef=e;if(eb<0||q.premier||(q.sec.an===null)!==!!o.inv)cible=vers(ef);else cible=vers(eb);if(gr&&gr%3===2&&q.sec.t<.1&&j.al()<.12)q.triche=1;}
+ else if(o.t==='quai'&&!j.quai.fin){const q=j.quai;cible=vers(j.versQuai(q.premier||(q.sec.an===null)!==!!o.inv));if(gr&&gr%3===2&&q.sec.t<.1&&j.al()<.12)q.triche=1;}
  else if(o.t==='longe'){const P=M.P;const b=j.but;if(b&&b.d<8)cible=b.pt;else for(let i=0;i<M.p;i++)if(P.cleBloc(ici.a,i)===j.longe.b)cible=chemin(ici.vois[i].cle);}
  else if(o.t==='plie'){E.action=1;return E;}
  else if(o.t==='rencontre'){if(j.double.vu>8&&j.double.vu<10)E.avant=1;return Object.assign(E,{action:j.invite?1:0});}

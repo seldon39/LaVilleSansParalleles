@@ -22,18 +22,18 @@ const MONDES={
   jardin:{gare:1,p:5,q:4,R:22,style:'jardin',s:2.6,etages:[3,4],jour:1,teintes:VERTS,brume:[186,208,214],portee:120,ciel:[[64,126,206],[132,186,232],[220,232,222]],lampe:[255,240,200],amb:[132,146,150],lune:.62,sol:[1,.9,.66],mus:4,rampe:'jour',clair:1.35},
   parc:{gare:1,p:5,q:3,R:30,style:'jardin',s:2.6,etages:[3,4],jour:1,teintes:VERTS,brume:[150,196,222],portee:115,ciel:[[96,164,214],[150,196,222],[206,226,214]],lampe:[255,240,200],amb:[136,148,146],lune:.62,sol:[1,.86,.6],mus:3,rampe:'jour',clair:1.35},
   arbre:{gare:1,p:3,q:Infinity,R:26,style:'jardin',s:2.4,etages:[3,4],teintes:VERTS,brume:[14,30,34],portee:120,ciel:[[6,12,26],[16,40,52],[40,82,78]],lampe:[255,206,120],amb:[52,74,82],lune:.55,mus:0,rampe:'foret'},
-  metro:{p:3,q:8,R:20,style:'couloirs',habit:'metro',s:1.9,etages:[],brume:[52,66,68],portee:62,ciel:[[30,40,42],[30,40,42],[30,40,42]],lampe:[236,250,240],amb:[116,128,126],lune:0,mus:-1,rampe:'metro'},
+  metro:{p:3,q:8,R:20,style:'couloirs',habit:'metro',s:2.5,etages:[],brume:[52,66,68],portee:62,ciel:[[30,40,42],[30,40,42],[30,40,42]],lampe:[236,250,240],amb:[116,128,126],lune:0,mus:-1,rampe:'metro'},
   // la nuit du métro : aller sur {3,8}, retour sur {3,5} (même rayon, courbure opposée), un quartier {8,3}, dual du métro de l'aller, et un appartement
-  retour:{p:3,q:5,R:20,style:'couloirs',habit:'metro2',s:1.9,etages:[],brume:[72,56,58],portee:62,ciel:[[40,30,34],[40,30,34],[40,30,34]],lampe:[255,238,214],amb:[132,116,114],lune:0,mus:-1,rampe:'metro'},
+  retour:{p:3,q:5,R:20,style:'couloirs',habit:'metro2',s:2.5,etages:[],brume:[72,56,58],portee:62,ciel:[[40,30,34],[40,30,34],[40,30,34]],lampe:[255,238,214],amb:[132,116,114],lune:0,mus:-1,rampe:'metro'},
   ailleurs:{gare:1,p:8,q:3,R:20,style:'ville',s:3.4,etages:[3,4],jour:1,clair:1.12,brume:[196,208,216],portee:190,ciel:[[84,136,204],[150,190,226],[236,232,214]],lampe:[255,240,210],amb:[136,142,156],lune:.62,sol:[1,.9,.68],mus:3,rampe:'midi'},
   trois:{gare:1,p:6,q:3,L:18,style:'ville',s:3.4,etages:[3,4],jour:1,clair:1.12,brume:[196,208,216],portee:190,ciel:[[84,136,204],[150,190,226],[236,232,214]],lampe:[255,240,210],amb:[136,142,156],lune:.62,sol:[1,.9,.68],mus:3,rampe:'midi'},
   appart:{p:4,q:6,R:7,style:'couloirs',habit:'appart',s:2.7,salles:10,etages:[],brume:[30,22,20],portee:36,ciel:[[20,14,14],[20,14,14],[20,14,14]],lampe:[255,206,150],amb:[122,98,86],lune:0,mus:-1,rampe:'sepia'},
   envers:{p:4,q:3,R:15,style:'envers',s:3.6,etages:[2,3],brume:[18,40,104],portee:400,ciel:[[18,40,104],[18,40,104],[18,40,104]],lampe:[226,238,255],amb:[126,146,196],lune:0,mus:3,rampe:'bleu'},
   // la ligne de l'envers : deux métros à l'encre bleue et deux autres villes sphériques, de rayons très différents ; hors de la galerie des lieux.
   // Le premier métro du jeu, {3,8}, est hyperbolique et dual de la ville où il mène ; celui-ci, {3,4}, est sphérique et dual de l'envers {4,3}, au même rayon.
-  sousA:{cache:1,encre:1,p:3,q:4,R:15,style:'couloirs',habit:'metro',s:1.9,etages:[],brume:[18,40,104],portee:62,ciel:[[18,40,104],[18,40,104],[18,40,104]],lampe:[226,238,255],amb:[112,124,150],lune:0,mus:-1,rampe:'bleu'},
+  sousA:{cache:1,encre:1,p:3,q:4,R:15,style:'couloirs',habit:'metro',s:2.5,etages:[],brume:[18,40,104],portee:62,ciel:[[18,40,104],[18,40,104],[18,40,104]],lampe:[226,238,255],amb:[112,124,150],lune:0,mus:-1,rampe:'bleu'},
   enversA:{cache:1,gare:1,p:3,q:4,R:24,style:'envers',s:3.6,etages:[2,3],brume:[18,40,104],portee:400,ciel:[[18,40,104],[18,40,104],[18,40,104]],lampe:[226,238,255],amb:[126,146,196],lune:0,mus:4,rampe:'bleu'},
-  sousB:{cache:1,encre:1,p:3,q:3,R:8,style:'couloirs',habit:'metro2',s:1.9,etages:[],brume:[18,40,104],portee:62,ciel:[[18,40,104],[18,40,104],[18,40,104]],lampe:[226,238,255],amb:[112,124,150],lune:0,mus:-1,rampe:'bleu'},
+  sousB:{cache:1,encre:1,p:3,q:3,R:8,style:'couloirs',habit:'metro2',s:2.5,etages:[],brume:[18,40,104],portee:62,ciel:[[18,40,104],[18,40,104],[18,40,104]],lampe:[226,238,255],amb:[112,124,150],lune:0,mus:-1,rampe:'bleu'},
   enversB:{cache:1,gare:1,p:5,q:3,R:20,style:'envers',s:3.2,etages:[2,3],brume:[18,40,104],portee:400,ciel:[[18,40,104],[18,40,104],[18,40,104]],lampe:[226,238,255],amb:[126,146,196],lune:0,mus:5,rampe:'bleu'},
   // l'épilogue : Quadria, un matin sec ; la même ville plane que la première nuit, mais avec sa Poste
   matin:{cache:1,p:4,q:4,R:30,style:'ville',s:4,etages:[3,4],jour:1,clair:1.12,brume:[196,208,216],portee:190,ciel:[[84,136,204],[150,190,226],[236,232,214]],lampe:[255,240,210],amb:[136,142,156],lune:.62,sol:[1,.9,.68],mus:4,rampe:'midi'},
@@ -54,9 +54,11 @@ class Monde{
     this.murs=[];for(let e=0;e<def.p;e++){const [a,b]=this.formes(s);this.murs.push([formeDe(k,a,P.rot[e]),formeDe(k,b,P.rot[e])]);}   // formes des deux murs du coin e
     this.bords=P.rot.map(r=>formeDe(k,[0,-Ck(k,P.a),-Sk(k,P.a)],r));
     this.axes=P.rot.map(r=>formeDe(k,[1,0,0],r));
-    this.Lmur=dist(k,this.P0,this.repMur(s,0,1).slice?col3(this.repMur(s,0,1),2):[0,0,1]);
+    this.Lmur=dist(k,this.P0,this.repMur(s,0,1).slice?col3(this.repMur(s,0,1),2):[0,0,1]);this.panL=this.Lmur/this.U;
   }
   // repère du mur de la rue e, côté sigma (+1 : à droite en sortant), posé sur le bord de la tuile et tourné vers le carrefour
+  boite(j,c,l,p){const K=this.boites||(this.boites={}),n=[j,c,l,p].join();if(K[n])return K[n];const k=this.k,U=this.U,g=c?-1:1,W=mul3(this.P.rot[j],this.repMur(this.s,c,g)),u=this.panL/2,d=(v,m)=>formeDe(k,v,mul3(W,m));   // trois formes positives à l'intérieur d'un meuble : sa façade, ses deux flancs
+    return K[n]=[d([-g,0,0],mul3(avance(k,u*U),droite(k,g*p*U))),d([0,-1,0],avance(k,(u-l)*U)),d([0,1,0],avance(k,(u+l)*U))];}
   repMur(s,e,sigma){const k=this.k;return mul3(mul3(mul3(this.P.rot[e%this.p],avance(k,this.P.a)),droite(k,sigma*s)),tourne(Math.PI));}
   formes(s){const k=this.k,a=formeDe(k,[-1,0,0],this.repMur(s,0,1)),b=formeDe(k,[1,0,0],this.repMur(s,1,-1));return [a,b];}   // positives du côté des maisons
   coin(s){const [a,b]=this.formes(s);let v=croix(a,b);if(v[2]<0)v=v.map(t=>-t);const p=pointK(this.k,v);if(!p)return null;const d=Math.atan2(p[0],-p[1]);return d>0&&d<2*Math.PI/this.p?p:null;}

@@ -103,12 +103,13 @@ class Son{
     else if(e==='vu'){this.note(51,t,1.4,.09,'nappe',s);this.note(57,t,1.4,.09,'nappe',s);this.note(63,t,1.6,.08,'nappe',s);this.bruit(t,.9,.12,400,2,this.rev,'bandpass',1800);}
     else if(e==='entendu'){this.note(45,t,1.1,.13,'nappe',s);this.note(46,t+.05,1.1,.09,'nappe',s);this.bruit(t,.5,.07,240,3,this.rev);}                                    // il a tourné la tête : un frottement sourd
     else if(e==='perdu'){[57,52,45].forEach((n,i)=>this.note(n,t+i*.34,1.9,.05,'nappe',s));this.bruit(t+.2,1.6,.05,900,.7,this.rev,'bandpass',220);}                       // il renonce : trois notes qui descendent, un souffle
+    else if(e==='escal'){                                                                    // un escalator : le ronflement du moteur, et les marches qui claquent en passant le peigne
+      const D=d.D||2.6,n=Math.round(D/.36);for(let i=0;i<n;i++){const x=t+i*.36,v=Math.min(1,(i+1)/2,(n-i)/3);this.bruit(x,.62,.3*v,92,1.1,s,'bandpass',84);this.bruit(x,.5,.05*v,310,2.4,s);this.bruit(x+.02,.03,.13*v,1500+Math.random()*500,2.6,s);this.bruit(x+.14,.05,.1*v,560,4,s);this.bruit(x+.2,.02,.05*v,2900,3,this.rev);if(i%4===2)this.bruit(x+.08,.2,.03*v,2500,16,s,'bandpass',2250);}}
     else if(e==='pris'){this.note(33,t,1.4,.4,'basse',s);this.bruit(t,.8,.3,2600,.6,s,'lowpass',90);}
     else if(e==='gagne'){[62,69,74,77,81,86].forEach((n,i)=>this.note(n,t+i*.11,2,.11,'vibra',s));}
     else if(e==='rate'){[62,58,53].forEach((n,i)=>this.note(n,t+i*.22,1.2,.12,'vibra',s));}
     else if(e==='vient'||e==='tendu'){[50,57,62,65,69].forEach((n,i)=>this.note(n,t+i*.16,3,.09,'cloche',s));}
     else if(e==='clic'){this.note(84,t,.12,.06,'vibra',s);}
-    else if(e==='battant'){const v=d.d?.12:.3;this.bruit(t,.16,v,300,1.2,s,'bandpass',160);this.bruit(t+.03,.28,v*.45,900,.7,s,'bandpass',420);this.bruit(t+.34,.1,v*.5,210,1.6,s);this.bruit(t+.55,.07,v*.25,210,1.6,s);}
     else if(e==='volet'){for(let i=0;i<7;i++)this.bruit(t+.12+i*.045,.022,.22-.02*i,2600+Math.random()*900,2.4,s);if(d.n)[74,81].forEach((n,i)=>this.note(n+(d.n%5),t+.5+i*.09,1,.06,'cloche',s));else if(!d.ok)[58,52].forEach((n,i)=>this.note(n,t+.5+i*.18,1.1,.1,'vibra',s));}
     else if(e==='pasV'){const g=this.place(M.k,M.R,d.d,d.a,.9,5);this.bruit(t,.06,.4,420,1.2,g);this.bruit(t,.025,.5,1900,1.4,g);}
     // la porte vagabonde : trois coups frappés, puis elle claque ; portée ramenée à 14 m au plus, sinon la géométrie du lieu les rendrait inaudibles
