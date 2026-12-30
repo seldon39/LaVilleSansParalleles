@@ -57,19 +57,19 @@ function finIssue(x,y){const u=(x+.5)/128*2.5,v=(y+.5)/160,seg=(a,b,c,d,w)=>{con
   if(bord<.035)return [58,60,54];if(bord<.06)return ton([18,74,44],k);if(!blanc&&seuil<0)return ton([18,84,50],k);return ton(blanc?[232,234,198]:[30,122,72],k);}
 // Les portes condamnées : bois de la console (0x3a2a18, 0x5a4226, 0x6e5230, 0x86683e, 0xa88650), panneaux moulurés, la plinthe de part et d'autre.
 const flou=(x,y,s)=>{const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,a=u*u*(3-2*u),b=v*v*(3-2*v),g=(p,q)=>grain(p,q,s);return (g(i,j)*(1-a)+g(i+1,j)*a)*(1-b)+(g(i,j+1)*(1-a)+g(i+1,j+1)*a)*b;};
-function finPorte(x,y,sortie){const c=porteNeuve(x,y,sortie),X=x&127,h=32;
-  if(X<28||X>99||y<h)return c;
+function finPorte(x,y,sortie){const c=porteNeuve(x,y,sortie),X=x&127,h=20;
+  if(X<16||X>111||y<h)return c;
   // l'usure d'un vieil immeuble : la peinture s'écaille sur les arêtes, en bas et près de la poignée ; la crasse monte du sol
-  const d=Math.min(X-28,99-X,y-h),po=Math.hypot((X-92)*.8,(y-h-63)*.55),n=.55*flou(X/6,y/9,93)+.3*flou(X/2.3,y/3.4,94)+.15*grain(X,y,95),bas=Math.max(0,(y-118)/42),lu=c[0]+c[1]+c[2],
+  const d=Math.min(X-16,111-X,y-h),po=Math.hypot((X-99)*.8,(y-93)*.55),n=.55*flou(X/6,y/9,93)+.3*flou(X/2.3,y/3.4,94)+.15*grain(X,y,95),bas=Math.max(0,(y-118)/42),lu=c[0]+c[1]+c[2],
     s=.76-.13*bas-(d<4?.13:0)-(po<9?.12:0)-(lu>250?.06:0)+(sortie?0:.05);
   let m=.9+.16*flou(X/14,y/34,96)-.2*bas*bas-(po<13?.1*(1-po/13):0);if(Math.abs(X-52-.09*(y-90))<.6&&y>84&&y<112||Math.abs(X-41+.2*(y-120))<.6&&y>112&&y<128)m*=1.18;     // deux rayures
   if(po>4&&n>s)return n>s+.05?ton([112,86,54],m*(.8+.3*grain(X,y>>2,99))):ton(c,.62);
   return ton(c,m);}
 function porteNeuve(x,y,sortie){const X=x&127,W=[[58,42,24],[90,66,38],[110,82,48],[134,104,62],[168,134,80]],V=[[30,40,24],[54,76,46],[70,98,58],[90,118,72],[126,146,96]],P=sortie?V:W;
-  const h=32;if(X<28||X>99||y<h)return finPapier(x,y);const bx=Math.min(X-28,99-X),by=y-h;if(bx<1||by<1)return W[0];if(bx<6||by<6)return bx===5||by===5?W[0]:bx<2||by<2?W[4]:ton(bx===4||by===4?W[2]:W[3],.94+.12*grain(X>>1,y>>4,88));if(y>157)return P[0];
-  const g=.95+.1*grain(X>>1,y>>4,88)+(grain(X,y>>3,91)-.5)*.06,cx=X<64?0:1,x0=cx?67:36,pn=[[h+11,h+53],[h+63,h+116]];
-  for(const [a,b] of pn)if(X>=x0&&X<x0+25&&y>=a&&y<b){const d=Math.min(X-x0,x0+24-X,y-a,b-1-y);if(d===0)return y-a===0||X===x0?P[0]:P[4];if(d<3)return ton(P[y-a<3||X-x0<3?1:3],g);if(d===3)return P[0];return ton(P[1],g*(d===4?1.12:1));}
-  if(Math.hypot(X-94,y-(h+58))<3)return y<h+57?[196,166,92]:[150,122,62];if(X===94&&y>h+63&&y<h+68)return P[0];return ton(P[2],g);}
+  const h=20;if(X<16||X>111||y<h)return finPapier(x,y);const bx=Math.min(X-16,111-X),by=y-h;if(bx<1||by<1)return W[0];if(bx<8||by<7)return bx===7||by===6?W[0]:bx<2||by<2?W[4]:ton(bx>5||by>4?W[2]:W[3],.94+.12*grain(X>>1,y>>4,88));if(y>157)return P[0];
+  const g=.95+.1*grain(X>>1,y>>4,88)+(grain(X,y>>3,91)-.5)*.06,cx=X<64?0:1,x0=cx?69:31,pn=[[34,87],[94,150]];
+  for(const [a,b] of pn)if(X>=x0&&X<x0+28&&y>=a&&y<b){const d=Math.min(X-x0,x0+27-X,y-a,b-1-y);if(d===0)return y-a===0||X===x0?P[0]:P[4];if(d<3)return ton(P[y-a<3||X-x0<3?1:3],g);if(d===3)return P[0];return ton(P[1],g*(d===4?1.12:1));}
+  if(Math.hypot(X-100.5,(y-92)*.8)<3)return y<91?[196,166,92]:[150,122,62];if(X===100&&y>98&&y<103)return P[0];return ton(P[2],g);}
 function finHaie(x,y,c){const a=hache((x+((y>>2)&1)*2)>>2,y>>2,67)%8,b=hache(x>>1,y>>1,68)%5,d=(x+((y>>2)&1)*2)&3,e=y&3;if(c[0]>c[1]+12||c[2]>c[1]+12)return 1;return (.72+a*.05+b*.03)*(e===0&&d<3?1.16:e===3||d===3?.78:1);}
 function finCarreau(x,y,c){if(c[0]<200)return .96+grain(x,y,69)*.07;const l=y>>3,X=(x+(l&1)*8)&15,Y=y&7,t=hache(l,(x+(l&1)*8)>>4,70)%5;if(Y===7||X===15)return [158,168,162];return Y===0||X===0?[252,254,250]:Y===6||X===14?[204,214,208]:[226+t*3,234+t*2,228+t*3];}
 function finCarreau2(x,y,c,m,v){if(Math.min(c[0],c[1],c[2])<150)return finCarreau(x,y,[0,0,0]);const n=finCarreau(x,y,c,m,v);return n.length?[n[0],n[1]*.955|0,n[2]*.84|0]:n;}
