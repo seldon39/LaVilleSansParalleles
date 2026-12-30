@@ -359,21 +359,7 @@ function finIssue(x,y){const u=(x+.5)/128*2.5,v=(y+.5)/160,seg=(a,b,c,d,w)=>{con
     porte=Math.max(Math.abs(u-1.93)-.24,Math.abs(v-.51)-.37),seuil=Math.max(Math.abs(u-1.93)-.31,Math.abs(v-.51)-.42),fl=Math.min(seg(.4,.2,.4,.66,.05),seg(.4,.76,.22,.55,.05),seg(.4,.76,.58,.55,.05)),bord=Math.min(u,2.5-u,v,1-v);
   const blanc=homme<0||porte<0||fl<0,k=(1.06-.22*Math.abs(v-.5)*2-.16*Math.abs(u-1.25)/1.25)*(.95+.1*flou(x/16,y/22,97))*(flou(x/7,y/7,98)>.86?.9:1);
   if(bord<.035)return [58,60,54];if(bord<.06)return ton([18,74,44],k);if(!blanc&&seuil<0)return ton([18,84,50],k);return ton(blanc?[232,234,198]:[30,122,72],k);}
-// Les portes condamnées : bois de la console (0x3a2a18, 0x5a4226, 0x6e5230, 0x86683e, 0xa88650), panneaux moulurés, la plinthe de part et d'autre.
 const flou=(x,y,s)=>{const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,a=u*u*(3-2*u),b=v*v*(3-2*v),g=(p,q)=>grain(p,q,s);return (g(i,j)*(1-a)+g(i+1,j)*a)*(1-b)+(g(i,j+1)*(1-a)+g(i+1,j+1)*a)*b;};
-function finPorte(x,y,sortie){const c=porteNeuve(x,y,sortie),X=x&127,h=20;
-  if(X<16||X>111||y<h)return c;
-  // l'usure d'un vieil immeuble : la peinture s'écaille sur les arêtes, en bas et près de la poignée ; la crasse monte du sol
-  const d=Math.min(X-16,111-X,y-h),po=Math.hypot((X-99)*.8,(y-93)*.55),n=.55*flou(X/6,y/9,93)+.3*flou(X/2.3,y/3.4,94)+.15*grain(X,y,95),bas=Math.max(0,(y-118)/42),lu=c[0]+c[1]+c[2],
-    s=.76-.13*bas-(d<4?.13:0)-(po<9?.12:0)-(lu>250?.06:0)+(sortie?0:.05);
-  let m=.9+.16*flou(X/14,y/34,96)-.2*bas*bas-(po<13?.1*(1-po/13):0);if(Math.abs(X-52-.09*(y-90))<.6&&y>84&&y<112||Math.abs(X-41+.2*(y-120))<.6&&y>112&&y<128)m*=1.18;     // deux rayures
-  if(po>4&&n>s)return n>s+.05?ton([112,86,54],m*(.8+.3*grain(X,y>>2,99))):ton(c,.62);
-  return ton(c,m);}
-function porteNeuve(x,y,sortie){const X=x&127,W=[[58,42,24],[90,66,38],[110,82,48],[134,104,62],[168,134,80]],V=[[30,40,24],[54,76,46],[70,98,58],[90,118,72],[126,146,96]],P=sortie?V:W;
-  const h=20;if(X<16||X>111||y<h)return finPapier(x,y);const bx=Math.min(X-16,111-X),by=y-h;if(bx<1||by<1)return W[0];if(bx<8||by<7)return bx===7||by===6?W[0]:bx<2||by<2?W[4]:ton(bx>5||by>4?W[2]:W[3],.94+.12*grain(X>>1,y>>4,88));if(y>157)return P[0];
-  const g=.95+.1*grain(X>>1,y>>4,88)+(grain(X,y>>3,91)-.5)*.06,cx=X<64?0:1,x0=cx?69:31,pn=[[34,87],[94,150]];
-  for(const [a,b] of pn)if(X>=x0&&X<x0+28&&y>=a&&y<b){const d=Math.min(X-x0,x0+27-X,y-a,b-1-y);if(d===0)return y-a===0||X===x0?P[0]:P[4];if(d<3)return ton(P[y-a<3||X-x0<3?1:3],g);if(d===3)return P[0];return ton(P[1],g*(d===4?1.12:1));}
-  if(Math.hypot(X-100.5,(y-92)*.8)<3)return y<91?[196,166,92]:[150,122,62];if(X===100&&y>98&&y<103)return P[0];return ton(P[2],g);}
 function finHaie(x,y,c){const a=hache((x+((y>>2)&1)*2)>>2,y>>2,67)%8,b=hache(x>>1,y>>1,68)%5,d=(x+((y>>2)&1)*2)&3,e=y&3;if(c[0]>c[1]+12||c[2]>c[1]+12)return 1;return (.72+a*.05+b*.03)*(e===0&&d<3?1.16:e===3||d===3?.78:1);}
 function finCarreau(x,y,c){if(c[0]<200)return .96+grain(x,y,69)*.07;const l=y>>3,X=(x+(l&1)*8)&15,Y=y&7,t=hache(l,(x+(l&1)*8)>>4,70)%5;if(Y===7||X===15)return [158,168,162];return Y===0||X===0?[252,254,250]:Y===6||X===14?[204,214,208]:[226+t*3,234+t*2,228+t*3];}
 function finCarreau2(x,y,c,m,v){if(Math.min(c[0],c[1],c[2])<150)return finCarreau(x,y,[0,0,0]);const n=finCarreau(x,y,c,m,v);return n.length?[n[0],n[1]*.955|0,n[2]*.84|0]:n;}
@@ -467,7 +453,7 @@ function peintMurs(){
   add('sverte',T=>{sal(T);T.r(12,8,40,72,[24,44,34]).r(15,11,34,69,[44,128,84],0,0,80);for(const [Y,H] of [[16,26],[47,28]])for(const X of [18,34])T.r(X,Y,12,H,[28,84,56]).r(X+1,Y+1,11,H-1,[62,158,106]).r(X+3,Y+3,7,H-5,[50,138,90]);T.r(45,45,2,4,[250,230,140],0,0,255);});
   add('livres',T=>{T.f((x,y)=>[[70,46,32],0,0,30]);for(let e=0;e<5;e++){const Y=3+e*15;T.r(3,Y,58,13,[36,24,20]);let x=4;for(let i=0;x<58;i++){const w=2+hache(e,i,91)%4,h=8+hache(e,i,92)%5,k=FACADES[hache(e,i,93)%10];if(hache(e,i,95)%9===0){x+=3;continue;}T.r(x,Y+13-h,Math.min(w,60-x),h,ton(k,.7),0,130,50).r(x,Y+15-h,Math.min(w,60-x),1,[226,196,120],0,130,50);x+=w;}}});
   const fen=j=>T=>{T.f((x,y)=>[[226,216,194],0,0,40]);T.r(6,5,52,70,j?[140,186,226]:[18,26,58],0,0,220);for(let i=0;i<8;i++){const x=6+i*7,h=14+hache(i,96)%24;T.r(x,75-h,6,h,j?[[196,150,110],[206,186,150],[176,110,90]][i%3]:[30,38,74],0,0,60);for(let q=0;q<h-3;q+=5)for(const d of [1,3])if(hache(i,q,d)%3===0)T.r(x+d,77-h+q,1,2,j?[70,84,120]:[255,214,120],0,0,60);}dis(T,44,16,5,j?[255,250,226]:[246,240,214]);if(j)T.r(12,14,14,3,[236,242,248]).r(16,12,7,2,[236,242,248]);T.r(30,5,4,70,[226,216,194]).r(6,36,52,3,[226,216,194]);for(const X of [0,50])T.r(X,0,14,80,[140,40,46],0,0,20).r(X+3,0,2,80,[104,26,34]).r(X+9,0,2,80,[104,26,34]).r(X+6,0,1,80,[176,66,66]);T.r(0,0,64,5,[196,156,70]);};add('fenetre',fen(0));add('fenetrej',fen(1));
-  const FINS={pignon:finPignon,ardoise:finArdoise,papier:finPapier,tache:finTache,close:(x,y)=>finPorte(x,y,0),verte:(x,y,c,m,v)=>finPorte(x,y,1),issue:finIssue,haie:finHaie,haief:finHaie,carreaux:finCarreau,carraff:finCarreau,carreaux2:finCarreau2,mbat2:finCarreau2,mclose2:finCarreau2,mverte2:finCarreau2,mjaune2:(x,y,c,m,v)=>c[2]<150?.96+grain(x,y,86)*.07:finCarreau2(x,y,c,m,v),mbat:finCarreau,mclose:finCarreau,mverte:finCarreau,mjaune:(x,y,c)=>c[2]<150?.96+grain(x,y,86)*.07:finCarreau(x,y,c),livres:(x,y)=>.95+grain(x,y,90)*.08,craie:null,fenetre:null,fenetrej:null,salon:(x,y)=>.96+grain(x,y,89)*.07,sclose:(x,y)=>.95+grain(x>>3,y,88)*.1,sverte:(x,y)=>.95+grain(x>>3,y,88)*.1,blanc:null,store:(x,y)=>.95+(x&1)*.05,grille:null,feuille:(x,y,c)=>.85+grain(x,y,71)*.3,morris:(x,y)=>.95+grain(x,y,72)*.08};
+  const FINS={pignon:finPignon,ardoise:finArdoise,papier:finPapier,tache:finTache,issue:finIssue,haie:finHaie,haief:finHaie,carreaux:finCarreau,carraff:finCarreau,carreaux2:finCarreau2,mbat2:finCarreau2,mclose2:finCarreau2,mverte2:finCarreau2,mjaune2:(x,y,c,m,v)=>c[2]<150?.96+grain(x,y,86)*.07:finCarreau2(x,y,c,m,v),mbat:finCarreau,mclose:finCarreau,mverte:finCarreau,mjaune:(x,y,c)=>c[2]<150?.96+grain(x,y,86)*.07:finCarreau(x,y,c),livres:(x,y)=>.95+grain(x,y,90)*.08,craie:null,fenetre:null,fenetrej:null,salon:(x,y)=>.96+grain(x,y,89)*.07,sclose:(x,y)=>.95+grain(x>>3,y,88)*.1,sverte:(x,y)=>.95+grain(x>>3,y,88)*.1,blanc:null,store:(x,y)=>.95+(x&1)*.05,grille:null,feuille:(x,y,c)=>.85+grain(x,y,71)*.3,morris:(x,y)=>.95+grain(x,y,72)*.08};
   add('mverte',T=>{carr(T);T.r(10,8,44,72,[24,54,40]).r(13,12,38,68,[46,150,92],0,0,90).r(31,12,2,68,[24,84,54]);for(const X of [16,35])T.r(X,20,12,24,VERRE,0,0,220);T.r(28,48,2,6,[250,230,140],0,0,255).r(34,48,2,6,[250,230,140],0,0,255).r(14,1,36,8,[16,54,34],0,255,0).r(17,3,30,4,[190,255,210],0,255,0);});
   for(const k in n)if(/^(aff|por)/.test(k))FINS[k]=(x,y)=>.97+grain(x,y,87)*.05;
   for(const k in n)L[n[k]]=double(L[n[k]],k in FINS?FINS[k]:finMur);
@@ -501,7 +487,7 @@ function peintSols(){
 // Maillages. Chaque sommet porte un point et une normale de l'espace courbe à trois dimensions,
 // en coordonnées (x, y, z, w) : y est la hauteur. Un point du sol b monté de h est (C(h)·b, S(h)).
 // ---------------------------------------------------------------------------------------------
-const K_FACADE=0,K_UNI=1,K_SOL=2,K_LAMPE=3,K_FEU=4,K_PLAQUE=5,K_ENCRE=6,K_FEUILLE=7,K_SPRITE=8,K_ENSEIGNE=9;
+const K_FACADE=0,K_UNI=1,K_SOL=2,K_LAMPE=3,K_FEU=4,K_PLAQUE=5,K_ENCRE=6,K_FEUILLE=7,K_SPRITE=8,K_ENSEIGNE=9,K_PORTE=10;                                       // K_PORTE : les vieilles portes des couloirs, qui gardent la lumière et la palette ambrées
 class Maille{
   constructor(M){this.M=M;this.f=[];this.n=0;this.c=[255,255,255];this.l=0;this.g=K_UNI;}
   mat(l,g=K_UNI,c=[255,255,255]){this.l=l;this.g=g;this.c=c;return this;}
@@ -742,8 +728,8 @@ class Decor{
     for(const n of ap?[]:['close','tache','verte',...(me?['battant','jaune2']:[])])if(!me)this.lot(n,B=>{const R=avance(k,M.a),x=M.s*1.02/U,o=Math.min(x,this.lm/2),pt=(X,h)=>leve(k,col3(mul3(R,droite(k,X*U)),2),h*U),nn=plat(col3(R,1)),q=(a,b,t,U0,U1)=>{B.mat(t);B.quad([pt(a,0),pt(b,0),pt(b,HM+.05),pt(a,HM+.05)],nn,[[U0,1],[U1,1],[U1,0],[U0,0]]);},u=(x-o)/this.lm;
       if(n==='tache'){q(-o,o,T[n],0,1);if(u>.01){q(-x,-o,T.papier,1-u,1);q(o,x,T.papier,0,u);}}
       else{q(-x,x,T.papier,.5-x/this.lm/2,.5+x/this.lm/2);                                      // le mur entier, puis la porte et son chambranle, posés dessus : 1,91 m sur 2,45 m
-        const w=.956,h=2.45,e=.05,Q=(X,Y,z)=>leve(k,col3(mul3(mul3(R,avance(k,-z*U)),droite(k,X*U)),2),Y*U);B.mat(T[n]);B.quad([Q(-w,0,e),Q(w,0,e),Q(w,h,e),Q(-w,h,e)],nn,[[.125,1],[.875,1],[.875,.125],[.125,.125]]);
-        B.mat(T.blanc,K_UNI,[104,80,46]);const z=[[0,0],[1,0],[1,1],[0,1]],co=plat(col3(R,0));for(const g of [-1,1])B.quad([Q(g*w,0,0),Q(g*w,0,e),Q(g*w,h,e),Q(g*w,h,0)],co.map(v=>v*g),z);B.quad([Q(-w,h,0),Q(w,h,0),Q(w,h,e),Q(-w,h,e)],hautVec(k,[0,0,1],0),z);}
+        const w=.956,h=2.45,e=.025,Q=(X,Y,z)=>leve(k,col3(mul3(mul3(R,avance(k,-z*U)),droite(k,X*U)),2),Y*U);B.mat(T[n],K_PORTE);B.quad([Q(-w,0,e),Q(w,0,e),Q(w,h,e),Q(-w,h,e)],nn,[[12/64,1],[52/64,1],[52/64,10/80],[12/64,10/80]]);
+        B.mat(T.blanc,K_PORTE,n==='verte'?[30,64,44]:[92,70,40]);const z=[[0,0],[1,0],[1,1],[0,1]],co=plat(col3(R,0));for(const g of [-1,1])B.quad([Q(g*w,0,0),Q(g*w,0,e),Q(g*w,h,e),Q(g*w,h,0)],co.map(v=>v*g),z);B.quad([Q(-w,h,0),Q(w,h,0),Q(w,h,e),Q(-w,h,e)],hautVec(k,[0,0,1],0),z);}
       if(n==='verte'){const W=.34,b=2.485,h=2.755,e=.08,P=(X,Y,z)=>leve(k,col3(mul3(mul3(R,avance(k,-z*U)),droite(k,X*U)),2),Y*U),f=(t,g,co,Q,N,uv)=>{B.mat(t,g,co);B.quad(Q.map(a=>P(...a)),N,uv||[[0,0],[1,0],[1,1],[0,1]]);},co=plat(col3(R,0)),hv=hautVec(k,[0,0,1],0);   // le bloc lumineux au-dessus de la porte
         f(T.issue,K_ENSEIGNE,undefined,[[-W,b,e],[W,b,e],[W,h,e],[-W,h,e]],nn,[[0,1],[1,1],[1,0],[0,0]]);for(const g of [-1,1])f(T.blanc,K_UNI,[96,96,84],[[g*W,b,0],[g*W,b,e],[g*W,h,e],[g*W,h,0]],co.map(v=>v*g));f(T.blanc,K_UNI,[62,62,54],[[-W,b,0],[W,b,0],[W,b,e],[-W,b,e]],hv.map(v=>-v));f(T.blanc,K_UNI,[128,126,110],[[-W,h,0],[W,h,0],[W,h,e],[-W,h,e]],hv);}});   // un module entier au milieu, du papier et sa plinthe de chaque côté
     else this.lot(n,B=>{B.mat(T[n]);const R=avance(k,M.a),pt=(x,h)=>leve(k,col3(mul3(R,droite(k,x)),2),h*U),x=M.s*1.02;B.quad([pt(-x,0),pt(x,0),pt(x,HM),pt(-x,HM)],plat(col3(R,1)),[[0,1],[1,1],[1,0],[0,0]]);});
@@ -816,7 +802,7 @@ void main(){
  if(e>0.&&uCon<.5)for(int i=0;i<3;i++){if(i>=uNA)break;L+=lampe(p,n,vLp[i],uLampe*uFo*e,vL.z,uQp);}
  for(int i=0;i<6;i++){if(i>=uNL)break;L+=lampe(p,n,uLP[i],uLC[i].rgb,uLC[i].w,uLQ[i]);}
  {float q=d/uMain.w;if(q<1.)L+=uMain.rgb*mix(1.,.12,uCon)*(1.-q*q)*(1.-q*q)*(.35+.65*max(0.,-dot(n.xyz,normalize(p.xyz))));}
- if(uJau>.5){float s=pres(p,vLp[0],vL.z,uQp),t=bay4(gl_FragCoord.xy/uBloc)*.06;vec3 lo=L-am*(.72+.28*n.y);L=vec3((.28+.72*min(1.,e))*(.98+floor((s*.1+t)*16.)/16.))+max(vec3(0.),lo-uLampe*uFo*e*s*2.)*.12;if(kind==${K_UNI}&&l<100)L*=vT.rgb;}   // les couloirs de la console : une lumière à plat, qui tombe d'un coup quand le néon lâche
+ bool vieux=uJau>.5&&kind==${K_PORTE};if(uJau>.5&&!vieux){float s=pres(p,vLp[0],vL.z,uQp),t=bay4(gl_FragCoord.xy/uBloc)*.06;vec3 lo=L-am*(.72+.28*n.y);L=vec3((.28+.72*min(1.,e))*(.98+floor((s*.1+t)*16.)/16.))+max(vec3(0.),lo-uLampe*uFo*e*s*2.)*.12;if(kind==${K_UNI}&&l<100)L*=vT.rgb;}   // les couloirs de la console : une lumière à plat, qui tombe d'un coup quand le néon lâche
  if(uCon>.5&&!encre){float s=0.;if(e>0.)for(int i=0;i<3;i++)s=max(s,pres(p,vLp[i],vL.z,uQp));s*=e*(uStyle>1.5?.5:1.);float tr=bay4(gl_FragCoord.xy/uBloc)*.7;
   if(sol){float q=floor((.2+.8*s)*15.+.5+tr)/15.;L=L*.22+(.38+.5*q)*uTeinte+vec3(1.,.765,.416)*max(0.,q-.2)*(l<100?.75:1.75);}
   else{float q=step(0.,dot(n.xyz,vec3(.35,.3,.3)))+4.4*s;int i=int(clamp(floor(q+.5+tr),0.,5.));L=L*.22+FL[i]*mix(uTeinte,vec3(1.),float(i)/5.);}}
@@ -841,12 +827,12 @@ void main(){
  if(encre&&uStyle>1.5){float g=dot(c,vec3(.3,.5,.2));c=vT.x>1.5?mix(vec3(.45,.05,.08),vec3(1.,.42,.36),g*1.5):mix(vec3(.04,.10,.36),vec3(.93,.97,1.),smoothstep(.04,.62,g));}
  float b2=1.-exp(-pow(d/uPortee*2.1,1.35));if(uStyle>1.5||uPortee>300.)b2*=.42;if(kind==${K_FACADE})b2*=mix(.62,.95,uDel);
  if(uCon>.5){b2=clamp(1.-exp(-.95*d/uR)*1.02,0.,.93)*(uK>0.?(uStyle>1.5?.8:.5):1.);b2=floor(b2*24.+.5)/24.;if(glow>.12)b2*=mix(.45,1.,smoothstep(2.1,3.1,d/uR));if(uPortee>300.&&uK<=0.)b2*=.4;}
- if(uJau>.5){b2=floor(clamp(1.-exp(-.95*d/uR)*1.02,0.,.93)*24.+.5)/24.;}
+ if(uJau>.5&&!vieux){b2=floor(clamp(1.-exp(-.95*d/uR)*1.02,0.,.93)*24.+.5)/24.;}
  vec3 br=uStyle>1.5&&uCon>.5?vec3(.177,.194,.38):uBrume;if(glow>.3&&uCon<.5)b2*=.75;
  if(uStyle>1.5&&!encre&&uCon<.5){float g=dot(c,vec3(.32,.5,.18));c=mix(vec3(.05,.13,.42),vec3(.80,.90,1.),smoothstep(.06,.85,g));}
  c=mix(c,br,b2);glow*=1.-b2;
  if(uStyle>1.5&&!encre&&uCon>.5){c=clamp(c,0.,1.);float w=clamp((c.r-c.b)*3.27-.7,0.,1.),z=pow(clamp((dot(c,vec3(.298,.555,.147))-.03)/.72,0.,1.),.66)*4.;int i=min(3,int(z));c=mix(mix(CY[i],CY[i+1],z-float(i)),vec3(1.),w);}   // le plan d'architecte : chaque couleur devient un bleu selon sa lumière, ce qui est allumé devient blanc
- o=vec4(c,encre?max(glow,1./255.):glow);}`;
+ o=vec4(c,vieux?2./255.:encre?max(glow,1./255.):glow);}`;
 const VQ=`#version 300 es
 precision highp float;out vec2 u;void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);u=p*.5+.5;gl_Position=vec4(p,1.,1.);}`;
 const FCIEL=`#version 300 es
@@ -876,12 +862,12 @@ precision highp float;precision highp sampler3D;in vec2 u;out vec4 o;uniform sam
 float ha(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float bay(ivec2 p){int x=p.x&3,y=p.y&3;int m[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5);return (float(m[y*4+x])+.5)/16.-.5;}
 void main(){vec2 q=u;if(uPeur>0.)q+=(vec2(ha(vec2(floor(u.y*90.),floor(uT*18.))),0.)-.5)*.012*uPeur*step(.72,ha(vec2(floor(u.y*26.),floor(uT*11.))));
- vec4 src=texture(uS,q);vec3 c=src.rgb;float net=abs(src.a*255.-1.)<.4?0.:1.;c+=texture(uG,q).rgb*mix(1.25,.35,uCon);
+ vec4 src=texture(uS,q);vec3 c=src.rgb;float net=abs(src.a*255.-1.)<.4?0.:1.,vx=abs(src.a*255.-2.)<.4?1.:0.,cn=vx>.5?0.:uCon;c+=texture(uG,q).rgb*mix(1.25,.35,cn);   // vx : une vieille porte, peinte avec la palette ambrée
  if(uStyle>1.5){float z=texture(uZ,q).r;float e=abs(texture(uZ,q+vec2(uD.x,0)).r+texture(uZ,q-vec2(uD.x,0)).r-2.*z)+abs(texture(uZ,q+vec2(0,uD.y)).r+texture(uZ,q-vec2(0,uD.y)).r-2.*z);c=mix(c,vec3(.86,.94,1.),smoothstep(.00012,.0008,e)*mix(.75,.22,uCon));}
- vec2 v=u-.5;c*=1.-dot(v,v)*(mix(.75,.3,uCon)+uPeur*1.1);
- if(uPal>.5&&uQ>.5){vec3 N=vec3(31,63,31);c=floor(clamp(c,0.,1.)*N+.5+bay(ivec2(gl_FragCoord.xy))*.5*net)/N;}   // les 65 536 couleurs de la console
+ vec2 v=u-.5;c*=1.-dot(v,v)*(mix(.75,.3,cn)+uPeur*1.1);
+ if(uPal>.5&&uQ>.5&&vx<.5){vec3 N=vec3(31,63,31);c=floor(clamp(c,0.,1.)*N+.5+bay(ivec2(gl_FragCoord.xy))*.5*net)/N;}   // les 65 536 couleurs de la console
  else if(uPal>.5){ivec2 P=ivec2(gl_FragCoord.xy);c+=bay(P)*.02*net;c=texture(uL,clamp(c,0.,1.)*(31./32.)+.5/32.).rgb;}
- {float g=dot(c,vec3(.3,.55,.15)),a=uFroid.w*mix(.45,1.,net),ch=smoothstep(.12,.3,src.a);c=mix(c,mix(mix(vec3(g),c,.58)*vec3(.94,.96,1.04)*.92,mix(vec3(g),c,.9)*vec3(1.,.95,.84),ch)+uFroid.rgb*(1.-ch),a);}   // délavé et froid, après la palette pour qu'elle garde ses rampes : le monde perd sa couleur et prend un voile dans les noirs, seules les lumières restent ambrées
+ {float g=dot(c,vec3(.3,.55,.15)),a=max(uFroid.w,vx*.55)*mix(.45,1.,net),ch=smoothstep(.12,.3,src.a);c=mix(c,mix(mix(vec3(g),c,.58)*vec3(.94,.96,1.04)*.92,mix(vec3(g),c,.9)*vec3(1.,.95,.84),ch)+uFroid.rgb*(1.-ch),a);}   // délavé et froid, après la palette pour qu'elle garde ses rampes : le monde perd sa couleur et prend un voile dans les noirs, seules les lumières restent ambrées
  if(uHalo.z>.004){vec2 s=v*2.,q2=uHalo.xy*uHalo.xy,p=uHalo.xy/pow(dot(q2,q2),.25),as=vec2(uD.y,uD.x)/min(uD.x,uD.y),e=(s-p)*as,n=normalize(uHalo.xy/as);   // halo rouge flou au bord de l'image, du côté de l'homme (haut : devant ; bas : derrière), étiré le long du bord
   float x=dot(e,n)-.3,y=dot(e,vec2(-n.y,n.x)),h=uHalo.z*exp(-x*x*2.3-y*y*.62);h=clamp(h+bay(ivec2(gl_FragCoord.xy))*.035*step(.02,h),0.,1.);c=mix(c,vec3(.86,.05,.04)+c*.22,h*.86);}
  c+=(ha(gl_FragCoord.xy+fract(uT)*61.)-.5)*uGr;

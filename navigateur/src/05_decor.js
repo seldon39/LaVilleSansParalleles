@@ -2,7 +2,7 @@
 // Maillages. Chaque sommet porte un point et une normale de l'espace courbe à trois dimensions,
 // en coordonnées (x, y, z, w) : y est la hauteur. Un point du sol b monté de h est (C(h)·b, S(h)).
 // ---------------------------------------------------------------------------------------------
-const K_FACADE=0,K_UNI=1,K_SOL=2,K_LAMPE=3,K_FEU=4,K_PLAQUE=5,K_ENCRE=6,K_FEUILLE=7,K_SPRITE=8,K_ENSEIGNE=9;
+const K_FACADE=0,K_UNI=1,K_SOL=2,K_LAMPE=3,K_FEU=4,K_PLAQUE=5,K_ENCRE=6,K_FEUILLE=7,K_SPRITE=8,K_ENSEIGNE=9,K_PORTE=10;                                       // K_PORTE : les vieilles portes des couloirs, qui gardent la lumière et la palette ambrées
 class Maille{
   constructor(M){this.M=M;this.f=[];this.n=0;this.c=[255,255,255];this.l=0;this.g=K_UNI;}
   mat(l,g=K_UNI,c=[255,255,255]){this.l=l;this.g=g;this.c=c;return this;}
@@ -243,8 +243,8 @@ class Decor{
     for(const n of ap?[]:['close','tache','verte',...(me?['battant','jaune2']:[])])if(!me)this.lot(n,B=>{const R=avance(k,M.a),x=M.s*1.02/U,o=Math.min(x,this.lm/2),pt=(X,h)=>leve(k,col3(mul3(R,droite(k,X*U)),2),h*U),nn=plat(col3(R,1)),q=(a,b,t,U0,U1)=>{B.mat(t);B.quad([pt(a,0),pt(b,0),pt(b,HM+.05),pt(a,HM+.05)],nn,[[U0,1],[U1,1],[U1,0],[U0,0]]);},u=(x-o)/this.lm;
       if(n==='tache'){q(-o,o,T[n],0,1);if(u>.01){q(-x,-o,T.papier,1-u,1);q(o,x,T.papier,0,u);}}
       else{q(-x,x,T.papier,.5-x/this.lm/2,.5+x/this.lm/2);                                      // le mur entier, puis la porte et son chambranle, posés dessus : 1,91 m sur 2,45 m
-        const w=.956,h=2.45,e=.05,Q=(X,Y,z)=>leve(k,col3(mul3(mul3(R,avance(k,-z*U)),droite(k,X*U)),2),Y*U);B.mat(T[n]);B.quad([Q(-w,0,e),Q(w,0,e),Q(w,h,e),Q(-w,h,e)],nn,[[.125,1],[.875,1],[.875,.125],[.125,.125]]);
-        B.mat(T.blanc,K_UNI,[104,80,46]);const z=[[0,0],[1,0],[1,1],[0,1]],co=plat(col3(R,0));for(const g of [-1,1])B.quad([Q(g*w,0,0),Q(g*w,0,e),Q(g*w,h,e),Q(g*w,h,0)],co.map(v=>v*g),z);B.quad([Q(-w,h,0),Q(w,h,0),Q(w,h,e),Q(-w,h,e)],hautVec(k,[0,0,1],0),z);}
+        const w=.956,h=2.45,e=.025,Q=(X,Y,z)=>leve(k,col3(mul3(mul3(R,avance(k,-z*U)),droite(k,X*U)),2),Y*U);B.mat(T[n],K_PORTE);B.quad([Q(-w,0,e),Q(w,0,e),Q(w,h,e),Q(-w,h,e)],nn,[[12/64,1],[52/64,1],[52/64,10/80],[12/64,10/80]]);
+        B.mat(T.blanc,K_PORTE,n==='verte'?[30,64,44]:[92,70,40]);const z=[[0,0],[1,0],[1,1],[0,1]],co=plat(col3(R,0));for(const g of [-1,1])B.quad([Q(g*w,0,0),Q(g*w,0,e),Q(g*w,h,e),Q(g*w,h,0)],co.map(v=>v*g),z);B.quad([Q(-w,h,0),Q(w,h,0),Q(w,h,e),Q(-w,h,e)],hautVec(k,[0,0,1],0),z);}
       if(n==='verte'){const W=.34,b=2.485,h=2.755,e=.08,P=(X,Y,z)=>leve(k,col3(mul3(mul3(R,avance(k,-z*U)),droite(k,X*U)),2),Y*U),f=(t,g,co,Q,N,uv)=>{B.mat(t,g,co);B.quad(Q.map(a=>P(...a)),N,uv||[[0,0],[1,0],[1,1],[0,1]]);},co=plat(col3(R,0)),hv=hautVec(k,[0,0,1],0);   // le bloc lumineux au-dessus de la porte
         f(T.issue,K_ENSEIGNE,undefined,[[-W,b,e],[W,b,e],[W,h,e],[-W,h,e]],nn,[[0,1],[1,1],[1,0],[0,0]]);for(const g of [-1,1])f(T.blanc,K_UNI,[96,96,84],[[g*W,b,0],[g*W,b,e],[g*W,h,e],[g*W,h,0]],co.map(v=>v*g));f(T.blanc,K_UNI,[62,62,54],[[-W,b,0],[W,b,0],[W,b,e],[-W,b,e]],hv.map(v=>-v));f(T.blanc,K_UNI,[128,126,110],[[-W,h,0],[W,h,0],[W,h,e],[-W,h,e]],hv);}});   // un module entier au milieu, du papier et sa plinthe de chaque côté
     else this.lot(n,B=>{B.mat(T[n]);const R=avance(k,M.a),pt=(x,h)=>leve(k,col3(mul3(R,droite(k,x)),2),h*U),x=M.s*1.02;B.quad([pt(-x,0),pt(x,0),pt(x,HM),pt(-x,HM)],plat(col3(R,1)),[[0,1],[1,1],[1,0],[0,0]]);});

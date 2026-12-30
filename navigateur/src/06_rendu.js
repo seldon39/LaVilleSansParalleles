@@ -63,7 +63,7 @@ void main(){
  if(e>0.&&uCon<.5)for(int i=0;i<3;i++){if(i>=uNA)break;L+=lampe(p,n,vLp[i],uLampe*uFo*e,vL.z,uQp);}
  for(int i=0;i<6;i++){if(i>=uNL)break;L+=lampe(p,n,uLP[i],uLC[i].rgb,uLC[i].w,uLQ[i]);}
  {float q=d/uMain.w;if(q<1.)L+=uMain.rgb*mix(1.,.12,uCon)*(1.-q*q)*(1.-q*q)*(.35+.65*max(0.,-dot(n.xyz,normalize(p.xyz))));}
- if(uJau>.5){float s=pres(p,vLp[0],vL.z,uQp),t=bay4(gl_FragCoord.xy/uBloc)*.06;vec3 lo=L-am*(.72+.28*n.y);L=vec3((.28+.72*min(1.,e))*(.98+floor((s*.1+t)*16.)/16.))+max(vec3(0.),lo-uLampe*uFo*e*s*2.)*.12;if(kind==${K_UNI}&&l<100)L*=vT.rgb;}   // les couloirs de la console : une lumière à plat, qui tombe d'un coup quand le néon lâche
+ bool vieux=uJau>.5&&kind==${K_PORTE};if(uJau>.5&&!vieux){float s=pres(p,vLp[0],vL.z,uQp),t=bay4(gl_FragCoord.xy/uBloc)*.06;vec3 lo=L-am*(.72+.28*n.y);L=vec3((.28+.72*min(1.,e))*(.98+floor((s*.1+t)*16.)/16.))+max(vec3(0.),lo-uLampe*uFo*e*s*2.)*.12;if(kind==${K_UNI}&&l<100)L*=vT.rgb;}   // les couloirs de la console : une lumière à plat, qui tombe d'un coup quand le néon lâche
  if(uCon>.5&&!encre){float s=0.;if(e>0.)for(int i=0;i<3;i++)s=max(s,pres(p,vLp[i],vL.z,uQp));s*=e*(uStyle>1.5?.5:1.);float tr=bay4(gl_FragCoord.xy/uBloc)*.7;
   if(sol){float q=floor((.2+.8*s)*15.+.5+tr)/15.;L=L*.22+(.38+.5*q)*uTeinte+vec3(1.,.765,.416)*max(0.,q-.2)*(l<100?.75:1.75);}
   else{float q=step(0.,dot(n.xyz,vec3(.35,.3,.3)))+4.4*s;int i=int(clamp(floor(q+.5+tr),0.,5.));L=L*.22+FL[i]*mix(uTeinte,vec3(1.),float(i)/5.);}}
@@ -88,12 +88,12 @@ void main(){
  if(encre&&uStyle>1.5){float g=dot(c,vec3(.3,.5,.2));c=vT.x>1.5?mix(vec3(.45,.05,.08),vec3(1.,.42,.36),g*1.5):mix(vec3(.04,.10,.36),vec3(.93,.97,1.),smoothstep(.04,.62,g));}
  float b2=1.-exp(-pow(d/uPortee*2.1,1.35));if(uStyle>1.5||uPortee>300.)b2*=.42;if(kind==${K_FACADE})b2*=mix(.62,.95,uDel);
  if(uCon>.5){b2=clamp(1.-exp(-.95*d/uR)*1.02,0.,.93)*(uK>0.?(uStyle>1.5?.8:.5):1.);b2=floor(b2*24.+.5)/24.;if(glow>.12)b2*=mix(.45,1.,smoothstep(2.1,3.1,d/uR));if(uPortee>300.&&uK<=0.)b2*=.4;}
- if(uJau>.5){b2=floor(clamp(1.-exp(-.95*d/uR)*1.02,0.,.93)*24.+.5)/24.;}
+ if(uJau>.5&&!vieux){b2=floor(clamp(1.-exp(-.95*d/uR)*1.02,0.,.93)*24.+.5)/24.;}
  vec3 br=uStyle>1.5&&uCon>.5?vec3(.177,.194,.38):uBrume;if(glow>.3&&uCon<.5)b2*=.75;
  if(uStyle>1.5&&!encre&&uCon<.5){float g=dot(c,vec3(.32,.5,.18));c=mix(vec3(.05,.13,.42),vec3(.80,.90,1.),smoothstep(.06,.85,g));}
  c=mix(c,br,b2);glow*=1.-b2;
  if(uStyle>1.5&&!encre&&uCon>.5){c=clamp(c,0.,1.);float w=clamp((c.r-c.b)*3.27-.7,0.,1.),z=pow(clamp((dot(c,vec3(.298,.555,.147))-.03)/.72,0.,1.),.66)*4.;int i=min(3,int(z));c=mix(mix(CY[i],CY[i+1],z-float(i)),vec3(1.),w);}   // le plan d'architecte : chaque couleur devient un bleu selon sa lumière, ce qui est allumé devient blanc
- o=vec4(c,encre?max(glow,1./255.):glow);}`;
+ o=vec4(c,vieux?2./255.:encre?max(glow,1./255.):glow);}`;
 const VQ=`#version 300 es
 precision highp float;out vec2 u;void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);u=p*.5+.5;gl_Position=vec4(p,1.,1.);}`;
 const FCIEL=`#version 300 es
@@ -123,12 +123,12 @@ precision highp float;precision highp sampler3D;in vec2 u;out vec4 o;uniform sam
 float ha(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float bay(ivec2 p){int x=p.x&3,y=p.y&3;int m[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5);return (float(m[y*4+x])+.5)/16.-.5;}
 void main(){vec2 q=u;if(uPeur>0.)q+=(vec2(ha(vec2(floor(u.y*90.),floor(uT*18.))),0.)-.5)*.012*uPeur*step(.72,ha(vec2(floor(u.y*26.),floor(uT*11.))));
- vec4 src=texture(uS,q);vec3 c=src.rgb;float net=abs(src.a*255.-1.)<.4?0.:1.;c+=texture(uG,q).rgb*mix(1.25,.35,uCon);
+ vec4 src=texture(uS,q);vec3 c=src.rgb;float net=abs(src.a*255.-1.)<.4?0.:1.,vx=abs(src.a*255.-2.)<.4?1.:0.,cn=vx>.5?0.:uCon;c+=texture(uG,q).rgb*mix(1.25,.35,cn);   // vx : une vieille porte, peinte avec la palette ambrée
  if(uStyle>1.5){float z=texture(uZ,q).r;float e=abs(texture(uZ,q+vec2(uD.x,0)).r+texture(uZ,q-vec2(uD.x,0)).r-2.*z)+abs(texture(uZ,q+vec2(0,uD.y)).r+texture(uZ,q-vec2(0,uD.y)).r-2.*z);c=mix(c,vec3(.86,.94,1.),smoothstep(.00012,.0008,e)*mix(.75,.22,uCon));}
- vec2 v=u-.5;c*=1.-dot(v,v)*(mix(.75,.3,uCon)+uPeur*1.1);
- if(uPal>.5&&uQ>.5){vec3 N=vec3(31,63,31);c=floor(clamp(c,0.,1.)*N+.5+bay(ivec2(gl_FragCoord.xy))*.5*net)/N;}   // les 65 536 couleurs de la console
+ vec2 v=u-.5;c*=1.-dot(v,v)*(mix(.75,.3,cn)+uPeur*1.1);
+ if(uPal>.5&&uQ>.5&&vx<.5){vec3 N=vec3(31,63,31);c=floor(clamp(c,0.,1.)*N+.5+bay(ivec2(gl_FragCoord.xy))*.5*net)/N;}   // les 65 536 couleurs de la console
  else if(uPal>.5){ivec2 P=ivec2(gl_FragCoord.xy);c+=bay(P)*.02*net;c=texture(uL,clamp(c,0.,1.)*(31./32.)+.5/32.).rgb;}
- {float g=dot(c,vec3(.3,.55,.15)),a=uFroid.w*mix(.45,1.,net),ch=smoothstep(.12,.3,src.a);c=mix(c,mix(mix(vec3(g),c,.58)*vec3(.94,.96,1.04)*.92,mix(vec3(g),c,.9)*vec3(1.,.95,.84),ch)+uFroid.rgb*(1.-ch),a);}   // délavé et froid, après la palette pour qu'elle garde ses rampes : le monde perd sa couleur et prend un voile dans les noirs, seules les lumières restent ambrées
+ {float g=dot(c,vec3(.3,.55,.15)),a=max(uFroid.w,vx*.55)*mix(.45,1.,net),ch=smoothstep(.12,.3,src.a);c=mix(c,mix(mix(vec3(g),c,.58)*vec3(.94,.96,1.04)*.92,mix(vec3(g),c,.9)*vec3(1.,.95,.84),ch)+uFroid.rgb*(1.-ch),a);}   // délavé et froid, après la palette pour qu'elle garde ses rampes : le monde perd sa couleur et prend un voile dans les noirs, seules les lumières restent ambrées
  if(uHalo.z>.004){vec2 s=v*2.,q2=uHalo.xy*uHalo.xy,p=uHalo.xy/pow(dot(q2,q2),.25),as=vec2(uD.y,uD.x)/min(uD.x,uD.y),e=(s-p)*as,n=normalize(uHalo.xy/as);   // halo rouge flou au bord de l'image, du côté de l'homme (haut : devant ; bas : derrière), étiré le long du bord
   float x=dot(e,n)-.3,y=dot(e,vec2(-n.y,n.x)),h=uHalo.z*exp(-x*x*2.3-y*y*.62);h=clamp(h+bay(ivec2(gl_FragCoord.xy))*.035*step(.02,h),0.,1.);c=mix(c,vec3(.86,.05,.04)+c*.22,h*.86);}
  c+=(ha(gl_FragCoord.xy+fract(uT)*61.)-.5)*uGr;
