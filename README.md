@@ -32,7 +32,7 @@ Les commandes se changent dans les réglages. Le jeu marche aussi au doigt, sur 
 
 | | |
 |---|---|
-| ![Quintiaville](images/quintia.png) | ![Octaviaville](images/octavia.png) |
+| ![Quintiaville](images/quintia.png) | ![Triaville](images/triaville.png) |
 
 ### La géométrie
 Un même moteur dessine les trois géométries de courbure constante : plane, hyperbolique, sphérique.
@@ -41,7 +41,7 @@ Un même moteur dessine les trois géométries de courbure constante : plane, hy
 |---|---|---|
 | Quadriaville | {4,4}, plan | 4 coins par pâté de maisons |
 | Quintiaville | {4,5}, hyperbolique | 5 coins par pâté, la ville de la Poste |
-| Octaviaville | {8,3}, hyperbolique | 8 rues par carrefour |
+| Triaville | {8,3}, hyperbolique | 3 coins par pâté, 8 rues par carrefour |
 
 Ici, {p,q} veut dire p rues par carrefour et q coins par pâté. Le mode « Explorer la géométrie » propose une vingtaine de lieux, des leçons avec formules, des instruments de mesure et des exercices.
 
