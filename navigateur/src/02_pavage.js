@@ -17,6 +17,19 @@ function cos2p(n,P){                                                            
 }
 const mulP=(a,b,P)=>{const o=new Array(9);for(let i=0;i<3;i++)for(let j=0;j<3;j++)o[3*i+j]=(a[3*i]*b[j]+a[3*i+1]*b[3+j]+a[3*i+2]*b[6+j])%P;return o;};
 const GRAINE=[[1234577,7654321,2718281],[3141593,1618033,5772156]];
+// Les squares reviennent périodiquement. Le groupe des rotations du pavage est <r,H | r^p, H², (rH)^q> : r tourne d'une rue autour du carrefour, H fait passer au carrefour voisin, rH tourne d'un coin autour d'un pâté.
+// Pour chaque {p,q}, une action transitive [r,H] sur n points où rH fixe le point 0. À un carrefour g on associe l'état g⁻¹·x0 ; un pâté est un square quand cet état, ramené à son coin, est 0.
+// Les squares forment alors une seule orbite d'un sous-groupe d'indice n : un pâté sur n, et tous les squares ont le même voisinage. Actions trouvées par énumération, en gardant celle dont les squares sont le mieux écartés.
+const MOTIFS={
+  '4,4':[[2,0,6,10,7,3,1,8,9,4,12,11,5],[1,0,5,9,6,2,4,7,12,3,11,10,8]],
+  '3,6':[[2,0,1,4,6,5,3],[1,0,6,3,5,4,2]],
+  '6,3':[[2,0,5,8,3,6,7,1,11,4,9,10,12],[1,0,4,7,2,5,9,3,10,6,8,12,11]],
+  '4,5':[[2,0,7,4,9,8,3,1,5,6,10],[1,0,6,3,8,7,2,5,4,10,9]],
+  '4,6':[[2,0,8,5,4,12,9,3,1,10,11,6,7],[1,0,7,4,3,11,8,2,6,9,10,5,12]],
+  '3,7':[[2,0,1,5,4,7,6,3],[1,0,7,4,3,6,5,2]],
+  '6,4':[[2,0,6,8,10,3,11,4,5,1,7,9,12],[1,0,5,7,9,2,10,3,8,4,6,12,11]],
+  '8,3':[[2,0,5,8,3,9,4,1,6,11,7,10,12],[1,0,4,7,2,8,6,3,5,10,9,12,11]],
+  '3,3':[[2,0,1,3],[1,0,3,2]],'3,4':[[2,0,1],[1,0,2]],'5,3':[[2,0,3,4,1],[1,0,2,4,3]],'3,5':[[2,0,1,4,5,3],[1,0,5,3,4,2]],'4,3':[[2,0,3,1],[1,0,2,3]]};
 class Pavage{
   constructor(p,q){
     this.p=p;this.q=q;const Q=q===Infinity?0:1/q,s=1/p+Q-.5;
@@ -36,10 +49,13 @@ class Pavage{
       const s=i=>{const o=[1,0,0,0,1,0,0,0,1];for(let j=0;j<3;j++)o[3*j+i]=modp(o[3*j+i]-a[i][j],P);return o;};
       const E=s(0),V=s(1),M=s(2),r=mulP(V,M,P),rot=[[1,0,0,0,1,0,0,0,1]];for(let i=1;i<p;i++)rot.push(mulP(rot[i-1],r,P));
       const H=mulP(E,M,P);return {P,rot,pas:rot.map(m=>mulP(m,H,P)),g:GRAINE[i]};});
+    const mo=MOTIFS[p+','+q];if(mo){const [r,h]=mo,n=r.length,id=[...Array(n).keys()],i1=id.map(x=>r.indexOf(x)),ri=[id];for(let i=1;i<p;i++)ri.push(ri[i-1].map(x=>i1[x]));this.mo={n,id,ri,pas:ri.map(l=>l.map(x=>h[x]))};}else this.mo=null;
     this.aire=k===0?null:Math.abs(2*Math.PI-p*Math.PI*(1-2*Q))*1;                           // aire d'une tuile en R² : |2pi - p(pi - 2pi/q)|
   }
-  origine(){return {m:[[1,0,0,0,1,0,0,0,1],[1,0,0,0,1,0,0,0,1]]};}
-  va(a,e){return {m:a.m.map((x,i)=>mulP(x,this.mod[i].pas[e],this.mod[i].P))};}
+  origine(){return {x:this.mo&&this.mo.id,m:[[1,0,0,0,1,0,0,0,1],[1,0,0,0,1,0,0,0,1]]};}
+  // le coin j du carrefour a donne-t-il sur un square, si le carrefour de départ est dans l'état x0 ?
+  motif(a,j,x0){return this.mo.ri[j%this.p][a.x[x0]]===0;}
+  va(a,e){return {x:a.x&&a.x.map(s=>this.mo.pas[e][s]),m:a.m.map((x,i)=>mulP(x,this.mod[i].pas[e],this.mod[i].P))};}
   empreinte(v){let h=[0,0];for(let i=0;i<2;i++){const {P,g}=this.mod[i],x=v[i];h[i]=(x[0]*g[0]%P+x[1]*g[1]%P+x[2]*g[2]%P)%P;}return h[0]*33554432+h[1];}
   _pt(a,e,j){return a.m.map((x,i)=>{const {P,rot}=this.mod[i],r=rot[e];return [0,1,2].map(l=>(x[3*l]*r[j]+x[3*l+1]*r[3+j]+x[3*l+2]*r[6+j])%P);});}
   cle(a){return a.cle??(a.cle=this.empreinte(a.m.map(x=>[x[0],x[3],x[6]])));}
