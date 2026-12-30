@@ -11,7 +11,7 @@ for(const [n,et,nom] of villes){let j=scene(n,et),h=met(j,0,12,1,12);const d0=h.
   j=scene(n,et);h=met(j,0,14,1,14,1);for(let t=0;t<1.2;t+=dt){h.halte=9;j.vis({...rien,avant:.4},dt);}dit(nom+', on marche derrière l\'immeuble : rien',h.et==='erre');
   j=scene(n,et);h=met(j,0,11,1,9,1);let t=0;for(;t<.5;t+=dt){h.halte=9;j.vis({...rien,avant:1,court:1},dt);}const ec=h.et,evv=j.evs.includes('vu'),lieu=j.P.slice();const da=h.d;for(;t<3.6&&h.et==='ecoute';t+=dt)j.vis(rien,dt);dit(nom+', on court derrière l\'immeuble : il écoute, puis vient vers le bruit',ec==='ecoute'&&!evv&&h.d<da,`${da.toFixed(0)} m puis ${h.d.toFixed(0)} m`);
   // vu de dos : il ne voit pas derrière lui
-  j=scene(n,et);h=met(j,0,2,0,14,-1);h.P=g.mul3(h.P,g.tourne(Math.PI));for(let t=0;t<2;t+=dt){h.halte=9;j.vis(rien,dt);}dit(nom+', à découvert mais dans son dos : il ne voit rien',h.et==='erre');
+  j=scene(n,et);h=met(j,0,2,0,14,-1);h.P=g.mul3(h.P,g.tourne(Math.PI));for(let t=0;t<2;t+=dt){h.halte=9;j.vis(rien,dt);}dit(nom+', à découvert dans son dos : en ville, il est aux aguets, il voit quand même',h.et!=='erre'&&j.evs.includes('vu'));
   j=scene(n,et);h=met(j,0,2.6,2,14,-1);for(let t=0;t<.4;t+=dt){h.halte=9;j.vis(rien,dt);}dit(nom+', à découvert devant lui : il voit',h.et==='fixe'&&j.evs.includes('vu'));
   // il nous voit tourner : on part dans la rue 1, il doit prendre la même
   let bons=0,N=0;for(const e of [1,3]){j=scene(n,et);h=met(j,e%j.M.p,3.2,2,15,1);h.et='suit';h.t=0;const M=j.M,v=j.voisin(j.ici,e%M.p);let suivi=false,perduV=0;for(let t=0;t<9;t+=dt){j.vis({...rien,avant:1,court:t<1?1:0},dt);if(!j.homme)break;if(!j.voit(h,99))perduV+=dt;j.situe(h);const c=j.vus_.carte.get(v.cle);if(h.c&&(h.c.cle===v.cle))suivi=true;const cen=g.app3(g.inv3(M.k,h.c.rel),[0,0,1]);}

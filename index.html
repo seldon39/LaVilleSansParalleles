@@ -1143,17 +1143,19 @@ class Jeu{
   al(){this.rg=Math.imul(this.rg||12345,1103515245)+12345>>>0;return (this.rg>>>8)/16777216;}
   rode(h){                                                                                 // où il va quand il ne te voit pas : sur ton trajet le plus souvent, au large juste après t'avoir perdu
     const cour=!!this.passages,L=[...this.chem.values()],tire=f=>{const l=L.filter(x=>f(x)&&x.c!==h.c);return l.length?l[Math.floor(this.al()*l.length)].c.cle:null;};
+    if(!cour&&!h.rouge&&!(h.repos>0)&&this.calme>5)return h.c===this.ici?tire(x=>x.n===1)||this.ici.cle:this.ici.cle;   // en ville, on ne l'évite pas longtemps : il finit toujours par venir voir
     if(h.repos>0)return tire(x=>x.n>=(cour?4:3)&&x.n<=(cour?9:4))||this.ici.cle;
-    const b=this.but;let x=b&&(this.calme>(cour?30:18)||this.al()<(cour?.3:.6))?this.chem.get(b.etre?b.etre.a.cle??'':b.cle):null;
+    const b=this.but;let x=b&&(this.calme>(cour?30:10)||this.al()<(cour?.3:.8))?this.chem.get(b.etre?b.etre.a.cle??'':b.cle):null;
     if(x){while(x.n>2&&x.vers)x=this.chem.get(x.vers.cle);if(x.c!==h.c)return x.c.cle;}
     return tire(x=>x.n<=(cour?3:2))||this.ici.cle;}
   hommeVit(dt){
     const h=this.homme,M=this.M,cour=!!this.passages;if(!h){if(this.absent>0&&(this.absent-=dt)<=0&&cour)this.poseHomme(4);return;}const la=this.situe(h),pl=la&&this.chem.get(h.c.cle);if(!la||(!cour&&!h.vient&&h.et==='erre'&&!(h.repos>0)&&(!pl||pl.n>4))){h.hors=(h.hors||0)+dt;if(h.hors>4&&!(la&&this.aVue(h))){const v=h.vient;this.poseHomme(3);if(this.homme){this.homme.att=1;this.homme.vient=v;}return;}if(!la)return;}else h.hors=0;
     if(h.att>0){h.att-=dt;h.va=0;return;}
     // Ce qu'il perçoit. La vue : rien entre lui et toi, et, tant qu'il ne te cherche pas, seulement devant lui (ou tout près). L'ouïe : ta course, à travers les murs, mais elle ne lui donne qu'un endroit.
-    const k=M.k,R=h.rouge,toi=app3(inv3(k,h.c.rel),col3(this.P,2)),az=direction(k,h.P,toi),chasse=h.et==='suit'||h.et==='fixe';
-    const vu=!h.offert&&(chasse||h.vient||Math.abs(az)<1.9||h.d<(cour?3.5:5))&&this.voit(h,cour?(chasse?10:12):R?(chasse?16:20):chasse?28:h.repos>0?13:38),enten=this.court&&h.d<(chasse?(cour?9:13):cour?19:24)*(h.repos>0?.5:1);
-    this.calme=vu?0:(this.calme||0)+dt;h.nv=vu?0:(h.nv??9)+dt;if(h.repos>0)h.repos-=dt;let vit=(cour?2:3)+Math.min(cour?.9:1.6,this.calme/20);
+    const k=M.k,R=h.rouge,ville=!cour&&!R,toi=app3(inv3(k,h.c.rel),col3(this.P,2)),az=direction(k,h.P,toi),chasse=h.et==='suit'||h.et==='fixe';
+    // En ville, il est aux aguets : il voit de tous côtés et loin, entend de loin, et se souvient longtemps. Dans les couloirs et dans l'envers, on peut se glisser dans son dos.
+    const vu=!h.offert&&(chasse||h.vient||ville||Math.abs(az)<1.9||h.d<(cour?3.5:5))&&this.voit(h,cour?(chasse?10:12):R?(chasse?16:20):chasse?28:h.repos>0?14:46),enten=this.court&&h.d<(chasse?(cour?9:13):cour?19:ville?34:24)*(h.repos>0?.5:1);
+    this.calme=vu?0:(this.calme||0)+dt;h.nv=vu?0:(h.nv??9)+dt;if(h.repos>0)h.repos-=dt;let vit=(cour?2:3)+Math.min(cour?.9:ville?2.2:1.6,this.calme/(ville?9:20));
     if(h.vient){vit=3.2;if(h.d<6&&this.voit(h,20)){vit=2.4;}}
     const versToi=()=>{h.va=0;h.P=mul3(h.P,tourne(Math.max(-5*dt,Math.min(5*dt,az))));h.m=mul3(h.c.rel,h.P);h.d=this.loin(col3(h.m,2));};
     if((h.et==='erre'||h.et==='ecoute')&&!h.vient){
@@ -1162,10 +1164,10 @@ class Jeu{
     // « il t'a vu tourner » : pendant une seconde et des poussières après t'avoir perdu de vue, il sait encore où tu vas
     if(h.et==='suit'||h.et==='fixe'){if(vu||enten||h.nv<1.2||!h.tr||this.o.t==='deplie'){this.repere_(h);h.sans=0;h.guet=0;}else h.sans=(h.sans||0)+dt;}
     if(h.et==='fixe'){h.t-=dt;versToi();if(h.t>0&&h.d>4)return;h.et='suit';h.t=0;}
-    if(h.et==='suit'){vit=cour?3.4:R?5.2:6;
+    if(h.et==='suit'){vit=cour?3.4:R?5.2:6.2;
       if(vu&&h.d<13&&(h.d<2.2||this.large(h.c,col3(h.P,2),toi)))this.marche(h,vit,null,dt,toi);
-      else if(this.versTrace(h,vit,dt)&&(!this.devine(h)||h.sans>(cour?4.5:8))&&this.scrute(h,dt,1.3)){h.et='erre';h.att=1;h.repos=cour?14:18;h.but=null;this.ev('perdu');}}
-    else if(h.et==='ecoute'){if(h.t>0){h.t-=dt;versToi();}else if(this.versTrace(h,cour?2.8:4.4,dt)&&this.scrute(h,dt,1.6)){h.et='erre';h.but=null;}}
+      else if(this.versTrace(h,vit,dt)&&(!this.devine(h)||h.sans>(cour?4.5:8))&&this.scrute(h,dt,1.3)){h.et='erre';h.att=1;h.repos=cour?14:ville?13:18;h.but=null;this.ev('perdu');}}
+    else if(h.et==='ecoute'){if(h.t>0){h.t-=dt;versToi();}else if(this.versTrace(h,cour?2.8:ville?5.6:4.4,dt)&&this.scrute(h,dt,1.6)){h.et='erre';h.but=null;}}
     else if(h.vient){if(h.d<13&&this.voit(h,20))this.marche(h,vit,null,dt,toi);else this.marche(h,vit,this.chem,dt,h.c===this.ici?col3(this.P,2):null);}
     else{if(!h.but||h.arr){if(h.arr&&h.but){h.halte=cour?.3+this.al()*.7:.5+this.al()*1.6;}h.but=this.rode(h);h.plC=null;h.arr=false;}
       if(h.halte>0){h.halte-=dt;h.va=0;}else{
