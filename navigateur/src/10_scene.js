@@ -4,7 +4,8 @@ function scene(J,R,opt){
   const M=J.M,k=M.k,U=M.U,C=M.style==='couloirs',l=R.tm.n.blanc,S={P:J.P,vis:J.V||[],oeil:1.62+Math.abs(Math.sin(J.mv))*.035*Math.min(1,J.va/3)+(J.ballon||0),regard:J.regard,cielA:J.cielA,t:J.t,fov:opt.fov||68,noir:J.noir,fenetres:M.jour?.03:M.neige?.5:.34,
     mouille:MOUILLE[J.nom]||(k>0?MOUILLE.ballon:MOUILLE.ville),pluie:M.pluie,reflets:opt.reflets,palette:opt.palette,lod:opt.lod*U,main:M.jour?[0,0,0,1]:C?[.55,.5,.36,7]:M.style==='envers'?[.35,.4,.6,8]:[.92,.68,.42,10],feux:[],poses:[],dyn:[],portee:J.ballon>1?Math.max(M.portee*2.2,900):0,peur:0,fondu:Math.min(1,J.fondu||0),fonduC:M.brume.map(v=>v*.35)};
   if(J.rallume!=null&&J.t-J.rallume>.5)S.noir=false;                    // les quatre réverbères rallumés, la lumière gagne toute la ville, de proche en proche
-  S.lampe=c=>M.jour?0:J.noir?(J.allumes.has(c.cle)||J.rallume!=null&&c.dv*M.R<(J.t-J.rallume)*34?1:0):J.rare&&J.rare.off&&J.rare.cle===c.cle?.03:(v=>v===0?.1:C?.95:1)(J.vacille(c));
+  S.lampe=c=>M.jour?0:J.noir?(J.allumes.has(c.cle)||J.rallume!=null&&c.dv*M.R<(J.t-J.rallume)*34?1:0):!C&&J.rare&&J.rare.off&&J.rare.cle===c.cle?.03:(v=>v===0?.1:C?.95:1)(J.vacille(c));
+  if(C){const n=J.panne(opt.doux);if(n){const l=S.lampe;S.lampe=c=>l(c)*(1-n);S.fondu=Math.max(S.fondu,n);S.fonduC=[0,0,0];}}
   S.decor=c=>J.decor(c);
   const ap=M.habit==='appart',Q=J.quai;S.ferme=(c,e)=>{if(!J.passages)return ap?'cadre':null;const v=c.vois&&c.vois[e];if(v&&v!==c&&c!==J.ici&&S.vis.includes(v)&&(v===J.ici||v.dv<c.dv||v.dv===c.dv&&v.cle<c.cle))return null;   // une porte appartient à deux salles : on la dessine depuis la plus proche
     const t=J.passages.get(J.cleBord(c,e));return t==='libre'?(ap?'cadre':null):Q&&Q.sec.an==='porte'&&!Q.fin&&J.cleBord(c,e)===J.cleBord(J.ici,3-Q.eb-Q.ef)?'jaune2':t||'close';};

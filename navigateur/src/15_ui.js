@@ -88,12 +88,12 @@ class UI{
     if(!J.V)J.V=J.visibles(false);if(this.neuf)this.charge();
     if(this.balV!==undefined&&J.i==='libre'){J.ballon+=(this.balV-J.ballon)*Math.min(1,dt*3);if(J.ballon<.05&&!this.balV)J.ballon=0;}
     if(J.i==='libre'&&this.outils){const m=this.outils.met(this.R.tm.n.blanc,this.R.D,!this.o.langue);if((this.tm=(this.tm||0)+1)%9===0&&this.onglet==='instr'&&$('mesure')){const h=m?maths(m):'';if(h!==this.dm){this.dm=h;$('mesure').innerHTML=h;}}}
-    const S=scene(J,this.R,{fov:this.fov||68,reflets:this.o.reflets&&this.q<2,palette:this.o.palette,lod:(this.o.fin<200?34:60)-Math.min(2,this.q)*18,sobre:this.q>1,asp:this.R.w/this.R.h});
+    const S=scene(J,this.R,{fov:this.fov||68,reflets:this.o.reflets&&this.q<2,palette:this.o.palette,lod:(this.o.fin<200?34:60)-Math.min(2,this.q)*18,sobre:this.q>1,doux:!this.o.yeux,asp:this.R.w/this.R.h});
     if(this.nu&&J.i==='libre')S.nu=1;
     S.paup=this.cligne(dt);this.R.dessine(S);this.hud(dt);this.son.peur+=(S.peur-this.son.peur)*Math.min(1,dt*2);{const p=J.pliage||0,e=$('pli');if(p){if(!this.pl){this.pl=new Pli(e);}if(!this.plOn){this.plOn=1;this.grande(0);e.hidden=false;e.classList.remove('part');document.body.classList.add('pliage');}this.pl.dessine(p,e.clientWidth||16,e.clientHeight||9);}else if(this.plOn){this.plOn=0;document.body.classList.remove('pliage');if(this.etat==='jeu'){e.classList.add('part');setTimeout(()=>{if(!this.plOn)e.hidden=true;},650);}else e.hidden=true;}}
-    this.son.gresille(this.etat==='jeu'?J.grille():null);this.son.joue();}
+    this.son.gresille(this.etat==='jeu'&&!J.panne()?J.grille():null);this.son.joue();}
   // À l'intérieur (couloirs, appartement, métro), on cligne des yeux : toutes les 8 s environ, et de plus en plus souvent quand l'homme approche à moins de 16 m, comme sur la console.
-  cligne(dt){const J=this.J,h=J.homme;if(!this.o.yeux||J.M.style!=='couloirs'||this.etat!=='jeu'){this.clT=2+Math.random()*4;this.cl=-1;return 0;}
+  cligne(dt){const J=this.J,h=J.homme;if(!this.o.yeux||J.M.style!=='couloirs'||this.etat!=='jeu'||J.panne()){this.clT=2+Math.random()*4;this.cl=-1;return 0;}
     const pres=h&&h.c&&!(h.att>0)&&h.d<16?1-h.d/16:0;if(this.cl<0){this.clT-=dt*(1+5*pres);if(this.clT>0)return 0;this.cl=0;}
     const a=this.cl+=dt,f=.075,t=.045,o=.15;if(a<f)return a/f;if(a<f+t)return 1;if(a<f+t+o){const x=(a-f-t)/o;return 1-x*x*(3-2*x);}
     this.cl=-1;this.cl2=!this.cl2&&Math.random()<.25;this.clT=this.cl2?.1:6+Math.random()*8;return 0;}   // une fois sur quatre, deux de suite

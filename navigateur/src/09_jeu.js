@@ -258,7 +258,7 @@ class Jeu{
     if(!l.length){this.vague=2;return;}if(o)this.ev('claque',o);this.poseJaune(...l[Math.floor(this.al()*l.length)]);this.vague=ERRE;this.sauts++;this.toc=1.3;this.dis('jauneB',3);}
   // --- événements rares : au plus un par lieu, jamais un humain, et rien ne les explique.
   // Dans les rues : un réverbère qui s'éteint quand on passe dessous, un téléphone qui sonne quelque part, un chat assis sous une lampe.
-  // Dans les couloirs et l'appartement : le chat seulement. La lumière tombe, et quand elle revient il n'est plus là. Dans le métro, jamais : une bizarrerie y veut dire quelque chose.
+  // Dans les couloirs et l'appartement : le chat seulement. Toutes les lumières clignotent, tout devient noir, et quand elles reviennent il n'est plus là. Dans le métro, jamais : une bizarrerie y veut dire quelque chose.
   fRare(dt){const M=this.M,o=this.o,h=this.homme,k=M.k,C=!!this.passages,danger=!!h&&(h.et!=='erre'||h.vient||h.d<(C?14:30));let r=this.rare;if(C?!!this.quai||M.encre||(M.habit||'').startsWith('metro'):M.style!=='ville'||M.jour||this.noir){this.rare=null;return;}
     if(!r){if(!(this.rareT>0)||danger||!(C?['sortie','trouve','cherche','salon']:['livre','rentre','tour','station','entre','longe']).includes(o.t))return;if((this.rareT-=dt)>0)return;
       const al=n=>alea(this.sel||0,this.i,80+n+(C?10:0)+(this.rareN=(this.rareN||0)+1)*20),G=C?['chat']:['lampe','tel','chat'].filter(g=>!(this.vuR||[]).includes(g)&&!(g==='chat'&&this.chat)),g=(G.length?G:['lampe','tel'])[Math.floor(al(0)*(G.length||2))],cache=x=>!(this.direct&&this.direct.has(x.c.cle)),nu=x=>x.n>0&&!this.decor(x.c).centre&&this.vacille(x.c)===null&&!this.buts.some(b=>b.cle===x.c.cle);
@@ -270,9 +270,11 @@ class Jeu{
     if(d>140||r.t>150){fin();return;}
     if(r.g==='lampe'){const e=d<11;if(e!==!!r.off&&(e||d>15)&&!(danger&&e)){r.off=e;relais();if(!e)fin();}}
     else if(r.g==='tel'){if(d<9||r.t>45){fin();return;}if((r.s-=dt)<=0&&!danger){r.s=4.2;this.ev('tel',{d,a:direction(k,this.P,p)});}}
-    else if(r.off){r.fin-=dt;if(r.fin<=0){relais();fin();}}
-    else{if(vue&&Math.abs(direction(k,this.P,p))<.6&&this.degage(this.ici,col3(this.P,2),app3(inv3(k,this.ici.rel),p)))r.vu+=dt;if(!danger&&(d<(C?3.2:10)||C&&r.vu>1.3&&d<16)){r.off=1;r.fin=C?1.5:.9;r.noir=r.fin-.3;relais();}}   // il faut l'avoir vu ; un instant encore dans le noir, puis plus rien
-    if(this.rare)this.rare.m=c&&r.P&&!(r.off&&r.fin<r.noir)?mul3(this.rel(r)||I3(),r.P):null;}
+    else if(r.off){const a=r.e||0,e=r.e=a+dt,x=t=>a<=t&&e>t;if(!C){if(e>=.9){relais();fin();}}else{if(x(.36))relais();if(x(.82))this.ev('coupure');if(x(2.1))this.ev('courant');if(e>=2.6)fin();}}
+    else{if(vue&&Math.abs(direction(k,this.P,p))<.6&&this.degage(this.ici,col3(this.P,2),app3(inv3(k,this.ici.rel),p)))r.vu+=dt;if(!danger&&(d<(C?3.2:10)||C&&r.vu>1.3&&d<16)){r.off=1;r.noir=C?.9:.3;relais();}}   // il faut l'avoir vu ; il disparaît une fois le noir venu
+    if(this.rare)this.rare.m=c&&r.P&&!(r.off&&r.e>r.noir)?mul3(this.rel(r)||I3(),r.P):null;}
+  // Coupure générale : 0 tout est allumé, 1 noir complet. Deux ratés, 1,3 s de noir, un dernier raté au retour : jamais plus de trois éclats par seconde.
+  panne(doux){const r=this.rare;if(!r||!r.off||!this.passages)return 0;const e=r.e||0;if(e>.82&&e<2.1)return 1;if(doux)return e<=.82?Math.max(0,(e-.4)/.42):Math.max(0,1-(e-2.1)/.4);return e<.11||e>.36&&e<.52||e>2.24&&e<2.36?.8:0;}
   // lampes en fin de vie : une sur huit dans les couloirs, une sur quinze en ville. Calmes quelques secondes, puis une salve de ratés.
   // Rend null (lampe saine), 1 (allumée) ou 0 (éteinte) ; la lumière et le grésillement lisent la même valeur.
   vacille(c){const M=this.M,C=M.style==='couloirs',Q=this.quai;if(Q){if(c!==this.ici||Q.sec.an!=='lampe')return null;const u=this.t%2.4;return u<1.3&&alea(Math.floor(u*5),Math.floor(this.t/2.4),7)<.6?0:1;}   // dans le métro, une lampe qui grésille est une anomalie
