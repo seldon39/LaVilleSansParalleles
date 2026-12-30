@@ -193,6 +193,7 @@ class Jeu{
     if(o.t==='quai')this.entreQuai(o);
     if(this.M.style==='couloirs'&&!this.passages){this.labyrinthe();this.debut=this.sauvePos();}
     const h=o.h||(this.etape===0||o.m?this.N.h:null);if(h){this.poseHomme(h.d);if(this.homme){this.homme.att=h.vient?6:o.t==='trouve'?14:4;this.homme.vient=h.vient;}}else if(o.m){this.homme=null;this.absent=0;}
+    if(o.m&&o.m!==M0)this.rare=null;if(this.passages&&!this.quai&&o.m&&o.m!==M0&&this.i!==8){this.rareT=typeof this.i==='number'&&alea(this.sel||0,this.i,79)<.6?3+9*alea(this.sel||0,this.i,78):0;}   // dedans, un tirage à part ; pas dans la livraison du chat noir, où il a déjà son rôle
     const g=o.t;this.fleche=o.fleche;this.delai=o.temps||0;
     if(g==='tour'){this.tour={b:this.M.P.cleBloc(this.home.a,0),n:0,q:this.M.q,faux:false,zone:true};this.dis('t0',6);}
     if(g==='livre'){for(const b of this.tireBalcons(o.n,o.d))this.buts.push(b);if(this.nom==='sept')this.dis('zigzag',7);if(this.nom==='ballon')this.dis('sphere',6);}
@@ -255,19 +256,23 @@ class Jeu{
     const o=ou(),pres=o&&o.d<15;if(av>3&&this.vague<=3&&o&&!pres)this.ev('toc',o);if(this.vague>0||pres)return;
     const max=Math.max(50,100-12*this.sauts),l=[];for(const x of this.chem.values())if(x.n>0&&x.c.cle!==b.cle&&x.c.cle!==this.cles.maison)for(let j=0;j<this.M.p;j++){const p=this.point(this.porte(x.c,j,0,'jaune')),d=p?this.loin(p):999;if(d>28&&d<max)l.push([x.c,j]);}
     if(!l.length){this.vague=2;return;}if(o)this.ev('claque',o);this.poseJaune(...l[Math.floor(this.al()*l.length)]);this.vague=ERRE;this.sauts++;this.toc=1.3;this.dis('jauneB',3);}
-  // --- événements rares, dans les rues seulement (jamais dans le métro ni les couloirs, où une bizarrerie veut dire quelque chose) : au plus un par livraison, jamais un humain, et rien ne les explique
-  fRare(dt){const M=this.M,o=this.o,h=this.homme,k=M.k;let r=this.rare;if(M.style!=='ville'||M.jour||this.noir||this.passages){this.rare=null;return;}
-    if(!r){if(!(this.rareT>0)||h&&(h.et!=='erre'||h.d<30||h.vient)||!['livre','rentre','tour','station','entre','longe'].includes(o.t))return;if((this.rareT-=dt)>0)return;
-      const al=n=>alea(this.sel||0,this.i,80+n),G=['lampe','tel','chat'].filter(g=>!(this.vuR||[]).includes(g)&&!(g==='chat'&&this.chat)),g=(G.length?G:['lampe','tel'])[Math.floor(al(0)*(G.length||2))],cache=x=>!(this.direct&&this.direct.has(x.c.cle)),nu=x=>x.n>0&&!this.decor(x.c).centre&&this.vacille(x.c)===null;
-      const l=[...this.chem.values()].filter(x=>nu(x)&&(g==='lampe'?x.n===1:g==='tel'?x.n>=1&&x.n<=2:x.n>=2&&x.n<=3&&cache(x)));if(!l.length){this.rareT=4;return;}
-      const c=l[Math.floor(al(1)*l.length)].c,j=Math.floor(al(2)*M.p);r=this.rare={g,t:0,s:0,...this.porte(c,j,0,'rare')};if(g==='chat'){r.P=mul3(M.P.rot[j],avance(k,.9*M.U));r.p=col3(r.P,2);}this.ev('rare',g);return;}
-    r.t+=dt;const p=this.point(r),d=p?this.loin(p):999,c=this.vus_.carte.get(r.cle),fin=()=>{this.rare=null;this.rareT=0;},relais=()=>this.ev('relais',{d,a:p?direction(k,this.P,p):0});
+  // --- événements rares : au plus un par lieu, jamais un humain, et rien ne les explique.
+  // Dans les rues : un réverbère qui s'éteint quand on passe dessous, un téléphone qui sonne quelque part, un chat assis sous une lampe.
+  // Dans les couloirs et l'appartement : le chat seulement. La lumière tombe, et quand elle revient il n'est plus là. Dans le métro, jamais : une bizarrerie y veut dire quelque chose.
+  fRare(dt){const M=this.M,o=this.o,h=this.homme,k=M.k,C=!!this.passages,danger=!!h&&(h.et!=='erre'||h.vient||h.d<(C?14:30));let r=this.rare;if(C?!!this.quai||M.encre||(M.habit||'').startsWith('metro'):M.style!=='ville'||M.jour||this.noir){this.rare=null;return;}
+    if(!r){if(!(this.rareT>0)||danger||!(C?['sortie','trouve','cherche','salon']:['livre','rentre','tour','station','entre','longe']).includes(o.t))return;if((this.rareT-=dt)>0)return;
+      const al=n=>alea(this.sel||0,this.i,80+n+(C?10:0)+(this.rareN=(this.rareN||0)+1)*20),G=C?['chat']:['lampe','tel','chat'].filter(g=>!(this.vuR||[]).includes(g)&&!(g==='chat'&&this.chat)),g=(G.length?G:['lampe','tel'])[Math.floor(al(0)*(G.length||2))],cache=x=>!(this.direct&&this.direct.has(x.c.cle)),nu=x=>x.n>0&&!this.decor(x.c).centre&&this.vacille(x.c)===null&&!this.buts.some(b=>b.cle===x.c.cle);
+      const l=[...this.chem.values()].filter(x=>nu(x)&&(g==='lampe'?x.n===1:g==='tel'?x.n>=1&&x.n<=2:x.n>=(C?1:2)&&x.n<=3&&cache(x)));if(!l.length){this.rareT=C?1.5:4;return;}
+      const c=l[Math.floor(al(1)*l.length)].c,j=Math.floor(al(2)*M.p);r=this.rare={g,t:0,s:0,vu:0,...this.porte(c,j,0,'rare')};if(g==='chat'){r.P=mul3(M.P.rot[j],avance(k,(C?.35:.9)*M.U));r.p=col3(r.P,2);}if(!C)this.ev('rare',g);return;}
+    r.t+=dt;const p=this.point(r),d=p?this.loin(p):999,c=this.vus_.carte.get(r.cle),fin=()=>{this.rare=null;this.rareT=0;},relais=()=>this.ev('relais',{d,a:p?direction(k,this.P,p):0}),vue=c&&this.direct&&this.direct.has(r.cle);
+    if(C&&!r.off&&!vue&&r.t>14){this.rare=null;this.rareT=1;return;}                       // personne n'est passé par là : il attend ailleurs
+    if(danger&&!r.off){if(!vue||d<3.2){this.rare=null;this.rareT=6;return;}r.t-=dt;r.vu=0;}   // seulement quand on est tranquille : poursuivi, rien ne se produit, et le chat s'en va dès qu'on ne le regarde plus
     if(d>140||r.t>150){fin();return;}
-    if(r.g==='lampe'){const e=d<11;if(e!==!!r.off&&(e||d>15)){r.off=e;relais();if(!e)fin();}}
-    else if(r.g==='tel'){if(d<9||r.t>45){fin();return;}if((r.s-=dt)<=0){r.s=4.2;this.ev('tel',{d,a:direction(k,this.P,p)});}}
-    else if(r.fin>0){if((r.fin-=dt)<=0)fin();}
-    else if(d<10&&c){r.off=1;r.fin=.32;relais();}
-    if(this.rare){this.rare.m=c&&this.rare.P&&!r.off?mul3(this.rel(r)||I3(),r.P):null;}}
+    if(r.g==='lampe'){const e=d<11;if(e!==!!r.off&&(e||d>15)&&!(danger&&e)){r.off=e;relais();if(!e)fin();}}
+    else if(r.g==='tel'){if(d<9||r.t>45){fin();return;}if((r.s-=dt)<=0&&!danger){r.s=4.2;this.ev('tel',{d,a:direction(k,this.P,p)});}}
+    else if(r.off){r.fin-=dt;if(r.fin<=0){relais();fin();}}
+    else{if(vue&&Math.abs(direction(k,this.P,p))<.6&&this.degage(this.ici,col3(this.P,2),app3(inv3(k,this.ici.rel),p)))r.vu+=dt;if(!danger&&(d<(C?3.2:10)||C&&r.vu>1.3&&d<16)){r.off=1;r.fin=C?1.5:.9;r.noir=r.fin-.3;relais();}}   // il faut l'avoir vu ; un instant encore dans le noir, puis plus rien
+    if(this.rare)this.rare.m=c&&r.P&&!(r.off&&r.fin<r.noir)?mul3(this.rel(r)||I3(),r.P):null;}
   // lampes en fin de vie : une sur huit dans les couloirs, une sur quinze en ville. Calmes quelques secondes, puis une salve de ratés.
   // Rend null (lampe saine), 1 (allumée) ou 0 (éteinte) ; la lumière et le grésillement lisent la même valeur.
   vacille(c){const M=this.M,C=M.style==='couloirs',Q=this.quai;if(Q){if(c!==this.ici||Q.sec.an!=='lampe')return null;const u=this.t%2.4;return u<1.3&&alea(Math.floor(u*5),Math.floor(this.t/2.4),7)<.6?0:1;}   // dans le métro, une lampe qui grésille est une anomalie
@@ -383,8 +388,8 @@ class Jeu{
       const j=this.jaune,pj=this.vus_.carte.get(j.cle);if(!pj||pj.loin){c.va=0;return;}
       if(c.planC!==this.ici.cle){c.planC=this.ici.cle;c.plan=this.plan(pj);}
       const b=app3(M.P.rot[M.P.calage(j.a,pj.a)],col3(this.devant(j.j,0,.75,this.D.porteU+1.5),2));
-      if(c.c===pj&&dist(M.k,col3(c.P,2),b)*M.R<.35){c.va=0;if(!c.arrive){c.arrive=1;this.dis('chatF',5);this.ev('miaou');}}
-      else if(c.d<13||(c.d<20&&c.va>0)){this.marche(c,c.d<5?6.2:4.7,c.plan,dt,c.c===pj?b:null);}else{c.va=0;c.att=(c.att||0)+dt;if(c.att>7){c.att=0;this.dis('chatA',3);this.ev('miaou');}}
+      if(c.c===pj&&dist(M.k,col3(c.P,2),b)*M.R<.35){c.va=0;if(!c.arrive){c.arrive=1;this.dis('chatF',5);this.ev('miaou',{d:c.d,a:direction(M.k,this.P,col3(c.m||c.c.rel,2))});}}
+      else if(c.d<13||(c.d<20&&c.va>0)){this.marche(c,c.d<5?6.2:4.7,c.plan,dt,c.c===pj?b:null);}else{c.va=0;c.att=(c.att||0)+dt;if(c.att>7){c.att=0;this.dis('chatA',3);this.ev('miaou',{d:c.d,a:direction(M.k,this.P,col3(c.m||c.c.rel,2))});}}
       if(c.c){c.m=mul3(c.c.rel,c.P);c.d=this.loin(col3(c.m,2));}}}
   // direction à suivre vers le but, pour la flèche
   cap(){const b=this.but;if(!b||!b.pt)return null;if(this.passages&&this.reseau&&b.d>4){const x=this.prochain(b.cle||b.etre.a.cle);if(x&&x.n)return {a:direction(this.M.k,this.P,col3(x.c.rel,2)),d:Math.round((2*x.n)*this.M.a*this.M.R)};}return {a:direction(this.M.k,this.P,b.pt),d:b.d};}

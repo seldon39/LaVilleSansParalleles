@@ -3,6 +3,24 @@
 // là où le pâté n'a pas de fin, trois boucles de longueurs premières entre elles ne retombent jamais ensemble.
 // Les pas de l'homme sont placés dans l'espace ; leur force suit 1/S(d)², la loi de la géométrie du lieu.
 // ---------------------------------------------------------------------------------------------
+// Un miaulement : des cordes vocales (toutes les harmoniques d'une note qui monte puis retombe), une gueule qui s'ouvre et se referme
+// (« m-i-a-ou » : des résonances qui glissent), un peu de souffle et de tremblement. Durée et hauteur varient d'une fois à l'autre.
+// Réglé hors du jeu avec un réseau qui reconnaît les bruits (YAMNet) : il n'y entendait pas un chat dans l'ancienne version, il en reconnaît un dans celle-ci.
+function miaule(sr,al=Math.random){
+  const D=0.761*(.88+.26*al()),N=Math.ceil((D+.03)*sr),o=new Float32Array(N),h=650.0*(.92+.17*al()),PI2=2*Math.PI;
+  const lit=(K,u)=>{let i=1;while(i<K.length-1&&u>K[i][0])i++;const a=K[i-1],b=K[i],x=Math.max(0,Math.min(1,(u-a[0])/(b[0]-a[0]))),y=x*x*(3-2*x);return a.slice(1).map((v,j)=>v+(b[j+1]-v)*y);};
+  const NOTE=[[0,0.683],[0.16,0.928],[0.38,0.99],[0.62,0.96],[0.85,0.876],[1,0.551]],                      // hauteur
+    //        temps, F1, F2, F3, ouverture, force
+    BOUCHE=[[0,480,1500,3000,.05,0],[.07,520,1700,3100,.08,.22],[.17,800,2700,3900,.45,.62],[.36,1350,2750,4100,1,1],[.58,1300,2250,3900,.9,.92],[.80,900,1450,3500,.4,.5],[1,600,1100,3200,.12,0]];
+  const M=Math.floor(Math.min(9500,sr*.45)/(h*.6)),ph=new Float64Array(M+1),am=new Float32Array(M+1),ci=new Float32Array(M+1);let j1=0,j2=0,s1=0,s2=0,b1=0,b2=0,F=null,f0=0,force=0,ouv=0;const pas=64,fv=6+2*al(),pv=al()*PI2;
+  for(let n=0;n<N;n++){const t=n/sr,u=Math.min(1,t/D);
+    if(n%pas===0){j1+=(al()-.5)*.5-j1*.12;j2+=(al()-.5)*.9-j2*.35;const v=u>.3?Math.min(1,(u-.3)*3):0;f0=h*lit(NOTE,u)[0]*(1+0.024*j1+0.008*v*Math.sin(PI2*fv*t+pv));
+      F=lit(BOUCHE,u);ouv=F[3];force=F[4]*(1+0.205*j2);const fc=1009.404+3341.15*ouv,L=[[F[0]*1.3,(130+90*ouv)*0.6,1],[F[1]*1.181,220*0.6,0.971],[F[2],380*0.6,0.162],[5600,700,.16],[7600,1000,.08]];
+      for(let k=1;k<=M;k++){const f=k*f0;if(f>9500||f>sr*.46){ci[k]=0;continue;}let e=0.005;for(const [c,b,g] of L){const x=(f-c)/b;e+=g/Math.sqrt(1+x*x);}const r=f/fc;ci[k]=e*Math.pow(k,-0.319)/(1+r*r*r);}}
+    let s=0;for(let k=1;k<=M;k++){am[k]+=(ci[k]-am[k])*.02;const p=ph[k]+=PI2*k*f0/sr;if(am[k]>1e-4)s+=am[k]*Math.sin(p+k*k*0.07);if(p>1e4)ph[k]-=PI2*1591;}
+    const br=al()*2-1,w=PI2*F[1]/sr;s1+=w*(br-s2-s1*.55);s2+=w*s1;const rau=1-0.02*Math.max(0,u-.72)*3.5*(.5+.5*Math.sin(ph[1]/2));        // la voix se casse un peu à la fin
+    o[n]=(s*rau+s1*0.321*(.4+u))*force;}
+  let m=0;for(const v of o)m=Math.max(m,Math.abs(v));const fi=Math.floor(.012*sr);for(let i=0;i<N;i++){o[i]/=m;if(i<fi)o[i]*=i/fi;if(N-i<fi*2)o[i]*=(N-i)/(fi*2);}return o;}
 class Son{
   constructor(){this.ac=null;this.vol=.8;this.mus=.7;this.mode=null;this.temps=0;this.peur=0;this.efface=0;}
   // En arrière-plan, le moteur de son est fermé (sinon le vent et la pluie continuent sans le jeu). Au retour, il est rouvert ;
@@ -72,7 +90,7 @@ class Son{
     else if(e==='coin'){this.note(81,t,1.2,.14,'cloche',s);this.note(86,t+.12,1.2,.1,'cloche',s);}
     else if(e==='lampe'){this.bruit(t,.35,.14,700,.8,s,'bandpass',2600);[69,76,81].forEach((n,i)=>this.note(n,t+.1+i*.06,1.1,.09,'vibra',s));}
     else if(e==='porte'){this.bruit(t,.7,.16,260,6,s,'bandpass',420);this.bruit(t+.75,.16,.4,120,1);}
-    else if(e==='miaou'){const a=this.ac,o=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain();o.type='sawtooth';o.frequency.setValueAtTime(520,t);o.frequency.linearRampToValueAtTime(760,t+.16);o.frequency.linearRampToValueAtTime(430,t+.5);f.type='bandpass';f.Q.value=5;f.frequency.setValueAtTime(900,t);f.frequency.linearRampToValueAtTime(1700,t+.2);f.frequency.linearRampToValueAtTime(700,t+.5);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.12,t+.06);g.gain.linearRampToValueAtTime(0,t+.52);o.connect(f);f.connect(g);g.connect(s);g.connect(this.rev);o.start(t);o.stop(t+.6);}
+    else if(e==='miaou'){const l=this.chats||(this.chats=[]);if(l.length<4)l.push(miaule(24000));const x=l.length<4?l[l.length-1]:l[Math.random()*4|0],b=this.ac.createBuffer(1,x.length,24000),s=this.ac.createBufferSource(),q=this.ac.createGain(),g=this.place(M.k,M.R,Math.min(9,d?.d??3),d?.a??0,1,9);b.getChannelData(0).set(x);s.buffer=b;s.playbackRate.value=.96+.08*Math.random();q.gain.value=.5;s.connect(q);q.connect(g);s.start(t);}   // il vient d'où se trouve le chat
     else if(e==='vu'){this.note(51,t,1.4,.09,'nappe',s);this.note(57,t,1.4,.09,'nappe',s);this.note(63,t,1.6,.08,'nappe',s);this.bruit(t,.9,.12,400,2,this.rev,'bandpass',1800);}
     else if(e==='entendu'){this.note(45,t,1.1,.13,'nappe',s);this.note(46,t+.05,1.1,.09,'nappe',s);this.bruit(t,.5,.07,240,3,this.rev);}                                    // il a tourné la tête : un frottement sourd
     else if(e==='perdu'){[57,52,45].forEach((n,i)=>this.note(n,t+i*.34,1.9,.05,'nappe',s));this.bruit(t+.2,1.6,.05,900,.7,this.rev,'bandpass',220);}                       // il renonce : trois notes qui descendent, un souffle
