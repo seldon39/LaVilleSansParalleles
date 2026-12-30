@@ -33,6 +33,7 @@ vec3 lampe(vec4 p,vec4 n,vec4 L,vec3 c,float portee,float qm){vec4 D=L-p;float q
 const vec3 FL[6]=vec3[6](vec3(.40,.42,.60),vec3(.50,.52,.72),vec3(.62,.58,.68),vec3(.86,.72,.66),vec3(1.12,.90,.70),vec3(1.38,1.08,.76));
 const vec3 FE[8]=vec3[8](vec3(.478,.227,.110),vec3(.722,.416,.149),vec3(.851,.541,.188),vec3(.941,.659,.243),vec3(1.,.761,.345),vec3(1.,.839,.486),vec3(1.,.910,.659),vec3(1.,.965,.847));   // fenêtres allumées
 const vec3 CY[5]=vec3[5](vec3(.031,.122,.298),vec3(.067,.227,.471),vec3(.165,.384,.643),vec3(.475,.655,.831),vec3(.827,.894,.949));   // l'encre bleue
+const vec3 TJ[7]=vec3[7](vec3(.60,.585,.58),vec3(.68,.665,.65),vec3(.77,.755,.73),vec3(.87,.85,.81),vec3(1.,.96,.88),vec3(1.17,1.08,.90),vec3(1.42,1.19,.74));   // couloirs : de la pénombre au pied du plafonnier
 float bay4(vec2 q){ivec2 p=ivec2(q)&3;int m[16]=int[16](0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5);return (float(m[p.y*4+p.x])+.5)/16.-.5;}
 float pres(vec4 p,vec4 L,float portee,float qm){vec4 D=L-p;float q=max(1e-9,dot(D.xyz,D.xyz)+uK*D.w*D.w);if(q>=qm)return 0.;float x=sqrt(q)*.5,m=(uK<0.?2.*asinh(x):uK>0.?2.*asin(min(1.,x)):2.*x)*uR/portee;return m>=1.?0.:(1.-m*m)*(1.-m*m);}
 void main(){
@@ -62,10 +63,11 @@ void main(){
  float hl=vL.x;float e=hl*(.94+.06*sin(uT*7.+vT.w*50.)*sin(uT*3.1+vT.w*20.));
  if(e>0.&&uCon<.5)for(int i=0;i<3;i++){if(i>=uNA)break;L+=lampe(p,n,vLp[i],uLampe*uFo*e,vL.z,uQp);}
  for(int i=0;i<6;i++){if(i>=uNL)break;L+=lampe(p,n,uLP[i],uLC[i].rgb,uLC[i].w,uLQ[i]);}
- {float q=d/uMain.w;if(q<1.)L+=uMain.rgb*mix(1.,.12,uCon)*(1.-q*q)*(1.-q*q)*(.35+.65*max(0.,-dot(n.xyz,normalize(p.xyz))));}
- bool vieux=uJau>.5&&kind==${K_PORTE};if(uJau>.5&&!vieux){float s=pres(p,vLp[0],vL.z,uQp);vec2 z=vUV*vec2(128.,l>=100?128.:160.);float lo_=1.-smoothstep(.5,1.3,d/uR),pl=bruit(vUV*vec2(3.1,2.3)+3.)*.65+bruit(vUV*vec2(8.,6.)+11.)*.35,gr=(ha(floor(z))-.5)*.85+(ha(floor(z*vec2(.5,.5))+7.)-.5)*.35,t=1.1+s*1.5+(pl-.5)*2.6*lo_+gr*lo_;int nt=int(clamp(t,0.,3.));   // le grain moucheté : quatre tons posés touche par touche, plus clairs près du néon ; il est peint sur les murs, il ne glisse pas quand on marche
-  vec3 ton=l>=100?(nt==0?vec3(.89,.88,.86):nt==1?vec3(.945,.94,.93):nt==2?vec3(1.):vec3(1.06,1.05,1.03)):(nt==0?vec3(.90,.855,.79):nt==1?vec3(.95,.93,.90):nt==2?vec3(1.):vec3(1.06,1.05,1.01));if(kind!=${K_UNI}&&l<100)ton=vec3(1.);
-  vec3 lo=L-am*(.72+.28*n.y);L=ton*(.28+.72*min(1.,e))*1.02+max(vec3(0.),lo-uLampe*uFo*e*s*2.)*.12;if(kind==${K_UNI}&&l<100)L*=vT.rgb;}   // les couloirs de la console : une lumière à plat, qui tombe d'un coup quand le néon lâche
+ {float q=d/uMain.w;if(q<1.)L+=uMain.rgb*(uJau>.5&&kind!=${K_PORTE}?.4:mix(1.,.12,uCon))*(1.-q*q)*(1.-q*q)*(.35+.65*max(0.,-dot(n.xyz,normalize(p.xyz))));}
+ bool vieux=uJau>.5&&kind==${K_PORTE};if(uJau>.5&&!vieux){   // les couloirs : une pénombre permanente et une nappe chaude sous chaque plafonnier ; quand il lâche, seule la nappe s'éteint. Sept tons, posés par touches (grain peint sur les murs, il ne glisse pas quand on marche)
+  float lu=max(0.,dot(L-am*(.72+.28*n.y),vec3(.3,.45,.25))),lo=1.-smoothstep(.5,1.3,d/uR);vec2 z=vUV*vec2(128.,l>=100?128.:160.);
+  float t=1.3+5.6*(1.-exp(-(l>=100?2.7:2.6)*lu))+(bruit(vUV*vec2(3.1,2.3)+3.)*.65+bruit(vUV*vec2(8.,6.)+11.)*.35-.5)*1.7*lo+((ha(floor(z))-.5)*.85+(ha(floor(z*.5)+7.)-.5)*.35)*lo;
+  L=(kind==${K_UNI}||l>=100?TJ[int(clamp(t,0.,6.))]:vec3(kind==${K_ENSEIGNE}?1.08:.72+.5*(1.-exp(-lu))));if(kind==${K_UNI}&&l<100)L*=vT.rgb;}
  if(uCon>.5&&!encre){float s=0.;if(e>0.)for(int i=0;i<3;i++)s=max(s,pres(p,vLp[i],vL.z,uQp));s*=e*(uStyle>1.5?.5:1.);float tr=bay4(gl_FragCoord.xy/uBloc)*.7;
   if(sol){float q=floor((.2+.8*s)*15.+.5+tr)/15.;L=L*.22+(.38+.5*q)*uTeinte+vec3(1.,.765,.416)*max(0.,q-.2)*(l<100?.75:1.75);}
   else{float q=step(0.,dot(n.xyz,vec3(.35,.3,.3)))+4.4*s;int i=int(clamp(floor(q+.5+tr),0.,5.));L=L*.22+FL[i]*mix(uTeinte,vec3(1.),float(i)/5.);}}
@@ -90,7 +92,7 @@ void main(){
  if(encre&&uStyle>1.5){float g=dot(c,vec3(.3,.5,.2));c=vT.x>1.5?mix(vec3(.45,.05,.08),vec3(1.,.42,.36),g*1.5):mix(vec3(.04,.10,.36),vec3(.93,.97,1.),smoothstep(.04,.62,g));}
  float b2=1.-exp(-pow(d/uPortee*2.1,1.35));if(uStyle>1.5||uPortee>300.)b2*=.42;if(kind==${K_FACADE})b2*=mix(.62,.95,uDel);
  if(uCon>.5){b2=clamp(1.-exp(-.95*d/uR)*1.02,0.,.93)*(uK>0.?(uStyle>1.5?.8:.5):1.);b2=floor(b2*24.+.5)/24.;if(glow>.12)b2*=mix(.45,1.,smoothstep(2.1,3.1,d/uR));if(uPortee>300.&&uK<=0.)b2*=.4;}
- if(uJau>.5){float bj=floor(clamp(1.-exp(-.95*d/uR)*1.02,0.,.93)*24.+.5)/24.;b2=vieux?max(b2,bj*smoothstep(.45,1.1,d/uR)):bj;}   // de loin, le bois se fond dans la même brume que le papier
+ if(uJau>.5){float bj=floor(clamp(1.-exp(-.82*d/uR)*1.02,0.,.93)*24.+.5)/24.;if(glow>.3)bj*=.45;b2=vieux?max(b2,bj*smoothstep(.45,1.1,d/uR)):bj;}   // de loin, le bois se fond dans la même brume que le papier
  vec3 br=uStyle>1.5&&uCon>.5?vec3(.177,.194,.38):uBrume;if(glow>.3&&uCon<.5)b2*=.75;
  if(uStyle>1.5&&!encre&&uCon<.5){float g=dot(c,vec3(.32,.5,.18));c=mix(vec3(.05,.13,.42),vec3(.80,.90,1.),smoothstep(.06,.85,g));}
  c=mix(c,br,b2);glow*=1.-b2;
@@ -231,7 +233,7 @@ class Rendu{
     gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(this.vide);const fl=this.Pf;gl.useProgram(fl.p);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(fl.u.uS,0);const q=(src,dst,dx,dy,m)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,dst.f);gl.viewport(0,0,dst.w,dst.h);gl.bindTexture(gl.TEXTURE_2D,src.t);gl.uniform2f(fl.u.uD,dx,dy);gl.uniform1f(fl.u.uM,m);gl.drawArrays(gl.TRIANGLES,0,3);};
     q(this.fb[0],this.fb[2],1/w,1/h,0);q(this.fb[2],this.fb[3],1/this.fb[2].w,0,1);q(this.fb[3],this.fb[2],0,1/this.fb[2].h,1);
     const z=this.Pz;gl.useProgram(z.p);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,w,h);[[this.fb[0].t,'uS'],[this.fb[2].t,'uG'],[this.fb[0].z,'uZ']].forEach(([t,n],i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);gl.uniform1i(z.u[n],i);});gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_3D,this.lut[M.rampe]);gl.uniform1i(z.u.uL,3);
-    gl.uniform2f(z.u.uD,1/w,1/h);gl.uniform1f(z.u.uPal,S.palette?1:0);{const e=st==='envers'||M.encre,f=e||con||jau?0:st==='couloirs'?.55:1,b=M.brume;gl.uniform1f(z.u.uCon,con||jau);gl.uniform1f(z.u.uQ,con||jau||PL?1:0);gl.uniform4f(z.u.uFroid,b[0]/255*.2,b[1]/255*.2,b[2]/255*.2,f);}gl.uniform1f(z.u.uT,S.t%100);gl.uniform1f(z.u.uPeur,S.peur||0);gl.uniform1f(z.u.uFondu,S.fondu||0);gl.uniform3fv(z.u.uHalo,S.halo||[0,0,0]);gl.uniform3fv(z.u.uFc,(S.fonduC||[6,8,20]).map(v=>v/255));gl.uniform1f(z.u.uStyle,st==='envers'||M.encre?2:0);gl.uniform1f(z.u.uGr,S.palette?0:.02);gl.uniform1f(z.u.uBlanc,S.blanc||0);gl.uniform1f(z.u.uPaup,S.paup||0);gl.drawArrays(gl.TRIANGLES,0,3);gl.bindVertexArray(null);
+    gl.uniform2f(z.u.uD,1/w,1/h);gl.uniform1f(z.u.uPal,S.palette?1:0);{const e=st==='envers'||M.encre,f=e||con||jau?0:st==='couloirs'?.55:1,b=M.brume;gl.uniform1f(z.u.uCon,jau?.3:con);gl.uniform1f(z.u.uQ,con||jau||PL?1:0);gl.uniform4f(z.u.uFroid,b[0]/255*.2,b[1]/255*.2,b[2]/255*.2,f);}gl.uniform1f(z.u.uT,S.t%100);gl.uniform1f(z.u.uPeur,S.peur||0);gl.uniform1f(z.u.uFondu,S.fondu||0);gl.uniform3fv(z.u.uHalo,S.halo||[0,0,0]);gl.uniform3fv(z.u.uFc,(S.fonduC||[6,8,20]).map(v=>v/255));gl.uniform1f(z.u.uStyle,st==='envers'||M.encre?2:0);gl.uniform1f(z.u.uGr,S.palette?0:.02);gl.uniform1f(z.u.uBlanc,S.blanc||0);gl.uniform1f(z.u.uPaup,S.paup||0);gl.drawArrays(gl.TRIANGLES,0,3);gl.bindVertexArray(null);
     for(const o of dyn)if(!o.garde){this.libre.push(o.g);o.g=null;}
   }
   reserve(o){const gl=this.gl;this.libre=this.libre||[];const v=o.maille.donnees(),l=this.libre.pop()||this.tampon(new Float32Array(12),0,true);gl.bindBuffer(gl.ARRAY_BUFFER,l.b);gl.bufferData(gl.ARRAY_BUFFER,v,gl.DYNAMIC_DRAW);l.n=o.maille.n;return l;}
