@@ -99,7 +99,10 @@ class UI{
       const ci=e.target,T_=this.tc,est=a=>T_[a].includes(e.code);if(ci.matches&&(ci.matches('select,textarea')||ci.matches('input')&&/^(Arrow|Home|End|Page)/.test(e.code))&&e.code!=='Escape')return;const liee=Object.keys(T_).some(est);if((e.ctrlKey||e.metaKey||e.altKey)&&!(liee&&/^(Control|Alt)/.test(e.code)))return;if(this.etat==='jeu'&&(liee||/^(Tab|Space|Arrow|Page|Quote|Slash|Backspace)/.test(e.code)&&!(e.target.matches&&e.target.matches('button,input,a'))))e.preventDefault();if(e.repeat)return;this.manette(null);this.son.allume();K[e.code]=1;this.tact=false;document.body.classList.remove('tactile');
       if(e.code==='Escape'||(est('menu')&&(this.etat==='jeu'||this.etat==='pause'&&e.code!=='Tab'))){if(this.etat==='jeu')this.pause();else if(this.etat==='pause'&&performance.now()-this.tp>400)this.reprend();}
       if(this.etat!=='jeu')return;if(est('agir'))this.E.action=1;if(est('carte'))this.carteAppui(1);if(est('outil'))this.agirOutil();if(est('cours')&&this.J.i==='libre')this.bascule();});
-    addEventListener('keyup',e=>{K[e.code]=0;});addEventListener('blur',()=>{for(const k in K)K[k]=0;});document.addEventListener('visibilitychange',()=>{if(document.hidden&&this.etat==='jeu'&&this.J.i!=='libre')this.pause();});
+    addEventListener('keyup',e=>{K[e.code]=0;});addEventListener('blur',()=>{for(const k in K)K[k]=0;});document.addEventListener('visibilitychange',()=>{if(document.hidden){this.son.endort();if(this.etat==='jeu'&&this.J.i!=='libre')this.pause();}else this.son.reveille();});
+    addEventListener('pagehide',()=>this.son.endort());addEventListener('pageshow',()=>this.son.reveille());
+    // le navigateur n'autorise le son que dans un vrai geste : la fin d'un appui en est un, pas son début
+    addEventListener('touchend',()=>this.son.geste(1),true);for(const n of ['mousedown','keydown'])addEventListener(n,()=>this.son.geste(0),true);
     // souris : capture si possible, sinon glisser
     // dans l'aventure, un clic capture la souris ; clic droit, Tab ou Échap la rendent et ouvrent le menu.
     // dans l'exploration, la souris reste libre : on regarde en glissant, et le panneau est toujours accessible.

@@ -5,14 +5,21 @@
 // ---------------------------------------------------------------------------------------------
 class Son{
   constructor(){this.ac=null;this.vol=.8;this.mus=.7;this.mode=null;this.temps=0;this.peur=0;this.efface=0;}
-  allume(){if(this.ac){if(this.ac.state==='suspended')this.ac.resume();return;}
+  // En arrière-plan, le moteur de son est fermé (sinon le vent et la pluie continuent sans le jeu). Au retour, il est rouvert ;
+  // sur iPhone un contexte interrompu ne se relance pas toujours, ou se dit en marche sans rien émettre : le premier appui en ouvre donc un neuf.
+  endort(){if(!this.ac)return;const a=this.ac;this.ac=this.gz=null;this.coeur=0;this.peur=0;this.efface=0;this.dort=1;try{a.close().catch(()=>{});}catch(e){}}
+  reveille(){if(!this.dort||document.hidden)return;this.dort=0;this.allume();this.horsGeste=1;}
+  geste(doigt){if(document.hidden||!this.ac)return;if(this.horsGeste&&(doigt||this.ac.state!=='running')){this.endort();this.allume();}this.horsGeste=0;this.allume();}
+  allume(){if(document.hidden)return;if(this.ac){if(this.ac.state==='running'){this.relance=0;return;}const t=performance.now();if(!this.relance)this.relance=t;
+      if(t-this.relance<600){this.ac.resume().catch(()=>{});return;}this.endort();}                        // toujours muet malgré la relance : on repart d'un moteur neuf
+    this.dort=0;this.relance=0;
     try{const A=window.AudioContext||window.webkitAudioContext;const a=this.ac=new A();const cp=a.createDynamicsCompressor();cp.threshold.value=-16;cp.ratio.value=5;this.sortie=a.createGain();this.sortie.gain.value=this.vol;this.sortie.connect(cp);cp.connect(a.destination);
       const n=a.sampleRate*2.6|0,b=a.createBuffer(2,n,a.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2);}const cv=a.createConvolver();cv.buffer=b;this.rev=a.createGain();this.rev.gain.value=.5;this.rev.connect(cv);cv.connect(this.sortie);
       this.gm=a.createGain();this.gm.gain.value=this.mus;this.gm.connect(this.sortie);this.gmr=a.createGain();this.gmr.gain.value=.55;this.gm.connect(this.gmr);this.gmr.connect(this.rev);
       const m=a.sampleRate*2,w=a.createBuffer(1,m,a.sampleRate),d=w.getChannelData(0);for(let i=0;i<m;i++)d[i]=Math.random()*2-1;this.blanc=w;
       const s=a.createBufferSource();s.buffer=w;s.loop=true;this.vf=a.createBiquadFilter();this.vf.type='bandpass';this.vf.frequency.value=320;this.vf.Q.value=.7;this.vg=a.createGain();this.vg.gain.value=0;s.connect(this.vf);this.vf.connect(this.vg);this.vg.connect(this.sortie);s.start();
       this.ng=a.createGain();this.ng.gain.value=0;const nf=a.createBiquadFilter();nf.type='lowpass';nf.frequency.value=900;for(const [f,g] of [[100,.5],[200,.25],[50,.3]]){const o=a.createOscillator();o.type='sawtooth';o.frequency.value=f;const q=a.createGain();q.gain.value=g;o.connect(q);q.connect(nf);o.start();}nf.connect(this.ng);this.ng.connect(this.sortie);
-      this.prochain=a.currentTime+.2;this.i=0;}catch(e){this.ac=null;}}
+      this.prochain=a.currentTime+.2;this.i=this.i||0;if(a.state!=='running')a.resume().catch(()=>{});if(this.ou)this.ambiance();}catch(e){this.ac=null;}}
   regle(v,m){this.vol=v;this.mus=m;if(this.ac){this.sortie.gain.value=v;this.gm.gain.value=m;}}
   note(m,t,d,v,type,out){const a=this.ac,f=440*Math.pow(2,(m-69)/12),g=a.createGain();g.connect(out||this.gm);
     if(type==='vibra'){const o=a.createOscillator(),h=a.createOscillator(),k=a.createGain();o.frequency.value=f;h.frequency.value=f*4;k.gain.value=.16;o.connect(g);h.connect(k);k.connect(g);k.gain.setValueAtTime(.2,t);k.gain.exponentialRampToValueAtTime(.001,t+.3);for(const x of [o,h]){x.start(t);x.stop(t+d+.1);}}
@@ -36,7 +43,8 @@ class Son{
     if(b===(n>>1)||b===(n>>1)+1)this.note(ac[b-(n>>1)+1],t,.8,.07,'vibra');
     const v=mel[(IDX[b]+(n===5?tr:0))%5];if(v&&pe<.55&&(tr%3!==2||!(b&1)))this.note(v+(tr%4===3?12:0),t,1.5,.15,env?'cloche':'vibra');
     if(tr%2&&b===n-1)this.note(ac[2]+12,t,1,.05,'cloche');}
-  lieu(M,nom){this.mode=M.mus===Infinity?0:M.mus;this.miroir=nom==='envers';this.i=0;if(!this.ac)return;const t=this.ac.currentTime,c=this.cour=M.style==='couloirs';this.ng.gain.linearRampToValueAtTime(c?.035:0,t+1);this.vg.gain.linearRampToValueAtTime(c?0:M.pluie?.09:.035,t+1);this.vf.frequency.linearRampToValueAtTime(M.pluie?2600:M.neige?700:320,t+1);this.vf.Q.value=M.pluie?.3:.7;}
+  lieu(M,nom){this.mode=M.mus===Infinity?0:M.mus;this.miroir=nom==='envers';this.i=0;this.cour=M.style==='couloirs';this.ou=M;if(this.ac)this.ambiance();}
+  ambiance(){const M=this.ou,c=this.cour,t=this.ac.currentTime;for(const p of [this.ng.gain,this.vg.gain,this.vf.frequency])p.setValueAtTime(p.value,t);this.ng.gain.linearRampToValueAtTime(c?.035:0,t+1);this.vg.gain.linearRampToValueAtTime(c?0:M.pluie?.09:.035,t+1);this.vf.frequency.linearRampToValueAtTime(M.pluie?2600:M.neige?700:320,t+1);this.vf.Q.value=M.pluie?.3:.7;}
   // Deux oreilles : la plus éloignée reçoit moins fort, un peu plus tard et plus sourd ; dans le dos, tout s'assourdit.
   // regle(az,e,T) oriente la source (e : de 0, au-dessus de soi, à 1), en glissant sur T secondes si T est donné.
   oreilles(){const a=this.ac,g=a.createGain(),lp=()=>{const b=a.createBiquadFilter();b.type='lowpass';b.Q.value=.5;return b;},dos=lp(),mg=a.createChannelMerger(2),O=[0,1].map(o=>{const f=lp(),r=a.createDelay(.01),q=a.createGain();dos.connect(f);f.connect(r);r.connect(q);q.connect(mg,0,o);return {f,r,q};});g.connect(dos);
