@@ -29,7 +29,7 @@ function scene(J,R,opt){
   if(J.homme&&J.homme.c){const h=J.homme;perso(h,h.rouge?'facteur':h.valise?'valise':'homme',h.m);S.feux.push({p:col3(h.m,2),h:2.2,c:[.5,.46,.36],r:5});if(h.et==='suit')S.peur=Math.max(0,1-h.d/30);else S.peur=Math.max(0,.35-h.d/50);
     // une lueur rouge du côté d'où il vient, qui bat à chacun de ses pas (les LED de la console) : toujours dans les couloirs, en ville quand il te cherche
     if((C||h.et!=='erre')&&!(h.att>0)&&!h.vient&&!h.offert){const a=direction(k,J.P,col3(h.m,2)),x=Math.max(0,1-h.d/25),b=h.et==='fixe'?1:h.et==='ecoute'&&h.t>0?.55:Math.exp(-(J.t-(h.tp??-9))*4.5);S.halo=[Math.sin(a),Math.cos(a),Math.min(1,1.3*Math.pow(x,1.15))*(.38+.62*b)*(h.et==='erre'?.75:1)*(Math.abs(a)<.5&&J.voit(h,30)?.6:1)];}}
-  if(J.guide&&J.guide.c){const g=J.guide;if(g.genre==='double'&&g.d<4.5)img(g.m,'facteur_tend',0);else perso(g,'facteur',g.m);}
+  if(J.guide&&J.guide.c){const g=J.guide;if(g.genre==='double'&&g.d<4.5)img(g.m,'facteur_tend',0);else perso(g,g.genre==='passeur'?'voyageur':'facteur',g.m);}
   if(J.attend&&J.attend.c)img(J.attend.m,'homme_face',0);
   // le double marche devant soi, de dos, du même pas ; quand on s'arrête assez longtemps, il se retourne : de profil, puis de face
   if(J.double&&J.double.et!=='vient'&&J.double.m){const D=J.double,t=D.et==='tourne'?D.t:9;img(D.m,t>1.25?'facteur_dos':t>1.05?'facteur_profil':'facteur_face',D.et==='miroir'&&J.va>.2?Math.floor(J.mv/Math.PI*4)&7:0);}
@@ -45,7 +45,7 @@ function scene(J,R,opt){
   for(const b of J.buts||[]){const m=J.rel(b.etre||b);if(!m||b.etre)continue;const c=J.vus_.carte.get(b.cle);
     if(b.genre==='jaune'||b.genre==='passage'){S.poses.push({lot:'jaune',m:mul3(m,M.P.rot[b.j]),on:1});S.feux.push({p:app3(m,b.p),h:2.6,c:[1.2,.9,.25],r:9});}
     else if(b.genre==='table'||b.genre==='metro'){}
-    else if(b.genre!=='poste'&&b.genre!=='verte'&&b.genre!=='lampe'&&c){const p=app3(m,b.p);img(repere(k,p),b.genre==='page'?'page':'lettre',Math.floor(J.t*7)&7,{y:1.2+Math.sin(J.t*2.2)*.07,pied:0});S.feux.push({p,h:1.4,c:[.6,.5,.3],r:5});}
+    else if(b.genre!=='poste'&&b.genre!=='verte'&&b.genre!=='lampe'&&b.genre!=='passeur'&&c){const p=app3(m,b.p);img(repere(k,p),b.genre==='page'?'page':'lettre',Math.floor(J.t*7)&7,{y:1.2+Math.sin(J.t*2.2)*.07,pied:0});S.feux.push({p,h:1.4,c:[.6,.5,.3],r:5});}
     if(b.genre==='verte'&&!Q)S.feux.push({p:app3(m,b.p),h:2.2,c:[.25,1,.5],r:6});}
   if(J.table&&C){const m=J.rel(J.table);if(m){S.poses.push({lot:'table',m,on:1});img(repere(k,col3(m,2)),'lettre',J.posee?0:Math.floor(J.t*7)&7,{y:J.posee?.98:1.3+Math.sin(J.t*2.2)*.06,pied:0,e:J.posee?.009:.0125});S.feux.push({p:col3(m,2),h:1.5,c:[.7,.52,.3],r:5});}}
   if(J.jaune&&J.o&&J.etape>0&&!C){const m=J.rel(J.jaune);if(m)S.poses.push({lot:'jaune',m:mul3(m,M.P.rot[J.jaune.j]),on:1});}
