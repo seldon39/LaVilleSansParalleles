@@ -4,7 +4,7 @@
 
 ![Écran titre](images/titre.png)
 
-Un jeu à la première personne dans des villes où la géométrie n'est plus celle de l'école. Tu es facteur, la nuit. Tourne quatre fois à droite : tu n'es pas revenu au départ. Et quelqu'un d'autre marche dans ces rues, avec une enveloppe à la place du visage. Il attend une lettre.
+Un jeu à la première personne dans des villes où la géométrie n'est plus celle de l'école. Vous êtes facteur, la nuit. Tournez quatre fois à droite : vous n'êtes pas revenu au départ. Et quelqu'un d'autre marche dans ces rues, avec une enveloppe à la place du visage. Il attend une lettre.
 
 **Jouer dans un navigateur : <https://seldon39.github.io/LaVilleSansParalleles/>**
 Ou télécharger [`index.html`](index.html) et l'ouvrir : tout tient dans ce seul fichier, sans connexion.

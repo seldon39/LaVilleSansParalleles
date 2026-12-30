@@ -18,13 +18,15 @@ class Im:
         for im,c in s.pose(col):
             for (x0,y0),(x1,y1) in zip(pts,pts[1:]):
                 A,B=(s.q(x0),s.q(y0)),(s.q(x1),s.q(y1));cv2.line(im,A,B,c,max(1,s.q(l)));r=max(1,s.q(l)//2);cv2.circle(im,A,r,c,-1);cv2.circle(im,B,r,c,-1)
-    def fin(s,bord=None):
+    def fin(s,bord=None,halo=None):
         R=lambda x:x.reshape(s.h,Z,s.w,Z)
         a=R(s.a.astype(float)).mean((1,3));m=(s.a>0);c=(s.c.astype(float)*m[...,None]).reshape(s.h,Z,s.w,Z,3).sum((1,3))/np.maximum(1,R(m).sum((1,3)))[...,None]
         P=np.array([hx(v) for v in sorted(s.pal)],float);d=((c[:,:,None]-P[None,None])**2*np.array([1.,1.2,.6])).sum(-1);o=np.zeros((s.h,s.w,4),np.uint8);o[...,:3]=P[d.argmin(-1)];on=a>=118;g=R(s.g.astype(float)).mean((1,3))>140
         o[...,3]=np.where(on,np.where(g,200,255),0)
         if bord is not None: # liseré d'un pixel, clair en haut à gauche : la silhouette se lit dans le noir
             v=np.pad(on,1);h=on&(~v[1:-1,:-2]|~v[:-2,1:-1])&~g;o[h,:3]=(o[h,:3]*.45+np.array(hx(bord))*.55).astype(np.uint8)
+        if halo is not None: # liseré lumineux tout autour : une bête noire reste visible sur un pavé noir
+            v=np.pad(on,1);h=~on&(v[1:-1,:-2]|v[1:-1,2:]|v[:-2,1:-1]|v[2:,1:-1]);o[h,:3]=hx(halo);o[h,3]=200
         return o
 N,N1,N2,N3,N4=0x0b0c16,0x151827,0x222842,0x333c5e,0x465180
 E0,E1,E2,E3=0xf4ecd2,0xe2d8b8,0xc4b890,0x8a8068
@@ -137,7 +139,7 @@ def facteur(f,vue,tend=0):
     m.poly([(X-5.6,7.6-b),(X+5.6,7.6-b),(X+6.4,3-b),(X,2-b),(X-6.4,3-b)],B1);m.poly([(X-6.4,3-b),(X-3,2.4-b),(X-3.4,7.4-b),(X-5.6,7.6-b)],B2);m.poly([(X-5.6,7.8-b),(X+5.6,7.8-b),(X+5.7,5.8-b),(X-5.7,5.8-b)],B0);m.trait([(X-5.4,6-b),(X+5.4,6-b)],.3,OR)
     if not dos:m.poly([(X-5.8,9-b),(X+5.8,9-b),(X+5.2,7.2-b),(X-5.2,7.2-b)],0x141a30);m.trait([(X-4.6,7.8-b),(X+4.4,7.8-b)],.35,B3);m.ell(X,4.6-b,1.3,1.5,OR);m.ell(X-.2,4.4-b,.6,.8,0xfff0b0)
     return m.fin(B3)
-C0,C1,C2,C3=0x1c1a28,0x383348,0x565070,0x8a82a8
+C0,C1,C2,C3=0x07060c,0x100e18,0x1e1b2c,0x55507a
 def chat(f,vue):
     m=Im(28,22);ph=f/8*2*math.pi;s=math.sin(ph)
     if vue=='profil':
@@ -149,14 +151,14 @@ def chat(f,vue):
         m.lum=1;m.ell(20.4,8,.95,1.05,0xffd84a);m.ell(23.3,8,.85,1.0,0xffd84a);m.lum=0;m.ell(20.6,8.1,.32,.85,C0);m.ell(23.4,8.1,.3,.8,C0);m.ell(22.2,9.7,.55,.4,0xd88a90)
         for y in(9.8,10.6):m.trait([(23.6,y),(26.4,y-.5)],.2,C3)
         m.poly([(18,11),(24,11.2),(23.6,12.6),(18.2,12.6)],0xd83a30);m.ell(21.2,13.1,.95,.95,0xffe08a)
-        return m.fin(0xa49cc8)
+        return m.fin(None,0xe4e6ff)
     X=14
     if vue=='dos':
         for sg in(-1,1):
             g=s*sg;m.trait([(X+sg*2.4,14),(X+sg*2.6,19.8-max(0,g)*1.6)],1.9,C1 if sg<0 else C0);m.ell(X+sg*2.6,20.4-max(0,g)*1.6,1.2,.7,C2)
         m.ell(X,8.4,3.4,3,C1);m.poly([(X-3.2,7),(X-3,2.8),(X-.4,5.6)],C1);m.poly([(X+3.2,7),(X+3,2.8),(X+.4,5.6)],C0)
         m.ell(X,13,4.4,5,C1);m.ell(X-1.2,12,2.6,3.8,C2);m.trait([(X-3,9.8),(X+3,9.8)],.7,0xd83a30);m.trait([(X,14),(X+1.2+s*.8,9),(X+.4+s*2.4,4),(X+2.2+s*3,1.4)],1.5,C2);m.trait([(X-.4,13.6),(X+.8+s*.8,9)],.4,C3)
-        return m.fin(0xa49cc8)
+        return m.fin(None,0xe4e6ff)
     if vue=='assis':
         q=math.sin(ph)*1.4;m.trait([(X+4,19.4),(X+8,18.6+q*.2),(X+9.6+q*.4,15.4),(X+8.4+q,13)],1.5,C1)
         m.ell(X,16,4.8,5,C1);m.ell(X-1.6,15,2.2,3.6,C2);m.trait([(X-1.6,14),(X-1.7,20)],1.8,C2);m.trait([(X+1.6,14),(X+1.7,20)],1.8,C1);m.ell(X-1.8,20.6,1.4,.8,C3);m.ell(X+1.8,20.6,1.4,.8,C2)
@@ -169,7 +171,7 @@ def chat(f,vue):
     m.lum=0
     for sg in(-1,1):m.ell(X+sg*1.9,y,.35,.95,C0);[m.trait([(X+sg*1.6,y+1.6+j*.6),(X+sg*5.2,y+1.2+j*.9)],.2,C3) for j in(0,1)]
     m.ell(X,y+1.5,.6,.45,0xd88a90);m.trait([(X-3.2,y+3.7),(X+3.2,y+3.7)],1.1,0xd83a30);m.ell(X,y+4.7,1,1,0xffe08a)
-    return m.fin(0xa49cc8)
+    return m.fin(None,0xe4e6ff)
 def lettre(f,co=0):
     m=Im(26,20);m.lum=1;w=10.5*abs(math.cos(f/8*math.pi));w=max(w,.8);X=13;h=6.6;d=f>4
     A,B,C_=(E0,E1,0xfffae8) if not co else (0xffd890,0xf0b860,0xffe8b0)

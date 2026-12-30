@@ -10,7 +10,7 @@ Le code source des deux versions est sous licence MIT (voir [LICENSE](LICENSE)).
 - Version navigateur : personnages (`navigateur/art/`, `navigateur/src/00_sprites.js`), textures (`04_textures.js`), récit et textes (`08_textes.js`, `13_cours.js`), musique (`12_son.js`), images du dossier `images/`.
 - Version Gamebuino : voir [gamebuino/LICENCES.md](gamebuino/LICENCES.md).
 
-Tu peux jouer au jeu et le partager gratuitement, sans le modifier. Pour réutiliser ces éléments dans un autre projet, demande d'abord.
+Vous pouvez jouer au jeu et le partager gratuitement, sans le modifier. Pour réutiliser ces éléments dans un autre projet, demandez d'abord.
 
 ## Fichiers d'autres auteurs, intégrés dans `index.html`
 | Élément | Licence | Texte |
