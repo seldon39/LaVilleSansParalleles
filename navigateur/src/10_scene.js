@@ -49,7 +49,7 @@ function scene(J,R,opt){
   for(const b of J.buts||[]){const m=J.rel(b.etre||b);if(!m||b.etre)continue;const c=J.vus_.carte.get(b.cle);
     if(b.genre==='jaune'||b.genre==='passage'){S.poses.push({lot:'jaune',m:mul3(m,M.P.rot[b.j]),on:1});S.feux.push({p:app3(m,b.p),h:2.6,c:[1.2,.9,.25],r:9});}
     else if(b.genre==='table'||b.genre==='metro'){}
-    else if(b.genre!=='poste'&&b.genre!=='verte'&&b.genre!=='lampe'&&b.genre!=='passeur'&&c){const p=app3(m,b.p);img(repere(k,p),b.genre==='page'?'page':'lettre',Math.floor(J.t*7)&7,{y:1.2+Math.sin(J.t*2.2)*.07,pied:0});S.feux.push({p,h:1.4,c:[.6,.5,.3],r:5});}
+    else if(b.genre!=='poste'&&b.genre!=='verte'&&b.genre!=='lampe'&&b.genre!=='passeur'&&c){const p=app3(m,b.p);img(repere(k,p),b.genre==='page'?'page':'lettre',Math.floor(J.t*7)&7,{y:(b.table?.7:1.2)+Math.sin(J.t*2.2)*(b.table?.03:.07),pied:0});S.feux.push({p,h:1.4,c:[.6,.5,.3],r:5});}
     if(b.genre==='verte'&&!Q)S.feux.push({p:app3(m,b.p),h:2.2,c:[.25,1,.5],r:6});}
   if(J.table&&C){const m=J.rel(J.table);if(m){S.poses.push({lot:'table',m,on:1});img(repere(k,col3(m,2)),'lettre',J.posee?0:Math.floor(J.t*7)&7,{y:J.posee?.98:1.3+Math.sin(J.t*2.2)*.06,pied:0,e:J.posee?.009:.0125});S.feux.push({p:col3(m,2),h:1.5,c:[.7,.52,.3],r:5});}}
   if(J.jaune&&J.o&&J.etape>0&&!C){const m=J.rel(J.jaune);if(m)S.poses.push({lot:'jaune',m:mul3(m,M.P.rot[J.jaune.j]),on:1});}

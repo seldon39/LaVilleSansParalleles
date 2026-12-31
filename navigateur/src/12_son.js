@@ -113,6 +113,7 @@ class Son{
     else if(e==='volet'){for(let i=0;i<7;i++)this.bruit(t+.12+i*.045,.022,.22-.02*i,2600+Math.random()*900,2.4,s);if(d.n)[74,81].forEach((n,i)=>this.note(n+(d.n%5),t+.5+i*.09,1,.06,'cloche',s));else if(!d.ok)[58,52].forEach((n,i)=>this.note(n,t+.5+i*.18,1.1,.1,'vibra',s));}
     else if(e==='pasV'){const g=this.place(M.k,M.R,d.d,d.a,.9,5);this.bruit(t,.06,.4,420,1.2,g);this.bruit(t,.025,.5,1900,1.4,g);}
     // la porte vagabonde : trois coups frappés, puis elle claque ; portée ramenée à 14 m au plus, sinon la géométrie du lieu les rendrait inaudibles
+    else if(e==='voix'){const g=this.place(M.k,M.R,d.d,d.a,1.2,6);for(let i=0;i<5;i++)this.bruit(t+i*.17+.03*Math.random(),.12,.42,[430,560,390,610,350][i],5,g);}      // un vieux monsieur marmonne, de son côté
     else if(e==='toc'){const g=this.place(M.k,M.R,Math.min(14,d.d),d.a,1.6,6);for(let i=0;i<3;i++){this.bruit(t+i*.24,.09,.6,330,3,g);this.bruit(t+i*.24,.02,.4,1500,1.2,g);}}
     else if(e==='tel'){const x=this.sn||(this.sn=sonnette(24000)),b=this.ac.createBuffer(1,x.length,24000),n=this.ac.createBufferSource(),q=this.ac.createGain(),g=this.place(M.k,M.R,Math.min(11,d.d),d.a,1,8);b.getChannelData(0).set(x);n.buffer=b;q.gain.value=.28;n.connect(q);q.connect(g);n.start(t);}   // derrière une fenêtre, quelque part
     else if(e==='relais'){const g=this.place(M.k,M.R,Math.min(14,d.d),d.a,1,6);this.bruit(t,.02,.5,2600,3,g);this.note(98,t,.08,.05,'sine',g);}
