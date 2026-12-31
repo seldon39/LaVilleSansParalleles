@@ -71,7 +71,7 @@ class Monde{
     if(d<11.5||P.b<9.6*U)return this.sq={c,ob:[]};
     const cote=(i,t)=>{const l=[-1,1].map(s=>col3(mul3(mul3(F[i],avance(k,t*U)),droite(k,s*1.15*U)),2));return dist(k,l[0],O)<dist(k,l[1],O)?l[0]:l[1];},L=[0,1].map(i=>dist(k,V,q[i])/U-2.3),A=col3(mul3(D,avance(k,(d-2.4)*U)),2),r0=Math.max(3.1,Math.min(6,L[0]-1.8)),C=col3(mul3(D,avance(k,r0*U)),2),B=[0,1].map(i=>cote(i,L[i])),G=[0,1].map(i=>cote(i,r0)),
       ar=[lp(A,C,.42),lp(A,C,.42)],ba=mul3(mul3(D,avance(k,(r0-1.1)*U)),tourne(Math.PI));
-    return this.sq={c,kiosque:r0>=5,l:[A,B[0],G[0],C,G[1],B[1]],ar,ba,ob:[[ar[0],.3],[ar[1],.3],[col3(ba,2),.62]]};}
+    return this.sq={c,kiosque:r0>=5,l:[A,B[0],G[0],C,G[1],B[1]],ar,ba,ob:[[ar[0],.3],[ar[1],.3],[col3(ba,2),.8]]};}
   siege(){return mul3(mul3(vise(this.k,this.V0,[0,0,1]),avance(this.k,1.95*this.U)),tourne(Math.PI));}      // un fauteuil, tourné vers la table
   boite(j,c,l,p){const K=this.boites||(this.boites={}),n=[j,c,l,p].join();if(K[n])return K[n];const k=this.k,U=this.U,g=c?-1:1,W=mul3(this.P.rot[j],this.repMur(this.s,c,g)),u=this.panL/2,d=(v,m)=>formeDe(k,v,mul3(W,m));   // trois formes positives à l'intérieur d'un meuble : sa façade, ses deux flancs
     return K[n]=[d([-g,0,0],mul3(avance(k,u*U),droite(k,g*p*U))),d([0,-1,0],avance(k,(u-l)*U)),d([0,1,0],avance(k,(u+l)*U))];}
