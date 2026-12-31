@@ -1,0 +1,6 @@
+// Le voyageur du métro est là dans chaque section, anomalie ou pas, départ, erreur et métro calme compris ; seules les anomalies qui le concernent prennent sa place. Et il n'apparaît jamais sous les yeux du joueur.
+const g=require('./charge')(9,'Jeu,NUITS,PAS,peintMurs,peintSols');g.Jeu.tx=g.peintMurs().n;g.Jeu.ts=g.peintSols().n;let ko=0,n=0,vus=0;const E={avant:0,cote:0,tourne:0,court:0,action:0,leve:0},A=['lettre','double','recul','immobile'],dit=(...x)=>{if(ko++<10)console.log('ECHEC',...x);};
+for(let l=0;l<g.NUITS.length;l++)g.NUITS[l].o.forEach((o,et)=>{if(o.t!=='quai')return;for(let s=1;s<=25;s++){const J=new g.Jeu(()=>{});J.sel=s;J.lance(l);while(J.etape<et)J.suivant();let q=J.quai;for(let i=0;J.roule&&i<900;i++)J.vis(E,g.PAS);
+  const voit=(k)=>{const x=q.sec;n++;if(x.v!==(A.includes(x.an)?x.an:'voyageur'))dit('absent',l+1,o.m,s,k,x);const v=q.vs.find(v=>v.sec===x);if(!v)return dit('pas de passant',l+1,o.m,s,k,x.an);if(v.g!=='immobile'&&J.quaiVu(v)){vus++;dit('surgit',l+1,o.m,s,k,v.g);}};voit(0);
+  const saut=e=>{J.anc=J.M.P.va(J.anc,e);J.rayon();J.vaQuai(g.PAS);};for(let i=1;i<14&&!q.fin;i++){const bon=(q.sec.an===null)!==!!q.o.inv||q.premier,av=(i*5+s)%6===0&&!q.premier?!bon:bon;J.homme=null;saut(J.versQuai(av));saut(J.versQuai(av));voit(i);}}});
+console.log(n,'sections,',vus,'apparitions visibles',ko?'ÉCHEC':'OK');process.exit(ko?1:0);

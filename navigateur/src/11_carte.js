@@ -12,7 +12,7 @@ function projette(k,nom,v){                                                     
   return [x*.24,y*.24];}
 const JAUNE='#e6c469';
 // le plan qu'on ouvre se rapproche, dans chaque ville, juste assez pour que les noms aient la place
-const ZOOM={plaine:1.4,matin:1.4,ville:1.1,sept:1.12,ailleurs:1.22,ballon:1.5,feuillesE:1.5,globe:1.7,enversB:1.7,trois:1.8,planete:1.1,envers:1.1,enversA:1.1,ruche:1.3};
+const ZOOM={plaine:1.4,matin:1.4,ville:1.1,sept:1.12,ailleurs:1.22,ballon:1.7,feuillesE:1.9,globe:1.7,enversB:1.7,trois:1.8,planete:1.1,envers:1.25,enversA:1.4,ruche:1.3};
 class Carte{
   constructor(cv){this.cv=cv;this.x=cv.getContext('2d');}
   formes(M){                                                                                // contours, dans une tuile : la tuile, les maisons, les passages
@@ -57,8 +57,8 @@ class Carte{
       cha=ic(()=>{const T=['.##.....##.','#nn#...#nn#','#nnn###nnn#','#nnnnnnnnn#','#nyynnnyyn#','#nyonnnoyn#','#nnnnpnnnn#','.#nnnnnnn#.','..#rrrrr#..','...##g##...'],C={'#':'#e4e6ff',n:'#15151f',y:'#ffd84a',o:'#15151f',r:'#d83a30',p:'#d88a90',g:'#ffe08a'};T.forEach((l,y)=>[...l].forEach((q,x)=>C[q]&&R(x-5,y-5,1,1,C[q])));}),fac=ic(()=>{R(-3,-3,6,3,'#4666c0');R(-3,0,6,1,'#1a1a28');R(-2,1,4,3,'#e8c0a0');});
     if(!J.passages){if(M.style==='jardin'&&!M.gare)pose(col3(J.H,2),bas);if(!M.gare)pose(app3(J.H,col3(J.devant(0,0,.5),2)),poste);if(!(J.buts||[]).some(b=>b.genre==='metro'))for(const g of J.metros||[]){const q=J.point(g);if(q&&(M.gare||dist(k,O,app3(iP,q))<2.6))pose(q,mt);}
       if(o.grand&&M.square()&&J.sqB){const vb=new Set();for(const c of J.vus_)for(let j=0;j<M.p;j++)if(J.vide(c,j)){const b=M.P.cleBloc(c.a,j);if(vb.has(b)||J.sqB.has(b))continue;vb.add(b);if(J.milieu(b)!=='metro')continue;const s=P(app3(mul3(mul3(iP,c.rel),M.P.rot[j]),M.V0));if(s&&Math.hypot(s[0]-c0,s[1]-c0)<r-9*u)mt(Math.round(s[0]),Math.round(s[1]));}}}
-    const muet=J.o&&(J.o.iti||J.o.fixe)&&!J.marque;      // quand on a un itinéraire ou deux noms de rues, le plan ne montre pas les lettres : on les cherche
-    for(const b of J.buts||[]){if(b.genre==='poste'||muet&&(b.genre==='boite'||b.genre==='immeuble')||J.o&&J.o.t==='entre'||!b.pt&&!b.a)continue;const p=b.pt||J.point(b);pose(p,b.genre==='jaune'||b.genre==='passage'?por:b.genre==='lampe'?lam:b.genre==='metro'?mt:b.genre==='immeuble'?por:b.genre==='facteur'?fac:b.genre==='page'?pag:let_);}
+    const muet=!!J.muet&&J.muet();      // quand on a un itinéraire ou deux noms de rues, le plan ne montre pas les lettres : on les cherche
+    for(const b of J.buts||[]){if(b.genre==='poste'||muet&&['boite','immeuble','lampe','destin'].includes(b.genre)||b.genre==='passeur'||J.o&&J.o.t==='entre'||!b.pt&&!b.a)continue;const p=b.pt||J.point(b);pose(p,b.genre==='jaune'||b.genre==='passage'?por:b.genre==='lampe'?lam:b.genre==='metro'?mt:b.genre==='immeuble'?por:b.genre==='facteur'?fac:b.genre==='page'?pag:let_);}
     if(J.chat&&J.chat.m)pose(col3(J.chat.m,2),cha);
     if(J.double&&J.double.et==='vient'&&J.guide.m)pose(col3(J.guide.m,2),fac);
     // le joueur
@@ -74,13 +74,16 @@ class Carte{
       g.font=`${t}px ${fam}`;g.lineJoin='round';g.lineWidth=t*.28;g.strokeStyle=M.encre?'#c4d6f4':'#c2dba6';g.fillStyle=M.encre?'#1c3468':'#24401c';for(const f of ['strokeText','fillText'])L.forEach((q,i)=>g[f](q,s[0],s[1]+y+(i-(L.length-1)/2)*t*.95));}return pris;}
   // Les noms des rues, écrits sur la chaussée en suivant sa courbe, comme sur un plan de ville : seulement là où elle est assez large pour les porter.
   // Chaque nom est accroché au milieu d'un tronçon : quand on marche, il se déplace avec la rue, et ne change de tronçon que si l'ancien ne convient plus.
-  rues(J,g,P,iP,n,place){const M=J.M,k=M.k;if(M.p%2||M.style==='couloirs')return;const T=2.4,N=16,O=[0,0,1],fam=getComputedStyle(document.body).fontFamily,R=n/2-3;if(this.rM!==M){this.rM=M;this.choix=new Map();}g.textAlign='center';g.textBaseline='middle';
-    const l=new Map();for(const c of J.vus_){if(c.n>5)break;const C=mul3(iP,c.rel);if(k&&dist(k,O,col3(C,2))>2.6)continue;for(let e=0;e<M.p;e++){const b=M.P.cleBord(c.a,e),m=mul3(mul3(C,M.P.rot[e]),avance(k,M.a)),d=dist(k,O,col3(m,2)),q=M.P.cleRue(c.a,e);if(k>0&&d>1.5)continue;let v=l.get(q);if(!v)l.set(q,v={d:9e9,nom:J.plaqueRue(c.a,e),t:[]});if(v.t.some(x=>x.b===b))continue;v.t.push({b,m,d});v.d=Math.min(v.d,d);}}
-    const essai=(x,nom)=>{const [a,b]=[-1,1].map(s=>P(col3(mul3(x.m,droite(k,s*M.s)),2)));if(!a||!b)return null;const t=Math.min(n*.036,Math.hypot(a[0]-b[0],a[1]-b[1])*.7);if(t<n*.024)return null;g.font=`${t}px ${fam}`;const L=g.measureText(nom).width*1.05,pt=[],cum=[0];
-      for(let i=-N;i<=N;i++){const q=P(col3(mul3(x.m,avance(k,i/N*T*(k?1:2))),2));if(!q)return null;pt.push(q);if(i>-N)cum.push(cum[cum.length-1]+Math.hypot(q[0]-pt[pt.length-2][0],q[1]-pt[pt.length-2][1]));}
-      const c0=cum[N],en=x=>{let i=1;while(i<cum.length-1&&cum[i]<x)i++;const t=(x-cum[i-1])/(cum[i]-cum[i-1]||1),a=pt[i-1],b=pt[i];return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,Math.atan2(b[1]-a[1],b[0]-a[0])];};if(c0<L/2||cum[cum.length-1]-c0<L/2)return null;
+  rues(J,g,P,iP,n,place){const M=J.M,k=M.k;if(M.style==='couloirs')return;const odd=M.p%2,LT=odd?M.a:k>0?1.1:2.4*(k?1:2),bleu=M.encre||M.style==='envers';      // trois ou cinq rues par carrefour : le nom change à chaque carrefour, et doit tenir sur son tronçon
+    const T=2.4,N=16,O=[0,0,1],fam=getComputedStyle(document.body).fontFamily,R=n/2-3;if(this.rM!==M){this.rM=M;this.choix=new Map();}g.textAlign='center';g.textBaseline='middle';
+    const l=new Map();for(const c of J.vus_){if(c.n>5)break;const C=mul3(iP,c.rel);if(k&&dist(k,O,col3(C,2))>2.6)continue;for(let e=0;e<M.p;e++){const b=M.P.cleBord(c.a,e),m=mul3(mul3(C,M.P.rot[e]),avance(k,M.a)),d=dist(k,O,col3(m,2)),q=odd?b:M.P.cleRue(c.a,e);let v=l.get(q);if(!v)l.set(q,v={d:9e9,nom:J.plaqueRue(c.a,e),t:[]});if(k>0&&!odd&&!v.t.some(x=>x.b===c.cle+'x'))v.t.push({b:c.cle+'x',m:mul3(C,M.P.rot[e]),d:dist(k,O,col3(C,2))+.01});      // une ville de trois rues : le nom peut aussi se poser sur un carrefour
+      if(k>0&&d>(odd?1.5:2.1))continue;if(v.t.some(x=>x.b===b))continue;v.t.push({b,m,d});v.d=Math.min(v.d,d);
+      }}
+    const essai=(x,nom)=>{const [a,b]=[-1,1].map(s=>P(col3(mul3(x.m,droite(k,s*M.s)),2)));if(!a||!b)return null;let t=Math.min(n*.036,Math.hypot(a[0]-b[0],a[1]-b[1])*.7);if(t<n*.024)return null;g.font=`${t}px ${fam}`;let L=g.measureText(nom).width*1.05;const pt=[],cum=[0];
+      for(let i=-N;i<=N;i++){const q=P(col3(mul3(x.m,avance(k,i/N*LT)),2));if(!q)return null;pt.push(q);if(i>-N)cum.push(cum[cum.length-1]+Math.hypot(q[0]-pt[pt.length-2][0],q[1]-pt[pt.length-2][1]));}
+      const c0=cum[N];if(odd){const d=2*Math.min(c0,cum[cum.length-1]-c0)*.92;if(L>d){t*=d/L;L=d;if(t<n*.023)return null;}}const en=x=>{let i=1;while(i<cum.length-1&&cum[i]<x)i++;const t=(x-cum[i-1])/(cum[i]-cum[i-1]||1),a=pt[i-1],b=pt[i];return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,Math.atan2(b[1]-a[1],b[0]-a[0])];};if(c0<L/2||cum[cum.length-1]-c0<L/2)return null;
       const pl=[];for(let i=-3;i<=3;i++){const s=en(c0+i*L/6);if(Math.hypot(s[0]-n/2,s[1]-n/2)>R-t*.6||Math.hypot(s[0]-n/2,s[1]-n/2)<n*.055||place.some(q=>Math.hypot(q[0]-s[0],q[1]-s[1])<t*1.25))return null;pl.push(s);}return {t,L,c0,en,pl};};
     for(const [q,v] of [...l].sort((a,b)=>a[1].d-b[1].d)){const av=this.choix.get(q);v.t.sort((a,b)=>(b.b===av)-(a.b===av)||a.d-b.d);let r=null;for(const x of v.t){r=essai(x,v.nom);if(r){this.choix.set(q,x.b);break;}}if(!r)continue;place.push(...r.pl);
-      const {t,L,c0,en}=r,mi=en(c0),sens=Math.cos(mi[2])<-1e-6||Math.abs(Math.cos(mi[2]))<1e-3&&Math.sin(mi[2])>0?-1:1;g.font=`${t}px ${fam}`;g.lineJoin='round';g.lineWidth=t*.22;g.strokeStyle=M.encre?'#c4d6f4':'#f0d791';g.fillStyle=M.encre?'#1c3468':'#4a3512';
+      const {t,L,c0,en}=r,mi=en(c0),sens=Math.cos(mi[2])<-1e-6||Math.abs(Math.cos(mi[2]))<1e-3&&Math.sin(mi[2])>0?-1:1;g.font=`${t}px ${fam}`;g.lineJoin='round';g.lineWidth=t*.22;g.strokeStyle=bleu?'#2c4c94':'#f0d791';g.fillStyle=bleu?'#f2f6ff':'#4a3512';
       for(const f of ['strokeText','fillText']){let x=c0-sens*L/2;for(const ch of v.nom){const w=g.measureText(ch).width*1.05,s=en(x+sens*w/2);x+=sens*w;g.save();g.translate(s[0],s[1]);g.rotate(s[2]+(sens<0?Math.PI:0));g[f](ch,0,0);g.restore();}}}}
 }
