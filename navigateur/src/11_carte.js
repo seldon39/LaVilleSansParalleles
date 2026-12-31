@@ -12,7 +12,7 @@ function projette(k,nom,v){                                                     
   return [x*.24,y*.24];}
 const JAUNE='#e6c469';
 // le plan qu'on ouvre se rapproche, dans chaque ville, juste assez pour que les noms aient la place
-const ZOOM={plaine:1.4,matin:1.4,ville:1.1,sept:1.12,ailleurs:1.22,ballon:1.7,feuillesE:1.9,globe:1.7,enversB:1.7,trois:1.8,planete:1.1,envers:1.25,enversA:1.4,ruche:1.3};
+const ZOOM={caillou:1.95,plaine:1.4,matin:1.4,ville:1.1,sept:1.5,ailleurs:1.22,ballon:2,feuillesE:1.9,globe:1.7,enversB:1.7,trois:1.8,planete:1.6,envers:1.25,enversA:1.4,ruche:1.5};
 class Carte{
   constructor(cv){this.cv=cv;this.x=cv.getContext('2d');}
   formes(M){                                                                                // contours, dans une tuile : la tuile, les maisons, les passages

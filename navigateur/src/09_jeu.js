@@ -85,7 +85,7 @@ class Jeu{
     if(o.j!==undefined&&M.square()&&!o.etre){const b=P.cleBloc(a,j);let q=this.coinDit;if(!q||q.b!==b||q.e!==this.etape){q=this.coinDit={b,e:this.etape,a,j};for(const c of this.vus_){const i=[...Array(M.p).keys()].find(i=>P.cleBloc(c.a,i)===b);if(i!==undefined){q.a=c.a;q.j=i;break;}}}a=q.a;j=q.j;}      // un square a plusieurs coins : on nomme celui dont on est le plus près quand l'étape commence
     const x=this.nomRue(a,j),y=this.nomRue(a,(j+1)%M.p),r=T.angle[L]+x+(x===y?'':(L?' and ':' et ')+y);return o.j!==undefined&&M.square()&&this.carre(a,j)?`${this.nomSquare(P.cleBloc(a,j))}, ${r}`:r;}
   // Dans l'histoire, la flèche n'existe qu'à la première livraison ; ensuite, on se guide avec la carte, les noms et les indices.
-  sansFleche(){return typeof this.i==='number'&&this.i>0;}
+  sansFleche(){return this.i!==0&&this.i!=='libre';}
   muet(){const o=this.o;return !!o&&!this.marque&&(!!o.iti||!!o.fixe||this.sansFleche()&&['livre','lampes','dernier'].includes(o.t));}      // la carte ne montre pas ce qu'on cherche
   facade(o){const d=this.decor({a:o.a,cle:this.M.P.cle(o.a)}),t=TEINTES[d.coins[o.j].t];return this.langue?t[1]+' front':'façade '+t[0];}
   rueIci(){const M=this.M;let b=0,m=9;const p=col3(this.P,2);for(let e=0;e<M.p;e++){const d=direction(M.k,M.P.rot[e],p);if(Math.abs(d)<m){m=Math.abs(d);b=e;}}this.rueE=b;this.squareIci=null;if(this.passages)return '';if(M.square()){const F=M.formes(M.s),vu=(f,q)=>f[0]*q[0]+f[1]*q[1]+f[2]*q[2]>0;for(let j=0;j<M.p;j++){if(!this.vide(this.ici,j))continue;const q=app3(inv3(M.k,M.P.rot[j]),p);if(vu(F[0],q)&&vu(F[1],q))return this.squareIci=this.nomSquare(M.P.cleBloc(this.ici.a,j));}}return this.plaqueRue(this.ici.a,b);}
@@ -267,9 +267,11 @@ class Jeu{
     // un événement rare toutes les deux livraisons en moyenne : 2 chances sur 3 après une livraison calme, 3 sur 10 sinon ; quand la livraison passe par les couloirs ou l'appartement, il a lieu dedans une fois sur deux
     {const al=n=>alea(this.sel||0,i,n);this.rareO=typeof i==='number'&&i>1&&al(75)<(this.rareAv?.3:.65);const de=this.rareO&&i!==8&&al(74)<.5&&N.o.some(o=>o.m==='couloirs'||o.m==='appart');this.rareT=this.rareO&&!de?6+16*al(78):0;}
     this.ballon=0;this.mort=0;
-    this.monde(N.m,i==='libre'?def.def:null);this.D=this.decorDe();this.debut=this.sauvePos();if(i!=='libre')this.suivant();return this;}
+    this.monde(N.m,i==='libre'?def.def:null);this.D=this.decorDe();this.debut=this.sauvePos();if(i==='fin'||i==='defi')this.sansDoublon();if(i!=='libre')this.suivant();return this;}
+  // deux rues voisines de la Poste ne portent pas le même nom : sans flèche, on ne saurait laquelle prendre
+  sansDoublon(){const M=this.M,rue=(c,e)=>M.p%2?M.P.cleBord(c.a,e):M.P.cleRue(c.a,e);for(let t=0;t<200;t++,this.graine++){const N=new Map();let ok=true;for(const c of this.vus_){if(c.n>1||N.size>24)break;for(let e=0;e<M.p&&ok;e++){const s=this.nomRue(c.a,e),k=rue(c,e);if(N.has(s)&&N.get(s)!==k)ok=false;N.set(s,k);}if(!ok)break;}if(ok)break;}this.decors.clear();this.nomsS.clear();}
   decorDe(){const n=this.nom+'|'+this.M.p+'|'+this.M.q+'|'+this.M.R;const c=Jeu.cacheD||(Jeu.cacheD=new Map());if(!c.has(n)){if(c.size>5)c.clear();c.set(n,new Decor(this.M,Jeu.tx,Jeu.ts));}return c.get(n);}
-  tournee(){const c=this.cp=(this.cp||0)+1,m=['ville','six','ruche','sept','ballon','etoile','planete','ville','infini','globe','caillou','ailleurs'][(c-1)%12],n=Math.min(6,2+(c>>1));return {m,n,t:[`${T.tournee[0]} ${c}`,`${T.tournee[1]} ${c}`],c:(m==='ville'?T.tourneeC:T.tourneeM).map((s,i)=>s.replace('%n',n).replace('%v',T.mondes[m][i])),f:T.tourneeF,h:c>1&&MONDES[m].p*0===0&&new Pavage(MONDES[m].p,MONDES[m].q).k<=0?{d:3}:null,o:[{t:'livre',n,d:[1,m==='sept'||m==='ballon'||m==='ruche'?4:m==='caillou'?1:3],fleche:c<4?1:0},{t:'rentre',fleche:1}]};}
+  tournee(){const c=this.cp=(this.cp||0)+1,m=['ville','six','ruche','sept','ballon','etoile','planete','ville','infini','globe','caillou','ailleurs'][(c-1)%12],n=Math.min(m==='caillou'?3:6,2+(c>>1));return {m,n,t:[`${T.tournee[0]} ${c}`,`${T.tournee[1]} ${c}`],c:(m==='ville'?T.tourneeC:T.tourneeM).map((s,i)=>s.replace('%n',n).replace('%v',T.mondes[m][i])),f:T.tourneeF,h:c>1&&MONDES[m].p*0===0&&new Pavage(MONDES[m].p,MONDES[m].q).k<=0?{d:3}:null,o:[{t:'livre',n,d:[1,m==='caillou'?1:m==='sept'?2:3],fleche:c<4?1:0},{t:'rentre',fleche:1}]};}
   // Le défi : un nombre donne la ville, les adresses et les façades ; tous ceux qui ont le même nombre ont la même tournée.
   leDefi(g){const L=['ville','plaine','six','ville','ballon','etoile','ruche','ville','globe','ailleurs'],m=L[hache(g,1)%L.length],n=3+hache(g,2)%2,k=new Pavage(MONDES[m].p,MONDES[m].q).k;return {m,n,t:T.defiT,c:T.defiC.map((s,i)=>s.replace('%n',n).replace('%v',T.mondes[m][i])),f:T.defiF,h:k<=0?{d:3}:null,o:[{t:'livre',n,d:[1,m==='ville'||m==='plaine'||m==='six'?3:2],fleche:1},{t:'rentre',fleche:1}]};}
   sauvePos(){return {anc:this.anc,H:this.H,P:this.P,cielA:this.cielA};}
@@ -283,7 +285,7 @@ class Jeu{
     if(o.m&&o.m!==M0)this.rare=null;if(this.passages&&!this.quai&&o.m&&o.m!==M0&&typeof this.i==='number')this.rareT=this.i===8||this.rareV||!this.rareO?0:2+5*alea(this.sel||0,this.i,77);   // dedans : seulement s'il ne s'est rien passé dehors ; pas dans la livraison du chat noir, où il a déjà son rôle
     const g=o.t;this.fleche=o.fleche;this.delai=o.temps||0;
     if(g==='tour'){this.tour={b:this.M.P.cleBloc(this.home.a,0),n:0,q:this.M.q,faux:false,zone:true};this.dis('t0',6);}
-    if(g==='livre'){for(const b of this.tireBalcons(o.n,o.d))this.buts.push(b);if(this.nom==='sept')this.dis('zigzag',7);if(this.nom==='ballon')this.dis('sphere',6);}
+    if(g==='livre'){for(const b of this.tireBalcons(o.n,o.d))this.buts.push(b);if(this.nom==='sept')this.dis('zigzag',7);if(this.nom==='ballon')this.dis('sphere',6);if(this.i==='defi'||this.i==='fin'&&this.cp===1)this.suite(['uneAdresse',7]);}
     if(o.passeur)this.posePasseur();
     if(g==='passeur'){this.buts.push({...this.gare,p:col3(this.guide.P,2),genre:'passeur'});this.dis('passeur',7);}
     if(g==='lampes'){const l=this.tire(o.n,o.d,1);for(const c of l)this.buts.push({a:c.a,cle:c.cle,H:this.Hde(c),p:[0,0,1],genre:'lampe'});this.dis('lampes');}
@@ -442,7 +444,11 @@ class Jeu{
   grille(){let b=null;for(const c of this.vus_){if(this.vacille(c)===null)continue;const p=col3(c.rel,2),d=this.loin(p);if(d<(b?b.d:16))b={d,a:direction(this.M.k,this.P,p),on:this.vacille(c),mur:c!==this.ici&&!(this.direct&&this.direct.has(c.cle)),cle:c.cle};}return b;}
   Hde(c){return mul3(inv3(this.M.k,c.rel),this.H);}
   tire(n,[a,b],vide,sauf){const l=[...this.chem.values()].filter(x=>x.n>=a&&x.n<=b&&x.n>0&&!(vide&&this.obst(x.c))&&!(sauf&&sauf.has(x.c.cle))).map(x=>x.c),o=[];while(o.length<n&&l.length){let m=null,mm=-1;for(let i=0;i<4;i++){const c=l[Math.floor(this.al()*l.length)],d=o.length?Math.round(1e6*Math.min(...o.map(x=>dist(this.M.k,col3(x.rel,2),col3(c.rel,2))))):this.al();if(d>mm){mm=d;m=c;}}o.push(m);l.splice(l.indexOf(m),1);}return o;}
-  tireBalcons(n,d,sauf){return this.tire(n,d,0,sauf).map(c=>this.porte(c,Math.floor(this.al()*this.M.p),Math.floor(this.al()*2),'boite'));}
+  // Sans flèche, une adresse doit se lire sur le plan : deux rues de noms différents et, dans les tournées et les défis, l'une des deux passe près de la Poste.
+  lisibles(n,[a,b],sauf){const p=this.M.p,l=[...this.chem.values()].filter(x=>x.n>0&&x.n>=a&&x.n<=b).map(x=>x.c),nom=c=>[...Array(p).keys()].map(e=>this.nomRue(c.a,e)),N=new Set(),pres=this.i==='defi'||this.cp<7?1:2;for(const x of this.chem.values())if(x.n<=pres)nom(x.c).forEach(s=>N.add(s));
+    const bon=(c,r)=>{const m=nom(c);return m.every((s,e)=>s!==m[(e+1)%p])&&(!r||m.every((s,e)=>N.has(s)||N.has(m[(e+1)%p])));};
+    for(const r of typeof this.i==='number'?[0]:[1,0]){const mal=l.filter(c=>!bon(c,r)).map(c=>c.cle);if(l.length-mal.length>=n)return new Set([...(sauf||[]),...mal]);}return sauf;}
+  tireBalcons(n,d,sauf){if(this.sansFleche())sauf=this.lisibles(n,d,sauf);return this.tire(n,d,0,sauf).map(c=>this.porte(c,Math.floor(this.al()*this.M.p),Math.floor(this.al()*2),'boite'));}
   labyrinthe(){                                                                            // un réseau de couloirs autour de l'entrée, tiré de nouveau à chaque partie ; toutes les salles sont à moins de 100 m à pied
     if(this.sel)this.rg=(this.rg^Math.imul(this.sel,2654435761))>>>0||7;
     const M=this.M,m=this.passages=new Map(),l=[this.ici],pied=this.pied=new Map([[this.ici.cle,0]]),mx=M.salles?4:Math.floor(100/(2*M.a*M.R)),N=M.salles?M.salles+Math.floor(this.al()*3):22+Math.floor(this.al()*5);let g=0;
@@ -616,7 +622,7 @@ class Jeu{
       if(t<8.6){const i=Math.floor((t-6.4)/.55);return ['tour',(3+i)%4,t*2];}if(t<12)return ['couche',t<9.6?0:t<10.6?1:t<11?2:t<11.3?1:3];return ['dort',Math.floor((t-12)/3.3*8)&7];}
     if(!(c.va>.12))return pose();const f=Math.floor((c.fo||0)*8)&7;return [c.va>3?'galop':c.va>1.5?'trot':'pas',f];}
 
-  // La flèche : dans l'histoire, à la première livraison seulement (sansFleche) ; elle reste dans les tournées sans fin et les défis. Ailleurs, on se guide avec la carte et des indications, et elle ne revient jamais ;
+  // La flèche : à la première livraison de l'histoire seulement (sansFleche), ni dans les tournées sans fin, ni dans les défis. Ailleurs, on se guide avec la carte et des indications, et elle ne revient jamais ;
   // au bout de SEUL secondes sans s'être rapproché d'une seule rue du but, c'est la lettre qui apparaît sur la carte (marque). La porte jaune, elle, n'y apparaît pas : à chaque déplacement, elle s'installe un peu plus près.
   // Sur le chemin du retour, quand la lune est dans le ciel, il n'y a jamais de flèche : elle se tient au-dessus de la Poste. Si l'on se perd, un mot rappelle que le ciel est plus clair de son côté.
   sousLune(){const M=this.M,o=this.o;return !!o&&o.t==='rentre'&&!this.passages&&M.k<=0&&M.style!=='couloirs'&&!M.neige&&!M.pluie&&!M.jour;}
