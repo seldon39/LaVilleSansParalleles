@@ -12,7 +12,7 @@ class Greement extends Pantin{
   objet(nom,x,y,z,e=1,t=0,te){const o=OBJETS[nom],c=Math.cos(t),s=Math.sin(t),V=[];for(let i=0;i<o.v.length;i+=3){const a=o.v[i]*e/1000,b=o.v[i+1]*e/1000,d=o.v[i+2]*e/1000;V.push([x+a*c+d*s,y+b,z-a*s+d*c]);}
     for(let i=0;i<o.c.length;i++){const P=[0,1,2].map(j=>V[o.f[3*i+j]]),a=P[1].map((v,j)=>v-P[0][j]),b=P[2].map((v,j)=>v-P[0][j]),n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],l=Math.hypot(...n)||1,k=[0,1,2].map(j=>Math.min(255,o.p[3*o.c[i]+j]*(te?te[j]:1))|0);
       this.quad([...P,P[2]],n.map(v=>v/l),k);}}
-  nacelle(sacs,lest){const {l,h,cercle}=NAC,O=[[156,112,66],[132,92,52],[112,76,44]],B=[92,60,38],n=12,m=11;
+  nacelle(sacs,lest,casq=1){const {l,h,cercle}=NAC,O=[[156,112,66],[132,92,52],[112,76,44]],B=[92,60,38],n=12,m=11;
     // l'osier : un damier de brins, plus sombre à l'intérieur
     for(let f=0;f<4;f++){const c=[1,0,-1,0][f],s=[0,1,0,-1][f],P=(u,y,d)=>[u*c+d*s,y,-u*s+d*c];
       for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=-l+2*l*i/n,b=-l+2*l*(i+1)/n,y=.04+(h-.1)*j/m,z=.04+(h-.1)*(j+1)/m,k=O[((i>>1)+j)%2];this.quad([P(a,y,l),P(b,y,l),P(b,z,l),P(a,z,l)],[s,0,c],k);this.quad([P(a,y,l-.05),P(b,y,l-.05),P(b,z,l-.05),P(a,z,l-.05)],[-s,0,-c],k.map(v=>v*.66|0));}
@@ -27,7 +27,7 @@ class Greement extends Pantin{
     const Q=[[.36,l+.16,0],[-.36,l+.16,0],[.36,l+.16,1],[-.36,l+.16,1],[.36,l+.16,2],[-.36,l+.16,2]];for(let i=0;i<Math.min(sacs,6);i++){const [u,d,f]=Q[i],c=[1,0,-1,0][f+1],s=[0,1,0,-1][f+1],x=u*c+d*s,z=-u*s+d*c;this.objet('sac',x,h-.72,z,.95,i);this.corde([x,h-.16,z],[x*.86,h+.04,z*.86],.014);}
     for(let i=0;i<Math.ceil(lest*4);i++)this.objet('lest',[-.42,.42,-.4,.4][i],.06+(i>1?.16:0),-.42,.3,i*1.7);
     this.objet('corde',.4,.06,.36,.8,.4);
-    {const x=.3,z=l-.02;this.b(x-.13,x+.13,h+.05,h+.14,z-.13,z+.11,[44,62,128]);this.b(x-.12,x+.12,h+.13,h+.19,z-.12,z+.09,[58,80,158]);this.b(x-.12,x+.12,h+.05,h+.075,z-.23,z-.1,[22,24,40]);this.b(x-.02,x+.02,h+.09,h+.13,z-.145,z-.13,[232,188,80]);}
+    if(casq){const x=.3,z=l-.02;this.b(x-.13,x+.13,h+.05,h+.14,z-.13,z+.11,[44,62,128]);this.b(x-.12,x+.12,h+.13,h+.19,z-.12,z+.09,[58,80,158]);this.b(x-.12,x+.12,h+.05,h+.075,z-.23,z-.1,[22,24,40]);this.b(x-.02,x+.02,h+.09,h+.13,z-.145,z-.13,[232,188,80]);}
     this.objet('lampion',0,cercle-.5,rc,.95,0);return this;}
   ballon(){const {cercle,r,yc}=NAC,n=12,m=10,pt=(a,b,e=0)=>[Math.sin(a)*Math.cos(b)*(r+e),yc+Math.sin(b)*(r+e),Math.cos(a)*Math.cos(b)*(r+e)],R=[222,60,46],W=[252,238,204],CO=[226,200,142],p=Math.PI;
     const lat=j=>-p/2+p*j/m;for(let i=0;i<n;i++)for(let s=0;s<2;s++){const a=2*p*(i+s/2)/n,b=2*p*(i+(s+1)/2)/n;for(let j=0;j<m;j++){const u=lat(j),v=lat(j+1),c=(a+b)/2,d=(u+v)/2;this.quad([pt(a,u),pt(b,u),pt(b,v),pt(a,v)],[Math.sin(c)*Math.cos(d),Math.sin(d),Math.cos(c)*Math.cos(d)],i%2?W:R);}}
