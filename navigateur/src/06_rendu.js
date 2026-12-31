@@ -9,8 +9,8 @@ precision highp float;
 layout(location=0) in vec4 aP;layout(location=1) in vec4 aN;layout(location=2) in vec2 aUV;layout(location=3) in vec4 aC;layout(location=4) in uvec4 aM;
 layout(location=5) in mat4 iM;layout(location=9) in vec4 iT;layout(location=10) in vec4 iL;
 uniform vec4 uF;uniform vec4 uLa[6];
-invariant gl_Position;out vec4 vP;out vec4 vN;out vec2 vUV;out vec3 vC;flat out ivec2 vM;flat out vec4 vT;flat out vec4 vL;flat out vec4 vLp[3];out vec4 vMod;out vec2 vTrou;
-void main(){vP=iM*aP;vN=iM*aN;vUV=aUV;vC=aC.rgb;vM=ivec2(aM.x,aM.y);vT=iT;vL=iL;for(int i=0;i<3;i++)vLp[i]=iM*uLa[iL.y>.5?i+3:i];vMod=aP;vTrou=iL.w>.5?vec2(iT.x*aP.x+iT.y*aP.z,iT.x*aP.z-iT.y*aP.x)/aP.w:vec2(9.);   // chaussée percée par une bouche de métro : position dans la trémie
+invariant gl_Position;out vec4 vP;out vec4 vN;out vec2 vUV;out vec3 vC;flat out ivec2 vM;flat out vec4 vT;flat out vec4 vL;flat out vec4 vLp[3];out vec4 vMod;out vec2 vTrou;out float vCiel;
+void main(){vP=iM*aP;vCiel=aN.y;vN=iM*aN;vUV=aUV;vC=aC.rgb;vM=ivec2(aM.x,aM.y);vT=iT;vL=iL;for(int i=0;i<3;i++)vLp[i]=iM*uLa[iL.y>.5?i+3:i];vMod=aP;vTrou=iL.w>.5?vec2(iT.x*aP.x+iT.y*aP.z,iT.x*aP.z-iT.y*aP.x)/aP.w:vec2(9.);   // chaussée percée par une bouche de métro : position dans la trémie
 gl_Position=vec4(vP.x*uF.x,vP.y*uF.y,-vP.z*uF.z+vP.w*uF.w,-vP.z);}`;
 // passe de profondeur : décide d'abord quel pixel est visible, pour ne calculer la lumière qu'une fois par pixel
 const FP=`#version 300 es
@@ -18,9 +18,9 @@ precision mediump float;precision highp int;precision mediump sampler2DArray;in 
 void main(){if(uMiroir>.5&&vMod.y<-1e-4||abs(vTrou.x)<1.&&abs(vTrou.y)<${TREMIE.l/TREMIE.a})discard;int l=vM.x;if(vM.y!=5&&(l==uTr[0]||l==uTr[1]||l==uTr[2]||l==uTr[3]||l==uTr[4]||l==uTr[5]||l==uTr[6]||l==uTr[7])&&texture(uB,vec3(vUV,float(l))).b>.5)discard;o=vec4(0);}`;
 const FS=`#version 300 es
 precision highp float;precision highp int;precision highp sampler2DArray;precision highp sampler2D;
-in vec4 vP;in vec4 vN;in vec2 vUV;in vec3 vC;flat in ivec2 vM;flat in vec4 vT;flat in vec4 vL;flat in vec4 vLp[3];in vec4 vMod;in vec2 vTrou;
+in vec4 vP;in vec4 vN;in vec2 vUV;in vec3 vC;flat in ivec2 vM;flat in vec4 vT;flat in vec4 vL;flat in vec4 vLp[3];in vec4 vMod;in vec2 vTrou;in float vCiel;
 uniform sampler2DArray uA,uB,uSA,uSB;uniform sampler2D uPl,uRef,uSp;uniform float uK,uR,uT,uMiroir;uniform vec3 uBrume,uAmb,uLampe,uLune;uniform vec4 uDens;uniform vec2 uTaille;uniform float uStyle,uPortee,uPluie,uBloc;uniform vec4 uRue;
-uniform vec4 uJoint;uniform float uLQ[6],uRf[6],uLu,uCi,uQp;uniform int uHe,uEn;uniform vec4 uLP[6];uniform vec4 uLC[6];uniform int uNL,uNA;uniform float uFo,uDel,uCon,uJau,uDem,uCr,uMet;uniform int uNP,uNZ;uniform vec4 uZP[3],uZC[3];uniform vec3 uTeinte;uniform ivec2 uPav;uniform vec4 uMain;
+uniform vec4 uJoint;uniform float uLQ[6],uRf[6],uLu,uCi,uNe,uQp;uniform int uHe,uEn;uniform vec4 uLP[6];uniform vec4 uLC[6];uniform int uNL,uNA;uniform float uFo,uDel,uCon,uJau,uDem,uCr,uMet;uniform int uNP,uNZ;uniform vec4 uZP[3],uZC[3];uniform vec3 uTeinte;uniform ivec2 uPav;uniform vec4 uMain;
 out vec4 o;
 float form(vec4 a,vec4 b){return dot(a.xyz,b.xyz)+uK*a.w*b.w;}
 float asinhk(float s,float c){return uK<0.?asinh(s):uK>0.?atan(s,c):s;}
@@ -76,6 +76,15 @@ void main(){
  vec3 am=uAmb;if(kind==${K_FACADE}||kind==${K_FEUILLE})am=mix(uAmb,vec3(dot(uAmb,vec3(.33))),mix(.72,.3,uDel))*mix(1.75,1.55,uDel);                 // la nuit bleuit la rue, mais une façade garde sa couleur, même loin d'une lampe
  vec3 L=am*(.72+.28*n.y)*(1.-uCon);L+=(1.-uCon)*uLune*max(0.,dot(n.xyz,normalize(vec3(.35,.8,.3))));
  bool sol=l>=${SOLS}||kind==${K_SOL};if(uCon>.5&&l>=${SOLS})c*=l==uPav.x||l==uPav.y?vec3(.72,.75,.95):vec3(.77,.77,.90);
+ // la neige : elle tient sur ce qui regarde le ciel. Des plaques au grain fixe (il ne glisse pas quand on marche), épaisses sur l'herbe, minces sur la chaussée, où deux ornières restent noires.
+ // Le repère est celui de la rue la plus proche ; sur la bissectrice et au milieu de la rue, où il change, le motif ne dépend plus que d'une distance, la même des deux côtés : aucune couture.
+ float sn=0.;if(uNe>.5&&(sol||vCiel>.42)&&vMod.y>-1e-4&&(sol||kind==${K_FACADE}||kind==${K_UNI}||kind==${K_FEUILLE})){
+  vec2 q=vMod.xz,q1=vec2(uRue.x*q.x+uRue.y*q.y,uRue.x*q.y-uRue.y*q.x);float dq=(q.y-q1.y)*uR;if(dq>0.)q=q1;float bo=(-q.y*uRue.z-vMod.w*uRue.w)*uR;q*=uR;vec2 z=floor(q*20.)/20.;float g=vT.w;
+  float x=abs(z.x),kt=l>=${SOLS}?smoothstep(2.3,3.3,x):0.,n0=kt<1.?bruit(z*.55+g*61.)*.58+bruit(z*1.9+g*23.)*.42:0.;if(kt>0.)n0=mix(n0,bruit(z*.55+18.3)*.58+bruit(z*1.9+6.9)*.42,kt);      // près des maisons et dans les squares, le même motif d'un morceau de sol à l'autre
+  float y=floor(length(q)*20.)/20.;
+  n0=mix(n0,bruit(vec2(y*.6,31.))*.58+bruit(vec2(y*1.9,17.))*.42,smoothstep(1.1,.1,abs(dq)));n0=mix(n0,bruit(vec2(x*.6,3.))*.58+bruit(vec2(x*1.9,7.))*.42,smoothstep(-1.5,-.1,bo));
+  bool ro=l==uPav.x||l==uPav.y;float th=l==uHe?.36:ro?.56+.12*smoothstep(.45,.1,abs(x-.95)):l>=${SOLS}?.47:.38,m=smoothstep(th-.03,th+.11,n0);
+  sn=mix(step(ha(floor(q*20.)+5.),m),m,smoothstep(7.,18.,d));c=mix(c,vec3(.90,.94,1.)*(.94+.06*ha(floor(q*20.)+9.)),sn*(l==uHe?.86:.93));}
  // le métro : la lumière d'une section anormale (éteinte, rouge, rosée) ne s'arrête pas au bord de sa salle, elle se fond sur quelques mètres dans le sas
  vec3 at=vec3(1.);float hl=vL.x;if(uMet>.5&&uNZ>0){for(int i=0;i<3;i++){if(i>=uNZ)break;if((int(vL.y+.5)>>i&1)==0)continue;vec4 D=uZP[i]-p;float x=sqrt(max(1e-9,dot(D.xyz,D.xyz)+uK*D.w*D.w))*.5,m=(uK<0.?2.*asinh(x):uK>0.?2.*asin(min(1.,x)):2.*x)*uR;at*=mix(uZC[i].rgb,vec3(1.),smoothstep(uZC[i].w-2.5,uZC[i].w+4.8,m));}
   float lz=max(at.r,max(at.g,at.b));hl*=lz;at/=lz;}
@@ -101,6 +110,7 @@ void main(){
  if(uDem>0.&&uJau<.5&&uMet<.5&&kind!=${K_FEU}&&kind!=${K_LAMPE}&&kind!=${K_PLAQUE}){   // métro et appartement : la lumière sature en douceur (on garde les joints du carrelage au pied des lampes), puis se creuse entre deux plafonniers
   float lm=max(L.r,max(L.g,L.b));if(lm>.72)L*=(.72+.36*(1.-exp(-(lm-.72)/.62)))/lm;L*=1.-uCr*creux;
   if(kind==${K_FACADE})L*=(1.-.26*(1.-smoothstep(0.,.13,vUV.y)))*(1.-.22*smoothstep(.84,1.,vUV.y));}
+ if(sn>0.&&sol)L=mix(L,mix(vec3(.50,.55,.70),vec3(1.05,1.03,1.),smoothstep(.30,1.45,dot(L,vec3(.33)))),sn);      // la neige renvoie toute la lumière : bleue dans l'ombre, presque blanche sous un réverbère
  if(vieux&&l==uEn){float lm=max(L.r,max(L.g,L.b));if(lm>.55)L*=(.55+.27*(1.-exp(-(lm-.55)/.45)))/lm;}      // le plâtre de l'atrium : la lumière y sature en douceur, sans virer au jaune sous la lampe
  if(encre)L=vL.z<.5?vec3(1.,.985,.96):clamp(L*.95,vec3(.56,.57,.64),vec3(1.06,1.02,.98));
  if(kind==${K_FACADE}&&b.r>.5){vec2 w=floor(vec2(vUV.x,-vUV.y+.0));float h=ha(w+floor(vT.w*913.)+3.);float on=step(h,uDens.x);
@@ -130,7 +140,7 @@ void main(){
  if(uLu>.5&&sol&&l!=uHe&&uJau<.5&&d<uR*2.6){vec4 R=(p*p.w-vec4(0,0,0,1))/max(1e-5,length(p.xyz));vec3 z=vec3(0);float g=(ha(floor(vMod.xz/vMod.w*uR*9.))-.5)*.006;
   for(int i=0;i<6;i++){if(i>=uNL)break;if(uRf[i]>0.)z+=uLC[i].rgb/max(uLC[i].r,max(uLC[i].g,uLC[i].b))*uRf[i]*reflet(p,n,R,uLP[i],uLC[i].w,g);}
   if(e>0.)for(int i=0;i<3;i++){if(i>=uNA)break;z+=uLampe*e*(uMet>.5?(uCi>.5?0.:.34):.62)*reflet(p,n,R,vLp[i],6.5,g);}
-  c+=z*(.55+.45*dot(a.rgb,vec3(.33)))*(uMet>.5?at:vec3(1.));}
+  c+=z*(.55+.45*dot(a.rgb,vec3(.33)))*(uMet>.5?at:vec3(1.))*(1.-.75*sn);}
  if(encre&&uStyle>1.5){float g=dot(c,vec3(.3,.5,.2));c=vT.x>1.5?mix(vec3(.45,.05,.08),vec3(1.,.42,.36),g*1.5):mix(vec3(.04,.10,.36),vec3(.93,.97,1.),smoothstep(.04,.62,g));}
  float b2=1.-exp(-pow(d/uPortee*2.1,1.35));if(uStyle>1.5||uPortee>300.)b2*=.42;if(kind==${K_FACADE})b2*=mix(.62,.95,uDel);
  if(uCon>.5){b2=clamp(1.-exp(-.95*d/uR)*1.02,0.,.93)*(uK>0.?(uStyle>1.5?.8:.5):1.);b2=floor(b2*24.+.5)/24.;if(glow>.12)b2*=mix(.45,1.,smoothstep(2.1,3.1,d/uR));if(uPortee>300.&&uK<=0.)b2*=.4;}
@@ -313,7 +323,7 @@ class Rendu{
       gl.uniform3fv(u.uBrume,(S.brume||M.brume).map(v=>v/255));gl.uniform3fv(u.uAmb,M.amb.map(v=>S.nu?.5+.35*v/255:v/255*(S.noir?.62:1)));gl.uniform3fv(u.uLampe,M.lampe.map(v=>v/255));gl.uniform3fv(u.uLune,(M.sol||[.5,.6,.95]).map(v=>v*M.lune));
       const mo=S.reflets?S.mouille:[0,0,0];gl.uniform4f(u.uDens,S.noir?.05:S.fenetres,mo[0],mo[1],mo[2]);gl.uniform2f(u.uTaille,fb.w,fb.h);gl.uniform1f(u.uStyle,st==='envers'||M.encre?2:st==='couloirs'?1:0);gl.uniform1f(u.uPortee,S.portee||M.portee);gl.uniform1f(u.uPluie,S.pluie?1:0);{const x=M.P.rot[1];gl.uniform4f(u.uRue,x[0],x[3],Ck(k,M.a),Sk(k,M.a));}{const h=M.habit||'',me=h.startsWith('metro'),ts=this.D.ts,ta=st==='couloirs'?Sk(k,M.a)/Ck(k,M.a):0,K=ta/U,[so,pl]=me?['quai','voute']:h==='appart'?['parquet','moulure']:['moquette','plafond'];
         gl.uniform4f(u.uJoint,me&&M.p===3?ta/8:0,SOLS+ts[so],SOLS+ts[pl],ta&&M.p===4?Math.max(1,Math.round(K/1.28))*.5/ta:0);}gl.uniform1f(u.uBloc,Math.max(1,Math.round(Math.min(fb.w,fb.h)/256)));
-      const nl=Math.min(6,S.feux.length),LP=new Float32Array(24),LC=new Float32Array(24);for(let i=0;i<nl;i++){const f=S.feux[i];LP.set(app4(W,leve(k,f.p,f.h*U)),i*4);LC.set([...f.c,f.r],i*4);}{const ch=p=>{const x=p*U*.5;return k<0?4*Math.sinh(x)**2:k>0?4*Math.sin(Math.min(Math.PI/2,x))**2:4*x*x;},LQ=new Float32Array(6);for(let i=0;i<nl;i++)LQ[i]=ch(S.feux[i].r);gl.uniform1fv(u.uLQ,LQ);{const RF=new Float32Array(6);for(let i=0;i<nl;i++)RF[i]=S.feux[i].reflet||0;gl.uniform1fv(u.uRf,RF);gl.uniform1f(u.uLu,S.lueurs?1:0);gl.uniform1i(u.uHe,SOLS+(this.D.ts.herbe??-9));gl.uniform1i(u.uEn,this.D.tx.enduit);gl.uniform1f(u.uCi,cire&&!mi?1:0);}gl.uniform1f(u.uQp,ch(porteeL));}{const z=S.zones||[],n=Math.min(3,z.length),ZP=new Float32Array(12),ZC=new Float32Array(12);for(let i=0;i<n;i++){ZP.set(app4(W,leve(k,z[i].p,1.5*U)),i*4);ZC.set([...z[i].c,M.a*M.R],i*4);}gl.uniform1i(u.uNZ,n);gl.uniform4fv(u.uZP,ZP);gl.uniform4fv(u.uZC,ZC);}gl.uniform1i(u.uNL,nl);gl.uniform4fv(u.uLP,LP);gl.uniform4fv(u.uLC,LC);gl.uniform4fv(u.uMain,S.main);
+      const nl=Math.min(6,S.feux.length),LP=new Float32Array(24),LC=new Float32Array(24);for(let i=0;i<nl;i++){const f=S.feux[i];LP.set(app4(W,leve(k,f.p,f.h*U)),i*4);LC.set([...f.c,f.r],i*4);}{const ch=p=>{const x=p*U*.5;return k<0?4*Math.sinh(x)**2:k>0?4*Math.sin(Math.min(Math.PI/2,x))**2:4*x*x;},LQ=new Float32Array(6);for(let i=0;i<nl;i++)LQ[i]=ch(S.feux[i].r);gl.uniform1fv(u.uLQ,LQ);{const RF=new Float32Array(6);for(let i=0;i<nl;i++)RF[i]=S.feux[i].reflet||0;gl.uniform1fv(u.uRf,RF);gl.uniform1f(u.uLu,S.lueurs?1:0);gl.uniform1f(u.uNe,M.neige?1:0);gl.uniform1i(u.uHe,SOLS+(this.D.ts.herbe??-9));gl.uniform1i(u.uEn,this.D.tx.enduit);gl.uniform1f(u.uCi,cire&&!mi?1:0);}gl.uniform1f(u.uQp,ch(porteeL));}{const z=S.zones||[],n=Math.min(3,z.length),ZP=new Float32Array(12),ZC=new Float32Array(12);for(let i=0;i<n;i++){ZP.set(app4(W,leve(k,z[i].p,1.5*U)),i*4);ZC.set([...z[i].c,M.a*M.R],i*4);}gl.uniform1i(u.uNZ,n);gl.uniform4fv(u.uZP,ZP);gl.uniform4fv(u.uZC,ZC);}gl.uniform1i(u.uNL,nl);gl.uniform4fv(u.uLP,LP);gl.uniform4fv(u.uLC,LC);gl.uniform4fv(u.uMain,S.main);
       const trace=(l,deb,nb)=>{gl.bindVertexArray(l.va);gl.bindBuffer(gl.ARRAY_BUFFER,this.inst);for(let a=5;a<11;a++)gl.vertexAttribPointer(a,4,gl.FLOAT,false,96,deb*96+(a-5)*16);gl.drawArraysInstanced(gl.TRIANGLES,0,l.n,nb);},
         maille=o=>{if(typeof o!=='string')return o.g;if(mi){if(/^(sol|place|ilot|dome|plaque|objet[34]|bo[up]\d|ens)/.test(o))return null;if(/^mai\d\d0$/.test(o))return this.lots[o.slice(0,-1)+'1'];}return this.lots[o];};          // le reflet, flou et ridé, se contente des maisons simplifiées
       if(st!=='couloirs'&&!S.nu){const pp=this.Pp,v=pp.u,T=this.tm.n;gl.useProgram(pp.p);gl.uniform4fv(v.uF,uF);gl.uniform1i(v.uB,1);gl.uniform1f(v.uMiroir,mi?1:0);gl.uniform1iv(v.uTr,[T.grille,T.feuille,T.jaune,T.craie,T.touffe,T.herbe,T.fleurs,T.fleurs]);gl.colorMask(false,false,false,false);
