@@ -56,8 +56,9 @@ Object.assign(Jeu.prototype,{
       const f=Math.min(1,v.h/45);Z.leve=(E.leve||0)+(-1.5*f*f*(3-2*f)-.02-this.regard)*dt*1.5;}
     if(v.et==='pose'){v.h=v.vh=0;this.ballon=0;return Z;}
     v.vh+=(c-v.vh)*Math.min(1,dt*2.2);v.h=Math.max(0,v.h+v.vh*dt);this.ballon=v.h;return Z;},
-  // le matin : la ville se déplie, et l'on descend sur elle
-  arriveVol(){this.vol={et:'arrive',h:60,vh:-9,x:0,y:0,tt:0,tg:0,sacs:0,sable:0,chute:[],poses:[]};this.cibles=[];this.ballon=60;this.regard=-1.5;},
+  // le matin : la ville se déplie, et l'on descend sur elle, droit dans son square vide, tourné vers la Poste
+  arriveVol(){const s=this.amarre(),k=this.M.k;this.anc=s.a;this.H=s.H;this.rayon();const c=this.vus_.carte.get(this.cles.maison);this.P=mul3(s.F,I3());if(c)this.P=mul3(this.P,tourne(direction(k,this.P,col3(c.rel,2))));if(this.guide)this.situe(this.guide);this.debut=this.sauvePos();
+    this.vol={et:'arrive',h:60,vh:-9,x:0,y:0,tt:0,tg:0,sacs:0,sable:0,chute:[],poses:[]};this.cibles=[];this.ballon=60;this.regard=-1.5;this.leve=0;},
   // un sac garde l'élan du ballon : il tombe en avant ; « tombe » le fait avancer d'un instant, « prevoit » dit où il toucherait le sol
   sacNeuf(){const v=this.vol,a=Math.atan2(v.x,v.y)-this.cielA;return {a:this.ici.a,cle:this.ici.cle,H:this.Hde(this.ici),F:mul3(this.P,tourne(a)),y:v.h+.6,vy:0,v:Math.hypot(v.x,v.y)};},
   tombe(s,dt){s.vy+=VOL.g*dt;s.y-=s.vy*dt;s.F=mul3(s.F,avance(this.M.k,s.v*dt*this.pasVol(Math.max(0,s.y))*this.M.U));},

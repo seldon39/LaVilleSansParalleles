@@ -99,6 +99,10 @@ class Jeu{
   nomsPli(){const N=new Jeu(()=>{}),P=new Pavage(4,3);N.graine=this.graine;N.langue=this.langue;N.nom='envers';N.M={P,p:4,q:3};P.numerote(N.voies().length*SAVANTS.length);const a=P.origine();return [[a,1],[a,0],[P.va(a,0),1]].map(([a,e])=>N.plaqueRue(a,e));}
   // le verso : les rues de Quadriaville autour de la Poste, avec leurs vrais noms
   nomsVerso(){const N=new Jeu(()=>{}),P=new Pavage(4,4);N.graine=this.graine;N.langue=this.langue;N.nom='matin';N.M={P,p:4,q:4};P.numerote(N.voies().length*SAVANTS.length);const a=P.origine(),n=(a,e)=>N.plaqueRue(a,e),g=P.va(a,3);return {v0:n(a,0),h0:n(a,1),vg:n(g,1),vd:n(P.va(a,1),1),vgg:n(P.va(g,2),1),hh:n(P.va(a,0),1),hb:n(P.va(a,2),1)};}
+  // les pâtés des deux côtés du plan, avec la teinte qu'ils ont dans la ville (un pâté est un seul bâtiment) ; un square est vert, comme sur la carte.
+  // Au verso, la clé est la place du centre du pâté autour de la Poste, à droite et en haut, en demi-rues ; au recto, le sommet du cube.
+  patesPlan(){const ville=n=>{const N=new Jeu(()=>{});N.graine=this.graine;N.i=this.i;N.sel=this.sel;N.monde(n);return N;},tous=(N,cle)=>{const m=new Map(),M=N.M;for(const c of N.vus_)for(let j=0;j<M.p;j++){const k=cle(app3(mul3(c.rel,M.P.rot[j]),M.V0),M);if(!m.has(k))m.set(k,N.vide(c,j)?-1:N.decor(c).coins[j].t);}return m;};
+    const s=x=>x<0?-1:1;return {verso:tous(ville('matin'),(v,M)=>[Math.round(v[0]/v[2]/M.a),Math.round(-v[1]/v[2]/M.a)].join()),recto:tous(ville('envers'),v=>[s(v[0]),s(-v[1]),s(-v[2])].join())};}
   // le nom d'un square : « Square » s'il a des pelouses, « Place » s'il est trop petit ; deux squares proches n'ont jamais le même
   nomSquare(b){let i=this.nomsS.get(b);if(i===undefined){const n=SQUARES.length,pris=new Set([...this.nomsS.values()].slice(1-n));i=hache(b,this.graine,31)%n;while(pris.has(i))i=(i+1)%n;this.nomsS.set(b,i);}const s=SQUARES[i],g=!!this.M.square().l;return this.langue?`${SAV_EN[s]||s} ${g?'Gardens':'Square'}`:`${g?'Square':'Place'} ${s}`;}
   plaqueRue(a,e){const s=this.nomRue(a,e);return s[0].toUpperCase()+s.slice(1);}                    // sur une plaque : « Avenue Dehn » ; dans une adresse : « 12, avenue Dehn »
