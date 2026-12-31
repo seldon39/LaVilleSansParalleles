@@ -77,7 +77,7 @@ class Decor{
       for(let f=0;f<et;f++){const y=f*HE+(f?MZ:0),at=f===et-1&&s!==2;
         const type=i=>f?at?'attique'+s:'fen'+s:i===1?'porte'+s:this.metier(sm,c,i)>=0?'vit'+this.metier(sm,c,i):'fen'+s;
         if(lod&&f){B.mat(T[type(0)],K_FACADE);w.face(0,L,y,y+HE,0,[[0,-f],[N,-f],[N,-f-1],[0,-f-1]]);continue;}
-        for(let i=0;i<N;i++){const t0=type(i),v=(i*5+f*3+c*2)%4,ty=!lod&&t0.startsWith('fen')&&v?t0+'bcd'[v-1]:t0,u0=i*lm,gd=po&&!f&&!c&&i<3&&(i===1||ty[0]==='v'),R=gd?i===1?PORTAIL:BAIE:ty[0]==='f'?RECT[s]:ty[0]==='a'?ATTIQUE[s]:ty[0]==='p'?PORTE:ty[0]==='v'?VITRINE:null;B.mat(T[gd&&!lod?'mur'+s:ty],K_FACADE);
+        for(let i=0;i<N;i++){const t0=type(i),v=[0,3,1,4,0,2,5][(i*5+f*3+c*2)%7],ty=!lod&&t0.startsWith('fen')&&v?t0+'bcdef'[v-1]:t0,u0=i*lm,gd=po&&!f&&!c&&i<3&&(i===1||ty[0]==='v'),R=gd?i===1?PORTAIL:BAIE:ty[0]==='f'?RECT[s]:ty[0]==='a'?ATTIQUE[s]:ty[0]==='p'?PORTE:ty[0]==='v'?VITRINE:null;B.mat(T[gd&&!lod?'mur'+s:ty],K_FACADE);
           const X=x=>u0+x/64*lm,Y=v=>y+HE*(1-v/80);
           if(lod||!R){w.face(u0,u0+lm,y,y+HE,0,[[i,-f],[i+1,-f],[i+1,-f-1],[i,-f-1]]);continue;}
           const [x0,y0,x1,y1]=R,rc=(a,b,c1,d,n)=>w.face(X(a),X(c1),Y(d),Y(b),n,q(a,c1,d,b,i,f)),pr=ty[0]==='v'?.12:gd?.42:ty[0]==='p'?.34:.24;
