@@ -45,7 +45,9 @@ class Carte{
   rueA(J,x,y,iP=this.iP){const M=J.M,k=M.k,n=this.cv.width,O=[0,0,1],lim=k<0?4.1:99;if(!this.P||Math.hypot(x-n/2,y-n/2)>n/2)return null;let q=null,m=n*.045;for(const c of this.L){const R=mul3(iP,c.rel);if(dist(k,O,col3(R,2))>lim)continue;for(let e=0;e<M.p;e++){const B=mul3(R,M.P.rot[e]);let a=null;for(let i=0;i<=5;i++){const s=this.P(col3(mul3(B,avance(k,M.a*i/5)),2));if(!s){a=null;continue;}if(a){const u=s[0]-a[0],v=s[1]-a[1],L=u*u+v*v,t=L?Math.max(0,Math.min(1,((x-a[0])*u+(y-a[1])*v)/L)):0,d=Math.hypot(a[0]+t*u-x,a[1]+t*v-y);if(d<m){m=d;q=J.cleR(c.a,e);}}a=s;}}}return q;}
   icone(J,o,n){return o.grand&&J.i!=='libre'?Math.max(1,n/125):Math.max(1,Math.round(n/84));}      // la taille d'un point d'icône
   dessine(J,nom,px,o={}){
-    const cv=this.cv,g=this.x,M=J.M,k=M.k,n=px;if(cv.width!==n){cv.width=cv.height=n;}if(!o.grand||J.i==='libre'||this.DM!==M){this.D=null;this.DM=M;}const r=n/2-2,c=n/2,iP=this.iP=this.D?mul3(this.D,inv3(k,J.P)):inv3(k,J.P);this.L=this.liste(J);
+    const cv=this.cv,g=this.x,M=J.M,k=M.k,n=px;if(cv.width!==n){cv.width=cv.height=n;}if(!o.grand||J.i==='libre'||this.DM!==M){this.D=null;this.DM=M;}
+    // la carte déplacée ne bouge plus avec le joueur : qu'il tourne ou qu'il marche, seule sa flèche bouge
+    {const W=mul3(inv3(k,J.H),J.P);if(this.D&&this.W&&W.some((v,i)=>v!==this.W[i]))this.D=norme(k,mul3(this.D,mul3(inv3(k,this.W),W)));this.W=W;}const r=n/2-2,c=n/2,iP=this.iP=this.D?mul3(this.D,inv3(k,J.P)):inv3(k,J.P);this.L=this.liste(J);
     nom=PROJ[k].includes(nom)?nom:PROJ[k][0];const demi=nom==='demiplan';
     g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,n,n);g.save();g.beginPath();if(demi)g.rect(2,2,n-4,n-4);else g.arc(c,c,r,0,7);g.fillStyle=o.fond||'#10163a';g.fill();g.clip();
     const z=o.grand&&J.i!=='libre'&&!J.passages&&ZOOM[J.nom]||1;
