@@ -82,8 +82,10 @@ class Carte{
     const pl=!C&&M.style==='ville'&&!M.encre;g.fillStyle=C?'#5a4a20':pl?JAUNE:k>0?'#33508e':'#3d4668';      // un plan de ville : toutes les rues du même jaune ; l'envers reste à l'encre bleue
     g.fillRect(0,0,n,n);
     const BL=!C&&nom!=='gnomonique'&&F.blocs,faits=new Set(),conn=new Set();if(BL)for(const q of this.L)if(J.connus.has(q.cle))for(let j=0;j<M.p;j++)conn.add(M.P.cleBloc(q.a,j));
+    const claire=R=>{if(k>0&&R[8]<-.6)return;g.beginPath();if(tr(R,F.tuile)){g.fillStyle=g.strokeStyle=C?'#eed070':pl?'#f6e6b4':'#ffe9b0';g.fill();if(BL){g.lineWidth=1.2;g.stroke();}}};
+    if(BL)for(const q of this.L)if(J.connus.has(q.cle))claire(mul3(iP,q.rel));      // un pâté peint d'un seul contour déborde sur les carrefours voisins : toutes les chaussées claires passent donc avant le premier pâté
     for(const q of this.L){const R=mul3(iP,q.rel),d=dist(k,O,col3(R,2));if(d>lim)continue;if(k>0&&nom==='gnomonique'&&R[8]<.2)continue;const vu=J.connus.has(q.cle);
-      if(vu&&!(k>0&&R[8]<-.6)){g.beginPath();if(tr(R,F.tuile)){g.fillStyle=C?'#eed070':pl?'#f6e6b4':'#ffe9b0';g.fill();}}
+      if(vu&&!BL)claire(R);
       const D=C?null:J.decor(q);
       for(let j=0;j<M.p;j++){let vb=vu;if(BL){const b=M.P.cleBloc(q.a,j);if(faits.has(b))continue;faits.add(b);vb=conn.has(b);}const l=BL?BL[j]:d<2.3||k>=0?F.coins[j]:F.gros[j];g.beginPath();const au=autour(R,l);if(!trace(R,l))continue;const t=C?null:(M.teintes||FACADES)[D.coins[j].t],m=vb?1:pl?.8:.62,f=k<0&&d>2?Math.max(.35,1-(d-2)*.45):1;const sq=!C&&J.vide&&J.vide(q,j);const at=C&&J.i==='libre'&&J.vide(q,j);g.fillStyle=at?(vu?'#e8c96a':'#a88a3c'):C?(vu?'#8a6a28':'#4a3a18'):sq?k>0&&!pl?'#5d84c4':(vb?'#9cc07e':'#86aa6c'):`rgb(${t[0]*m*f|0},${t[1]*m*f|0},${t[2]*m*f+(1-f)*40|0})`;g.fill(au?'evenodd':'nonzero');if(pl&&!au){g.lineWidth=1.4;g.strokeStyle=g.fillStyle;g.stroke();}
         if((d<1.7||k>=0)&&!sq){g.beginPath();if(BL){if(tr(R,l))g.closePath();}else tr(R,F.facades[j]);g.lineWidth=Math.max(.6,n*.004);g.strokeStyle='rgba(16,18,40,.9)';g.stroke();}}

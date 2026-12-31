@@ -1,0 +1,8 @@
+// Livraison 12, direction Demain : la règle d'Exit 8 (rien d'étrange, on avance ; un détail cloche, demi-tour). Bien répondre mène à la sortie, se tromper fait reculer, toutes les anomalies sortent, et personne n'y attaque.
+const g=require('./charge')(9,'Jeu,NUITS,PAS,peintMurs,peintSols');g.Jeu.tx=g.peintMurs().n;g.Jeu.ts=g.peintSols().n;let ko=0;const ok=(b,...m)=>{if(!b&&ko++<12)console.log('ECHEC',...m);};const E={avant:0,cote:0,tourne:0,court:0,action:0,leve:0};
+const li=11,et=g.NUITS[li].o.findIndex(o=>o.t==='quai'),o=g.NUITS[li].o[et];ok(o&&o.m==='sousA'&&!o.calme&&!o.inv,'le bon métro');ok(!o.an.includes('lettre'),'pas d\'homme');
+const saut=(J,e)=>{J.anc=J.M.P.va(J.anc,e);J.rayon();J.vaQuai(g.PAS);},va=(J,av)=>{saut(J,J.versQuai(av));saut(J,J.versQuai(av));},vus={},L=[];let rec=0;
+for(let s=1;s<=400;s++){const J=new g.Jeu(()=>{});J.sel=s;J.lance(li);while(J.etape<et)J.suivant();const q=J.quai;if(s===1)console.log('message :',J.message.s);ok(!J.rdv,'rendez-vous');J.roule=null;J.vaQuai(g.PAS);let n=0;
+  for(;n<60&&!q.fin;n++){const a=q.sec.an,n0=q.n,pr=q.premier,faux=s%4===0&&n===3&&!pr;if(a)vus[a]=(vus[a]||0)+1;va(J,faux?a!==null:pr||a===null);if(q.fin)break;if(faux){ok(q.n<n0||n0===0,'une erreur ne fait pas reculer',n0,q.n);rec++;}else if(!pr)ok(q.n===n0+1,'une bonne réponse n\'avance pas',a,n0,q.n);}
+  ok(q.fin&&J.verte,'pas de sortie',s);L.push(n+1);}
+for(const a of o.an)ok(vus[a],'jamais vue :',a);L.sort((a,b)=>a-b);console.log('sections jusqu\'à la sortie :',L[0],'à',L[L.length-1],', médiane',L[200],';',rec,'erreurs, toutes suivies d\'un recul');console.log('anomalies tirées',JSON.stringify(vus));console.log(ko?ko+' ÉCHECS':'OK');process.exit(ko?1:0);
