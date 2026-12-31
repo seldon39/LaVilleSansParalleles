@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------------------------
 // Le jeu lui-même, sans affichage ni son : il tourne aussi hors du navigateur pour les essais.
 // ---------------------------------------------------------------------------------------------
-const SQUARE=28,RECUL=2,SEUL=40,PAS=1/60,ABRI=.42,PLIAGE={plie:1.5,ferme:4.2,globe:5.4,fin:6.5};                    // le plan : à plat, plié, fermé en cube, gonflé en globe (secondes)
+const SQUARE=28,RECUL=2,SEUL=60,PAS=1/60,ABRI=.42,PLIAGE={plie:1.5,ferme:4.2,globe:5.4,fin:6.5};                    // le plan : à plat, plié, fermé en cube, gonflé en globe (secondes)
 
 const ERRE=30;                                                                             // secondes entre deux déplacements de la porte jaune
 // les pièces de l'appartement : huit pans de mur chacune, « meuble+ce qui est accroché au-dessus » ; et l'encombrement des meubles profonds (demi-largeur, saillie), en mètres
@@ -291,7 +291,7 @@ class Jeu{
     if(g==='salon'){                                                                              // la table, à deux pièces au moins de l'entrée et à trois au moins de l'escalier de service ; à défaut, le plus loin possible de lui
       const d=new Map([[this.verte.cle,0]]),f=[this.verte.cle];for(const k of f)for(const v of this.reseau.get(k))if(!d.has(v)){d.set(v,d.get(k)+1);f.push(v);}
       const w=x=>this.pied.get(x.cle),L=this.salles.filter(x=>w(x)>=1&&x.cle!==this.verte.cle),P=L.filter(x=>w(x)>=2&&d.get(x.cle)>=3),m=Math.max(...L.map(x=>d.get(x.cle)+(w(x)>=2?.5:0))),l=P.length?P:L.filter(x=>d.get(x.cle)+(w(x)>=2?.5:0)===m),c=l[Math.floor(this.al()*l.length)];this.table={a:c.a,cle:c.cle,H:this.Hde(c),p:[0,0,1],genre:'table'};this.buts.push(this.table);this.dis('salon',7);}
-    if(o.fixe&&o.libre)this.dis('sansFleche',8);
+    if(o.libre&&(o.iti||o.fixe))this.dis(o.iti?'sansFleche':'deuxRues',8);
     if(g==='rentre'){this.buts.push(this.M.gare?{...this.gare}:this.poste());this.dis(o.mot||(this.sousLune()&&!o.gare?this.M.gare?'rentreML':'rentreL':o.gare?'nuitR':this.M.gare?'rentreM':'rentre'),o.gare||o.mot?7:4.5);
       if(o.loin){const c=[...this.chem.values()].filter(x=>x.n===o.loin).map(x=>x.c)[0],m=this.ici;this.anc=c.a;this.H=mul3(inv3(this.M.k,c.rel),this.H);this.rayon();const d=direction(this.M.k,this.M.P.rot[0],col3(this.vus_.carte.get(m.cle).rel,2));this.P=mul3(mul3(this.M.P.rot[0],tourne(d)),avance(this.M.k,-3*this.M.U));   // l'épilogue commence à deux rues de la Poste, un collègue devant la porte
         const h=this.vus_.carte.get(m.cle);this.guide=this.etre(h,'facteur',mul3(mul3(this.M.P.rot[this.M.P.calage(this.home.a,h.a)],this.devant(0,0,1.7)),mul3(droite(this.M.k,1.5*this.M.U),tourne(-Math.PI/2))));this.guide.attend=1;this.situe(this.guide);}}
@@ -592,13 +592,13 @@ class Jeu{
       if(t<8.6){const i=Math.floor((t-6.4)/.55);return ['tour',(3+i)%4,t*2];}if(t<12)return ['couche',t<9.6?0:t<10.6?1:t<11?2:t<11.3?1:3];return ['dort',Math.floor((t-12)/3.3*8)&7];}
     if(!(c.va>.12))return pose();const f=Math.floor((c.fo||0)*8)&7;return [c.va>3?'galop':c.va>1.5?'trot':'pas',f];}
 
-  // La flèche : toujours là pendant les trois premières livraisons, et dans les couloirs, où il n'y a pas de carte. Ensuite, l'adresse et la carte suffisent ;
-  // elle ne revient qu'au bout de SEUL secondes sans s'être rapproché d'une seule rue du but, et reste jusqu'à ce qu'il soit atteint.
+  // La flèche : là partout, sauf aux étapes « libres », où l'on se guide avec la carte et des indications. Là, elle ne revient jamais ;
+  // au bout de SEUL secondes sans s'être rapproché d'une seule rue du but, c'est la lettre qui apparaît sur la carte (marque).
   // Sur le chemin du retour, quand la lune est dans le ciel, il n'y a jamais de flèche : elle se tient au-dessus de la Poste. Si l'on se perd, un mot rappelle que le ciel est plus clair de son côté.
   sousLune(){const M=this.M,o=this.o;return !!o&&o.t==='rentre'&&!this.passages&&M.k<=0&&M.style!=='couloirs'&&!M.neige&&!M.pluie&&!M.jour;}
-  fEgare(dt){const b=this.but,lune=this.sousLune();if(this.passages||!this.o.libre&&!lune){this.guidee=1;return;}
-    const cle=this.etape+'|'+this.buts.length,x=b&&this.chem.get(b.etre?b.etre.a.cle:b.cle),n=x?x.n:99;if(cle!==this.egC){this.egC=cle;this.egN=n;this.egT=0;this.guidee=0;}
-    if(n<this.egN){this.egN=n;this.egT=0;}else{this.egT+=dt;if(lune&&!this.egL&&this.egT>14){this.egL=1;this.dis('clarte',6);}if(this.egT>SEUL&&!lune)this.guidee=1;}}
+  fEgare(dt){const b=this.but,lune=this.sousLune();if(this.passages||!this.o.libre&&!lune){this.guidee=1;this.marque=0;return;}
+    const cle=this.etape+'|'+this.buts.length,x=b&&this.chem.get(b.etre?b.etre.a.cle:b.cle),n=x?x.n:99;if(cle!==this.egC){this.egC=cle;this.egN=n;this.egT=0;this.marque=0;}this.guidee=0;
+    if(n<this.egN){this.egN=n;this.egT=0;}else{this.egT+=dt;if(lune&&!this.egL&&this.egT>14){this.egL=1;this.dis('clarte',6);}if(this.egT>SEUL&&!lune&&!this.marque){this.marque=1;this.dis('marque',6);}}}
   // direction à suivre vers le but, pour la flèche
   cap(){const b=this.but;if(!b||!b.pt)return null;if(this.passages&&this.reseau&&b.d>4){const x=this.prochain(b.cle||b.etre.a.cle);if(x&&x.n)return {a:direction(this.M.k,this.P,col3(x.c.rel,2)),d:Math.round((2*x.n)*this.M.a*this.M.R)};}return {a:direction(this.M.k,this.P,b.pt),d:b.d};}
 }

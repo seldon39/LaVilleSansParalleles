@@ -1258,7 +1258,7 @@ const NUITS=[
   f:["Cinq angles droits pour revenir au départ. À la Poste, personne n'a eu l'air surpris.","Five right angles to come back to the start. Nobody at the Post Office looked surprised."],o:[{t:'tour'}]},
  {m:'ville',t:['Première tournée','First round'],
   c:["Deux lettres, tout près d'ici. Au mur de la Poste, quelqu'un a écrit au crayon : « la lune ne s'éloigne jamais d'ici ».","Two letters, very close by. On the Post Office wall, someone has written in pencil: “the moon never strays from here”."],
-  f:["Le facteur d'avant n'est jamais rentré. On garde sa casquette, au cas où.","The old postman never came back. We keep his cap here, just in case."],o:[{t:'livre',n:2,d:[1,2],fleche:1,iti:1},{t:'rentre',libre:1,lune:1}]},
+  f:["Le facteur d'avant n'est jamais rentré. On garde sa casquette, au cas où.","The old postman never came back. We keep his cap here, just in case."],o:[{t:'livre',n:2,d:[1,2],libre:1,iti:1},{t:'rentre',libre:1,lune:1}]},
  {m:'ville',t:["Quelqu'un marche",'Someone is walking'],h:{d:3},
   c:["Personne, à la Poste, ne veut plus faire cette tournée. Ce soir, on a glissé trois lettres de rechange dans votre sac, sans vous dire pourquoi.","Nobody at the Post Office wants this round any more. Tonight, they slipped three spare letters into your bag, without telling you why."],
   f:["Il ne court pas après vous. Il court après votre sac. Il cherche une lettre.","He is not running after you. He is running after your bag. He wants a letter."],o:[{t:'livre',n:3,d:[2,3],libre:1,fixe:1},{t:'rentre',libre:1,lune:1}]},
@@ -1327,7 +1327,7 @@ aPlier:['plier le plan','fold the map'],pli1:['Six carrés. Pliés, leurs bords 
  rentre:['Rentrez à la Poste, à la lanterne rouge','Go back to the Post Office, by the red lantern'],livree:['Lettre livrée.','Letter delivered.'],
  pris:["Il a pris votre lettre. Une lettre de rechange part, à une autre adresse.",'He took your letter. A spare one goes out, to another address.'],fouille:["Il a fouillé votre sac : une lettre de rechange en moins.",'He searched your bag: one spare letter less.'],prisC:["Il a repris une lettre. Elle est de nouveau quelque part dans les couloirs.","He took a letter back. It is somewhere in the corridors again."],prisF:["Il vous a rattrapé. Retour à l'entrée, et le facteur n'est plus au même endroit.","He caught you. Back to the entrance, and the postman has moved."],reveil:["Il vous a rattrapé. Vous vous réveillez à l'entrée.","He caught you. You wake up at the entrance."],
  sortie:['Trouvez la sortie : la porte verte','Find the way out: the green door'],trouve:['Trouvez les lettres','Find the letters'],trouveR:["Trois lettres à retrouver, puis la porte verte. Tant que votre sac est vide, ne vous faites pas prendre.",'Three letters to find, then the green door. As long as your bag is empty, do not get caught.'],lampes:['Rallumez les réverbères','Light the street lamps'],suis:['Suivez le chat','Follow the cat'],chatA:["Le chat vous attend. Rejoignez-le.",'The cat is waiting. Catch up with it.'],chatF:["Il n'ira pas plus loin. Vous, si.",'It will not go any further. You will.'],cherche:['Cherchez le facteur, quelque part ici','Look for the postman, somewhere in here'],ramene:['Ramenez-le à la porte verte','Bring him to the green door'],jaune:["Trouvez la porte jaune vagabonde",'Find the wandering yellow door'],jauneR:['La porte jaune change de rue toutes les trente secondes.','The yellow door changes streets every thirty seconds.'],jauneB:['La porte est repartie.','The door has moved on.'],jauneS:['Repart dans','Leaves in'],
- vient:['Laissez-le venir : la lettre est pour lui','Let him come: the letter is for him'],regarde:['Il est là. Regardez-le.','He is here. Look at him.'],sansFleche:['Pas de flèche cette nuit. Deux noms de rues, et la carte.','No arrow tonight. Two street names, and the map.'],rentreL:['Rentrez à la Poste, sous la lune','Go back to the Post Office, under the moon'],rentreML:['Reprenez le métro, sous la lune','Take the metro back, under the moon'],clarte:['Cherchez la rue où le ciel est le plus clair.','Look for the street where the sky is brightest.'],
+ vient:['Laissez-le venir : la lettre est pour lui','Let him come: the letter is for him'],regarde:['Il est là. Regardez-le.','He is here. Look at him.'],sansFleche:['Pas de flèche ici : un itinéraire, et la carte.','No arrow here: directions, and the map.'],deuxRues:['Cette fois, deux noms de rues, et la carte.','This time, two street names, and the map.'],marque:['Vous retrouvez la rue sur la carte, et vous la marquez.','You find the street on the map, and mark it.'],rentreL:['Rentrez à la Poste, sous la lune','Go back to the Post Office, under the moon'],rentreML:['Reprenez le métro, sous la lune','Take the metro back, under the moon'],clarte:['Cherchez la rue où le ciel est le plus clair.','Look for the street where the sky is brightest.'],
  itP:['De la Poste :','From the Post Office:'],itE:[', puis ',', then '],itD:['tout droit','straight on'],itA:['derrière vous','behind you'],itG:['à gauche','left'],itR:['à droite','right'],itI:['sur place','right here'],angle:['angle ','corner of '],pasvu:["Il n'a pas vu la lettre. Attendez-le.",'He did not see the letter. Wait for him.'],
  dial1:['« Collègue ! Par ici, vite. C\'est dedans qu\'on livre. »','“Colleague! Over here, quick! We deliver inside.”'],dial2:['« Mon sac s\'est vidé dedans. Aidez-moi, collègue ! »','“My bag spilled in there. Help me, colleague!”'],seul:["Plus personne. La porte s'est refermée sur vous.",'Nobody left. The door has closed behind you.'],tousse:["Quelqu'un tousse, derrière.",'Someone coughs behind it.'],dial3:['« Un collègue ? Quelle année est-on ? Peu importe. Je vous suis. »','“A colleague? What year is it? Never mind. I am right behind you.”'],
  papier:["Ce papier taché est tiède. Il cède sous la main.",'This stained paper is warm. It gives way to your hand.'],
@@ -1348,7 +1348,7 @@ insecable(NUITS);insecable(T);
 // ---------------------------------------------------------------------------------------------
 // Le jeu lui-même, sans affichage ni son : il tourne aussi hors du navigateur pour les essais.
 // ---------------------------------------------------------------------------------------------
-const SQUARE=28,RECUL=2,SEUL=40,PAS=1/60,ABRI=.42,PLIAGE={plie:1.5,ferme:4.2,globe:5.4,fin:6.5};                    // le plan : à plat, plié, fermé en cube, gonflé en globe (secondes)
+const SQUARE=28,RECUL=2,SEUL=60,PAS=1/60,ABRI=.42,PLIAGE={plie:1.5,ferme:4.2,globe:5.4,fin:6.5};                    // le plan : à plat, plié, fermé en cube, gonflé en globe (secondes)
 
 const ERRE=30;                                                                             // secondes entre deux déplacements de la porte jaune
 // les pièces de l'appartement : huit pans de mur chacune, « meuble+ce qui est accroché au-dessus » ; et l'encombrement des meubles profonds (demi-largeur, saillie), en mètres
@@ -1638,7 +1638,7 @@ class Jeu{
     if(g==='salon'){                                                                              // la table, à deux pièces au moins de l'entrée et à trois au moins de l'escalier de service ; à défaut, le plus loin possible de lui
       const d=new Map([[this.verte.cle,0]]),f=[this.verte.cle];for(const k of f)for(const v of this.reseau.get(k))if(!d.has(v)){d.set(v,d.get(k)+1);f.push(v);}
       const w=x=>this.pied.get(x.cle),L=this.salles.filter(x=>w(x)>=1&&x.cle!==this.verte.cle),P=L.filter(x=>w(x)>=2&&d.get(x.cle)>=3),m=Math.max(...L.map(x=>d.get(x.cle)+(w(x)>=2?.5:0))),l=P.length?P:L.filter(x=>d.get(x.cle)+(w(x)>=2?.5:0)===m),c=l[Math.floor(this.al()*l.length)];this.table={a:c.a,cle:c.cle,H:this.Hde(c),p:[0,0,1],genre:'table'};this.buts.push(this.table);this.dis('salon',7);}
-    if(o.fixe&&o.libre)this.dis('sansFleche',8);
+    if(o.libre&&(o.iti||o.fixe))this.dis(o.iti?'sansFleche':'deuxRues',8);
     if(g==='rentre'){this.buts.push(this.M.gare?{...this.gare}:this.poste());this.dis(o.mot||(this.sousLune()&&!o.gare?this.M.gare?'rentreML':'rentreL':o.gare?'nuitR':this.M.gare?'rentreM':'rentre'),o.gare||o.mot?7:4.5);
       if(o.loin){const c=[...this.chem.values()].filter(x=>x.n===o.loin).map(x=>x.c)[0],m=this.ici;this.anc=c.a;this.H=mul3(inv3(this.M.k,c.rel),this.H);this.rayon();const d=direction(this.M.k,this.M.P.rot[0],col3(this.vus_.carte.get(m.cle).rel,2));this.P=mul3(mul3(this.M.P.rot[0],tourne(d)),avance(this.M.k,-3*this.M.U));   // l'épilogue commence à deux rues de la Poste, un collègue devant la porte
         const h=this.vus_.carte.get(m.cle);this.guide=this.etre(h,'facteur',mul3(mul3(this.M.P.rot[this.M.P.calage(this.home.a,h.a)],this.devant(0,0,1.7)),mul3(droite(this.M.k,1.5*this.M.U),tourne(-Math.PI/2))));this.guide.attend=1;this.situe(this.guide);}}
@@ -1939,13 +1939,13 @@ class Jeu{
       if(t<8.6){const i=Math.floor((t-6.4)/.55);return ['tour',(3+i)%4,t*2];}if(t<12)return ['couche',t<9.6?0:t<10.6?1:t<11?2:t<11.3?1:3];return ['dort',Math.floor((t-12)/3.3*8)&7];}
     if(!(c.va>.12))return pose();const f=Math.floor((c.fo||0)*8)&7;return [c.va>3?'galop':c.va>1.5?'trot':'pas',f];}
 
-  // La flèche : toujours là pendant les trois premières livraisons, et dans les couloirs, où il n'y a pas de carte. Ensuite, l'adresse et la carte suffisent ;
-  // elle ne revient qu'au bout de SEUL secondes sans s'être rapproché d'une seule rue du but, et reste jusqu'à ce qu'il soit atteint.
+  // La flèche : là partout, sauf aux étapes « libres », où l'on se guide avec la carte et des indications. Là, elle ne revient jamais ;
+  // au bout de SEUL secondes sans s'être rapproché d'une seule rue du but, c'est la lettre qui apparaît sur la carte (marque).
   // Sur le chemin du retour, quand la lune est dans le ciel, il n'y a jamais de flèche : elle se tient au-dessus de la Poste. Si l'on se perd, un mot rappelle que le ciel est plus clair de son côté.
   sousLune(){const M=this.M,o=this.o;return !!o&&o.t==='rentre'&&!this.passages&&M.k<=0&&M.style!=='couloirs'&&!M.neige&&!M.pluie&&!M.jour;}
-  fEgare(dt){const b=this.but,lune=this.sousLune();if(this.passages||!this.o.libre&&!lune){this.guidee=1;return;}
-    const cle=this.etape+'|'+this.buts.length,x=b&&this.chem.get(b.etre?b.etre.a.cle:b.cle),n=x?x.n:99;if(cle!==this.egC){this.egC=cle;this.egN=n;this.egT=0;this.guidee=0;}
-    if(n<this.egN){this.egN=n;this.egT=0;}else{this.egT+=dt;if(lune&&!this.egL&&this.egT>14){this.egL=1;this.dis('clarte',6);}if(this.egT>SEUL&&!lune)this.guidee=1;}}
+  fEgare(dt){const b=this.but,lune=this.sousLune();if(this.passages||!this.o.libre&&!lune){this.guidee=1;this.marque=0;return;}
+    const cle=this.etape+'|'+this.buts.length,x=b&&this.chem.get(b.etre?b.etre.a.cle:b.cle),n=x?x.n:99;if(cle!==this.egC){this.egC=cle;this.egN=n;this.egT=0;this.marque=0;}this.guidee=0;
+    if(n<this.egN){this.egN=n;this.egT=0;}else{this.egT+=dt;if(lune&&!this.egL&&this.egT>14){this.egL=1;this.dis('clarte',6);}if(this.egT>SEUL&&!lune&&!this.marque){this.marque=1;this.dis('marque',6);}}}
   // direction à suivre vers le but, pour la flèche
   cap(){const b=this.but;if(!b||!b.pt)return null;if(this.passages&&this.reseau&&b.d>4){const x=this.prochain(b.cle||b.etre.a.cle);if(x&&x.n)return {a:direction(this.M.k,this.P,col3(x.c.rel,2)),d:Math.round((2*x.n)*this.M.a*this.M.R)};}return {a:direction(this.M.k,this.P,b.pt),d:b.d};}
 }
@@ -2096,7 +2096,7 @@ class Carte{
       cha=ic(()=>{const T=['.##.....##.','#nn#...#nn#','#nnn###nnn#','#nnnnnnnnn#','#nyynnnyyn#','#nyonnnoyn#','#nnnnpnnnn#','.#nnnnnnn#.','..#rrrrr#..','...##g##...'],C={'#':'#e4e6ff',n:'#15151f',y:'#ffd84a',o:'#15151f',r:'#d83a30',p:'#d88a90',g:'#ffe08a'};T.forEach((l,y)=>[...l].forEach((q,x)=>C[q]&&R(x-5,y-5,1,1,C[q])));}),fac=ic(()=>{R(-3,-3,6,3,'#4666c0');R(-3,0,6,1,'#1a1a28');R(-2,1,4,3,'#e8c0a0');});
     if(!J.passages){if(M.style==='jardin'&&!M.gare)pose(col3(J.H,2),bas);if(!M.gare)pose(app3(J.H,col3(J.devant(0,0,.5),2)),poste);if(!(J.buts||[]).some(b=>b.genre==='metro'))for(const g of J.metros||[]){const q=J.point(g);if(q&&(M.gare||dist(k,O,app3(iP,q))<2.6))pose(q,mt);}
       if(o.grand&&M.square()&&J.sqB){const vb=new Set();for(const c of J.vus_)for(let j=0;j<M.p;j++)if(J.vide(c,j)){const b=M.P.cleBloc(c.a,j);if(vb.has(b)||J.sqB.has(b))continue;vb.add(b);if(J.milieu(b)!=='metro')continue;const s=P(app3(mul3(mul3(iP,c.rel),M.P.rot[j]),M.V0));if(s&&Math.hypot(s[0]-c0,s[1]-c0)<r-9*u)mt(Math.round(s[0]),Math.round(s[1]));}}}
-    const muet=J.o&&(J.o.iti||J.o.fixe);      // quand on a un itinéraire ou deux noms de rues, le plan ne montre pas les lettres : on les cherche
+    const muet=J.o&&(J.o.iti||J.o.fixe)&&!J.marque;      // quand on a un itinéraire ou deux noms de rues, le plan ne montre pas les lettres : on les cherche
     for(const b of J.buts||[]){if(b.genre==='poste'||muet&&b.genre==='boite'||!b.pt&&!b.a)continue;const p=b.pt||J.point(b);pose(p,b.genre==='jaune'||b.genre==='passage'?por:b.genre==='lampe'?lam:b.genre==='metro'?mt:b.genre==='immeuble'?por:b.genre==='facteur'?fac:b.genre==='page'?pag:let_);}
     if(J.chat&&J.chat.m)pose(col3(J.chat.m,2),cha);
     if(J.double&&J.double.et==='vient'&&J.guide.m)pose(col3(J.guide.m,2),fac);
@@ -2751,7 +2751,7 @@ class UI{
   // --- évènements du jeu ----------------------------------------------------------------------------
   evt(e,d){
     if(e==='monde'){if(this.R){Jeu.tx=this.R.tm.n;}this.neuf=1;this.C&&(this.C.fM=null);this.son.lieu(d,this.J.nom);return;}
-    if(e==='etape'&&d&&d.t==='livre'&&!this.o.carte&&this.J.i!=='libre'){this.o.carte=1;this.garde();setTimeout(()=>{this.msgC=this.J.message&&this.J.message.s;},0);this.J.dis(this.pad?U_.carteM[this.tb.carte[0]===3?this.pad:'autre'][this.o.langue]:this.u(this.tact?'carteT':'carteK2').replace('%s',this.nomT(this.tc.carte[0])),7);}
+    if(e==='etape'&&d&&d.t==='livre'&&!this.o.carte&&this.J.i!=='libre'){this.o.carte=1;this.garde();setTimeout(()=>{this.msgC=this.J.message&&this.J.message.s;},0);this.J.dis(this.pad?U_.carteM[this.tb.carte[0]===3?this.pad:'autre'][this.o.langue]:this.u(this.tact?'carteT':'carteK2').replace('%s',this.nomT(this.tc.carte[0])),7);if(d.libre)this.J.suite([d.iti?'sansFleche':'deuxRues',7]);}
     if(e==='rare'){this.o.rareAv=1;if(d==='dedans'){this.garde();return;}const l=this.o.vuR||(this.o.vuR=[]);l.push(d);if(l.length>2)l.length=0;this.garde();return;}
     if(e==='message'||e==='etape')return;this.son.ev(e,d,this.J.M);
     if(e==='lettre')this.lettreDeSoi();if(e==='gagne')this.fin(true);if(e==='rate')this.fin(false);}
