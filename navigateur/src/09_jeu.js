@@ -428,19 +428,39 @@ class Jeu{
   tireBalcons(n,d,sauf){return this.tire(n,d,0,sauf).map(c=>this.porte(c,Math.floor(this.al()*this.M.p),Math.floor(this.al()*2),'boite'));}
   labyrinthe(){                                                                            // un réseau de couloirs autour de l'entrée, tiré de nouveau à chaque partie ; toutes les salles sont à moins de 100 m à pied
     if(this.sel)this.rg=(this.rg^Math.imul(this.sel,2654435761))>>>0||7;
-    const M=this.M,m=this.passages=new Map(),l=[this.ici],pied=this.pied=new Map([[this.ici.cle,0]]),mx=M.salles?4:Math.floor(100/(2*M.a*M.R)),N=M.salles?M.salles+Math.floor(this.al()*3):34+Math.floor(this.al()*9);let g=0;
-    this.vides=new Set();const at=M.habit?[]:this.i===4?[9]:[8,22];
-    while(l.length<N&&g++<2500){if(at.length&&l.length>=at[0]){at.shift();this.creuse(l,pied,m,mx);}const c=l[Math.floor(Math.pow(this.al(),.55)*l.length)],n=pied.get(c.cle);if(n>=mx)continue;const e=Math.floor(this.al()*M.p),v=this.voisin(c,e);if(pied.has(v.cle))continue;pied.set(v.cle,n+1);l.push(v);m.set(this.cleBord(c,e),'libre');}
+    const M=this.M,m=this.passages=new Map(),l=[this.ici],pied=this.pied=new Map([[this.ici.cle,0]]),mx=M.salles?4:Math.floor(100/(2*M.a*M.R)),N=M.salles?M.salles+Math.floor(this.al()*3):22+Math.floor(this.al()*5);let g=0;
+    this.vides=new Set();const na=M.habit?0:this.i===4?2:3;
+    while(l.length<N&&g++<2500){const c=l[Math.floor(Math.pow(this.al(),.55)*l.length)],n=pied.get(c.cle);if(n>=mx)continue;const e=Math.floor(this.al()*M.p),v=this.voisin(c,e);if(pied.has(v.cle))continue;pied.set(v.cle,n+1);l.push(v);m.set(this.cleBord(c,e),'libre');}
+    for(let i=0;i<na;i++)this.creuse(l,pied,m,mx);
     for(const c of l)for(let e=0;e<M.p;e++){const v=this.voisin(c,e),k=this.cleBord(c,e);if(m.has(k))continue;if(pied.has(v.cle)){const r=this.al();m.set(k,M.salles?(r<.3?'libre':'close'):r<.42?'libre':r<.72?'tache':'close');}}
+    if(!M.salles)this.perce(l,pied,m,mx);
     this.salles=l;this.reseau=new Map(l.map(c=>[c.cle,c.vois.filter((v,e)=>v&&m.get(this.cleBord(c,e))==='libre').map(v=>v.cle)]));
     const f=[l[0].cle];pied.clear();pied.set(f[0],0);for(const k of f)for(const v of this.reseau.get(k))if(!pied.has(v)){pied.set(v,pied.get(k)+1);f.push(v);}      // distances à pied, raccourcis compris
     const but=Math.min(mx-1,Math.round(65/(2*M.a*M.R))),ch=l.slice(1).sort((a,b)=>Math.abs(pied.get(a.cle)-but)-Math.abs(pied.get(b.cle)-but));let fait=false;for(const c of ch){for(let e=0;e<M.p&&!fait;e++){const k=this.cleBord(c,e);if(!m.has(k)){m.set(k,'verte');fait=true;const r=mul3(M.P.rot[e],avance(M.k,M.a-.9*M.U));this.verte={a:c.a,cle:c.cle,H:this.Hde(c),p:col3(r,2),genre:'verte',e};}}if(fait)break;}
     this.chem=this.plan(this.ici);}
-  // creuser un atrium : un bloc dont on ouvre les cinq côtés. Jamais au départ, ni contre un autre atrium ; ses cinq carrefours se rejoignent tous.
-  creuse(l,pied,m,mx){const M=this.M,P=M.P;for(let t=0;t<60;t++){const c=l[Math.floor(this.al()*l.length)],n=pied.get(c.cle),j=Math.floor(this.al()*M.p);if(n<1||n>mx-3)continue;const b=P.cleBloc(c.a,j),T=[c],B=[];let x=c,e=(j+1)%M.p;
-      for(let i=0;i<M.q;i++){const k=this.cleBord(x,e),v=this.voisin(x,e);B.push(k);if(i<M.q-1)T.push(v);const eb=this.bordDe(v,k),jj=[...Array(M.p).keys()].find(q=>P.cleBloc(v.a,q)===b);e=eb===jj?(jj+1)%M.p:jj;x=v;}
-      if(x.cle!==c.cle||T.some(v=>v.cle===this.ici.cle||[...Array(M.p).keys()].some(q=>this.vides.has(P.cleBloc(v.a,q)))))continue;
-      this.vides.add(b);T.forEach((v,i)=>{if(!pied.has(v.cle)){pied.set(v.cle,n+Math.min(i,M.q-i));l.push(v);}});for(const k of B)m.set(k,'libre');return true;}return false;}
+  // Aucun cul-de-sac sans issue : une salle qui n'a qu'une ouverture reçoit un mur de papier. S'il n'y a rien derrière, on y ajoute les salles qui manquent pour faire le tour d'un bloc et rejoindre le reste :
+  // on déchire le papier, on ressort ailleurs, et celui qui vous poursuit doit faire le détour.
+  perce(l,pied,m,mx){const M=this.M,P=M.P,js=[...Array(M.p).keys()];
+    for(let i=0;i<l.length;i++){const c=l[i],t=js.map(e=>m.get(this.cleBord(c,e)));if(t.filter(x=>x==='libre').length!==1||t.includes('tache'))continue;
+      const pr=js.filter(e=>t[e]==='close'&&pied.has(this.voisin(c,e).cle));if(pr.length){m.set(this.cleBord(c,pr[Math.floor(this.al()*pr.length)]),'tache');continue;}
+      let best=null;for(const j of js){if(this.vides.has(P.cleBloc(c.a,j)))continue;const T=[c],B=[],b=P.cleBloc(c.a,j);let x=c,e=(j+1)%M.p;for(let q=0;q<M.q;q++){const k=this.cleBord(x,e),v=this.voisin(x,e);B.push(k);if(q<M.q-1)T.push(v);const eb=this.bordDe(v,k),jj=js.find(z=>P.cleBloc(v.a,z)===b);e=eb===jj?(jj+1)%M.p:jj;x=v;}
+        if(x.cle!==c.cle)continue;const neuf=T.filter(v=>!pied.has(v.cle)).length,n=Math.max(...T.map((v,q)=>pied.get(v.cle)??0)),a=neuf+this.al()*.5+3*Math.max(0,n+neuf/2-mx+1);if(neuf<M.q-1&&(!best||a<best.a))best={a,T,B};}
+      if(!best)continue;const {T,B}=best;for(let q=0;q<T.length;q++)if(!pied.has(T[q].cle)){pied.set(T[q].cle,(pied.get(T[(q||1)-1].cle)??0)+1);l.push(T[q]);}
+      // le mur de papier est celui de la salle ; le reste du tour est ouvert
+      B.forEach((k,q)=>{const bout=q===0||q===B.length-1;if(m.get(k)==='libre'||m.get(k)==='tache')return;m.set(k,bout?'tache':m.has(k)?'tache':'libre');});}
+    for(const c of l)for(const e of js){const k=this.cleBord(c,e);if(pied.has(this.voisin(c,e).cle)&&!m.has(k))m.set(k,'close');}}
+  // creuser un atrium : un bloc dont on ouvre les cinq côtés ; ses cinq carrefours se rejoignent tous. On essaie tous les blocs et l'on garde l'un de ceux qui rapprochent le plus l'ensemble des salles d'un atrium :
+  // ils se répartissent ainsi dans tout le labyrinthe. Jamais au départ, ni à deux salles d'un autre atrium, sauf faute de place.
+  creuse(l,pied,m,mx){const M=this.M,P=M.P,js=[...Array(M.p).keys()],vus=new Set(),C=[],par=new Map(l.map(c=>[c.cle,c])),
+      large=S=>{const d=new Map(S.map(k=>[k,0])),f=[...S];for(const k of f){const c=par.get(k);if(c)for(const e of js)if(m.get(this.cleBord(c,e))==='libre'){const v=this.voisin(c,e).cle;if(!d.has(v)){d.set(v,d.get(k)+1);f.push(v);}}}return d;};
+    const deja=[];for(const c of l)if(js.some(j=>this.vides.has(P.cleBloc(c.a,j))))deja.push(c.cle);const dA=deja.length?large(deja):null;
+    for(const c of l)for(const j of js){const b=P.cleBloc(c.a,j);if(vus.has(b))continue;vus.add(b);const T=[c],B=[];let x=c,e=(j+1)%M.p;
+      for(let i=0;i<M.q;i++){const k=this.cleBord(x,e),v=this.voisin(x,e);B.push(k);if(i<M.q-1)T.push(v);const eb=this.bordDe(v,k),jj=js.find(q=>P.cleBloc(v.a,q)===b);e=eb===jj?(jj+1)%M.p:jj;x=v;}
+      const la=T.filter(v=>pied.has(v.cle)),n=Math.min(...la.map(v=>pied.get(v.cle)));if(x.cle!==c.cle||n<1||n>mx-2||T.some(v=>js.some(q=>this.vides.has(P.cleBloc(v.a,q))))||dA&&la.some(v=>dA.get(v.cle)<2))continue;const gene=(n<2?1.6:1)*(dA&&la.some(v=>dA.get(v.cle)<3)?2.5:1);
+      const d=large(la.map(v=>v.cle));let s=0;for(const c of l){const t=Math.min(d.get(c.cle)??9,dA?dA.get(c.cle)??9:9);s+=t*t;}C.push({b,T,B,s:s*gene*(1+.25*this.al())});}
+    if(!C.length)return false;const {b,T,B}=C.reduce((a,b)=>b.s<a.s?b:a);this.vides.add(b);let i0=T.findIndex(v=>pied.has(v.cle));
+    for(let q=0;q<M.q;q++){const i=(i0+q)%M.q,v=T[i];if(pied.has(v.cle))continue;const g=pied.get(T[(i+M.q-1)%M.q].cle)??mx,h=pied.get(T[(i+1)%M.q].cle)??mx;pied.set(v.cle,Math.min(g,h)+1);l.push(v);}
+    for(const k of B)m.set(k,'libre');return true;}
   // prochain carrefour vers un but, par les couloirs ouverts, et nombre de carrefours restants
   prochain(cle,sauf){if(cle===this.ici.cle)return {c:this.ici,n:0};const vu=new Map([[cle,0]]),l=[cle];if(sauf)vu.set(sauf,99);for(const k of l)for(const v of this.reseau.get(k)||[])if(!vu.has(v)){vu.set(v,vu.get(k)+1);if(v===this.ici.cle)return {c:this.vus_.carte.get(k),n:vu.get(v)};l.push(v);}return null;}
   fonds(n,pres,sauf){                                                                           // n salles au hasard dans le labyrinthe, à deux couloirs au moins du départ et si possible les unes des autres
