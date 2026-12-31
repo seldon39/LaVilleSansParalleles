@@ -327,7 +327,7 @@ class Jeu{
     const e=3-q.eb-q.ef;q.entree={cle:c.cle,k:this.cleBord(c,e)};this.portesQuai();if(reprise)this.P=mul3(mul3(this.M.P.rot[e],avance(this.M.k,this.M.a-1.1*this.M.U)),tourne(Math.PI));else{this.roule={e,t:0};this.fRoule(0);this.ev('escal',{D:4});}this.reseau=null;this.jaune=null;
     // à l'aller, l'homme-lettre est au rendez-vous une fois et une seule, dans une section tirée au hasard ; le rendez-vous survit à une capture
     if(!this.rdv||this.rdv.o!==o)this.rdv=(this.nom==='metro'||o.inv)&&o.an.includes('lettre')?{o,k:1+Math.floor(this.al()*(o.n-1)),vu:0}:null;
-    if(o!==this.dernQ)this.message=null;this.dernQ=o;if(o.calme)this.dis('quaiC',7);if(o.inv)this.dis('quaiI',7);}
+    if(o!==this.dernQ)this.message=null;this.dernQ=o;if(o.calme&&!o.muet)this.dis('quaiC',7);if(o.inv)this.dis('quaiI',7);}
   bordDe(c,k){for(let e=0;e<this.M.p;e++)if(this.cleBord(c,e)===k)return e;return -1;}
   sasVers(c,e,sens){const v=this.voisin(c,e),k0=this.cleBord(c,e);return {cle:v.cle,k0,k1:this.cleBord(v,(this.bordDe(v,k0)+sens)%this.M.p)};}
   ouvre(s,c){const p=this.M.p,q=this.quai;s.eb=this.bordDe(c,s.kb);s.ef=(s.eb+(s.sec.an==='cote'?p-q.tour:q.tour))%p;s.kf=this.cleBord(c,s.ef);s.B=this.sasVers(c,s.ef,q.tour);s.B.fl={k:s.kf,av:s.sec.an!=='dir',i:(s.ef-s.eb+p)%p===1?1:0};}      // fl : la plaque « direction » à l'entrée du sas ; ce qu'elle annonce, et sur quel mur
