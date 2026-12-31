@@ -64,7 +64,7 @@ class Monde{
   }
   // repère du mur de la rue e, côté sigma (+1 : à droite en sortant), posé sur le bord de la tuile et tourné vers le carrefour
   // les obstacles d'un atrium, dans le repère du coin : [point, rayon en mètres] ; le poteau, la table basse, puis un fauteuil (0, 1) ou une plante (2)
-  atrium(g){const K=this.atr||(this.atr=[]);if(K[g])return K[g];const k=this.k,U=this.U,C=[0,0,1],l=[[this.P0,.38],[this.V0,.52]];l.push(g===2?[col3(mul3(vise(k,this.P0,this.V0),avance(k,1.15*U)),2),.3]:[col3(this.siege(),2),.46]);return K[g]=l;}
+  atrium(g){const K=this.atr||(this.atr=[]);if(K[g])return K[g];const k=this.k,U=this.U,C=[0,0,1],l=[[this.P0,.32],[this.V0,.52]];l.push(g===2?[col3(mul3(vise(k,this.P0,this.V0),avance(k,1.15*U)),2),.3]:[col3(this.siege(),2),.46]);return K[g]=l;}
   // Un square, dans le repère d'un de ses coins. Grand : cinq mètres de dalles autour du milieu, une pelouse (six points), ses deux arbres, un banc ; petit : une placette dallée. null : le pâté est trop petit, ou infini.
   square(){if(this.sq!==undefined)return this.sq;const k=this.k,U=this.U,V=this.V0,O=[0,0,1],P=this.P;if(!V||!['ville','envers'].includes(this.style)||P.b<7*U)return this.sq=null;const d=dist(k,V,this.P0)/U;if(d<7.4)return this.sq=null;
     const E=[0,1].map(i=>col3(mul3(P.rot[i],avance(k,P.a)),2)),q=[0,1].map(i=>col3(this.repMur(this.s,i,i?-1:1),2)),lp=(a,b,t)=>pointK(k,[0,1,2].map(i=>a[i]*(1-t)+b[i]*t)),F=E.map(e=>vise(k,V,e)),D=vise(k,V,O),r=3*U,c=[F[0],D,F[1]].map(m=>col3(mul3(m,avance(k,r)),2));
