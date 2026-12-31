@@ -3,12 +3,12 @@
 Object.assign(Decor.prototype,{
   // de près, la pièce (plein) ; de loin, l'image plate de la même devanture
   devantures(B,m,s,plein){
-    const N=this.nm,lm=this.lm,[x0,y0,x1,y1]=VITRINE,Y=v=>HE*(1-v/80);
+    const N=this.nm,lm=this.lm,[vx,vy,vX,vY]=VITRINE,Y=v=>HE*(1-v/80);
     for(let c=0;c<2;c++){const w=m(c);for(let i=0;i<N;i++){
-      const t=this.metier(s,c,i);if(t<0)continue;const X=x=>(i+x/64)*lm,k=i+c*N;
-      B.mat(this.tx.blanc,K_NAPPE,[[150,176,196],[255,220,160],[176,206,150],[214,170,210],[236,220,150],[255,200,190],[255,206,130],[255,214,150]][t]);w.libre([[X(x0-5),.03,TROT+.007],[X(x1+5),.03,TROT+.007],[X(x1+9),1.42,TROT+.007],[X(x0-9),1.42,TROT+.007]],'h',[[k+.002,0],[k+.998,0],[k+.998,1],[k+.002,1]]);
+      const t=this.metier(s,c,i);if(t<0)continue;const X=x=>(i+x/64)*lm,k=i+c*N,[x0,y0,x1,y1]=t===8?BAIE:VITRINE;
+      B.mat(this.tx.blanc,K_NAPPE,[[150,176,196],[255,220,160],[176,206,150],[214,170,210],[236,220,150],[255,200,190],[255,206,130],[255,214,150],[255,214,150]][t]);w.libre([[X(x0-5),.03,TROT+.007],[X(x1+5),.03,TROT+.007],[X(x1+9),1.42,TROT+.007],[X(x0-9),1.42,TROT+.007]],'h',[[k+.002,0],[k+.998,0],[k+.998,1],[k+.002,1]]);
       if(plein){this.boutique(B,w,t,X(x0),X(x1),Y(y1),Y(y0),k,i===N-1);continue;}
-      B.mat(this.tx['vit'+t],K_VIT,[255,255,255]);w.face(X(x0),X(x1),Y(y1),Y(y0),-.12,[[k+x0/64,-1+y1/80],[k+x1/64,-1+y1/80],[k+x1/64,-1+y0/80],[k+x0/64,-1+y0/80]]);}}
+      B.mat(this.tx['vit'+t],K_VIT,[255,255,255]);w.face(X(x0),X(x1),Y(y1),Y(y0),-.12,[[k+vx/64,-1+vY/80],[k+vX/64,-1+vY/80],[k+vX/64,-1+vy/80],[k+vx/64,-1+vy/80]]);}}
   },
   // l'enseigne, sur le bandeau : une planche peinte à la couleur de la devanture
   enseignes(B,m,s,l){
@@ -41,7 +41,7 @@ Object.assign(Decor.prototype,{
         face([[u+r0*c0,n+r0*s0,h+z0],[u+r0*c1,n+r0*s1,h+z0],[u+r1*c1,n+r1*s1,h+z1],[u+r1*c0,n+r1*s0,h+z1]],[cm*dz/l,sm*dz/l,-dr/l],c);}}};
     // un cadran, tourné vers la rue : k choisit l'heure
     const cadran=(u,n,h,r,k)=>{const l=Math.min(1,Math.max(.82,lueur([u,n,h],[0,1,0])))*255|0,x=(k&1)*.5,y=(k>>1&1)*.5;B.mat(T.cadranV,K_VIT);w.face(u-r,u+r,h-r,h+r,n,[[g+x,y+.5],[g+x+.5,y+.5],[g+x+.5,y],[g+x,y]],[l,l,l]);B.mat(G,K_VIT);};
-    const murs=[[92,104,112],[214,180,132],[112,132,104],[118,92,120],[186,176,132],[176,150,156],[196,160,104],[196,180,140]][s],bois=[[96,62,40],[150,98,56],[84,56,40],[88,54,38],[112,76,46],[120,92,70],[132,82,50],[84,50,36]][s],sol=[[120,84,56],[176,150,118],[110,88,66],[104,76,60],[150,138,118],[146,132,124],[140,100,64],[150,140,124]][s],bv=coin?b:mur;
+    const murs=[[92,104,112],[214,180,132],[112,132,104],[118,92,120],[186,176,132],[176,150,156],[196,160,104],[196,180,140],[190,176,140]][s],bois=[[96,62,40],[150,98,56],[84,56,40],[88,54,38],[112,76,46],[120,92,70],[132,82,50],[84,50,36],[104,66,42]][s],sol=[[120,84,56],[176,150,118],[110,88,66],[104,76,60],[150,138,118],[146,132,124],[140,100,64],[150,140,124],[160,152,138]][s],bv=coin?b:mur;
     B.mat(G,K_VIT);
     const bout=n=>coin?b-(b-mur)*(-n-.13)/(D-.13):b;      // jusqu'où va la pièce, à la profondeur n
     // la pièce : fond, côtés, sol, plafond, lambris, plinthe ; devant, l'étal
@@ -134,7 +134,7 @@ Object.assign(Decor.prototype,{
         else{for(let j=0;j<5;j++)tour(v,-D+.16,z+j*.045,[[.1-j*.017,0],[.1-j*.017,.042,[[168,62,58],[206,164,76],[92,132,92],[70,104,142],[132,86,140]][j]],[0,.042,[[168,62,58],[206,164,76],[92,132,92],[70,104,142],[132,86,140]][j]]],9);}}});
       if(comptoir([150,72,60])){caisse(cv?co1-.28:co0+.28);objet('cadeau2',cv?co0+.3:co1-.3,cn-.2,1.02,.2,1.1);}
       {const x=a+(b-a)*.76,y=h1-.4,z=-.5;if(!coin||x<bout(z)-.2){for(const [p,q,c] of [[[-.14,0],[0,-.24],[70,104,142]],[[0,-.24],[.14,0],[206,164,76]],[[.14,0],[0,.16],[70,104,142]],[[0,.16],[-.14,0],[168,62,58]]])face([[x,z,y],[x+p[0],z,y+p[1]],[x+q[0],z,y+q[1]],[x,z,y]],[0,1,0],c);for(let j=0;j<4;j++)boite(x-.03+(j&1)*.02,x+.02+(j&1)*.02,z,z+.004,y-.3-j*.07,y-.27-j*.07,[[168,62,58],[232,216,176]][j&1],'n');}}}
-    else{      // le café : deux guéridons derrière la vitre ; au fond le comptoir, son dessus de zinc, ses tabourets et sa barre de cuivre ; derrière, les bouteilles devant un miroir, sous la pendule
+    else if(s===7){      // le café : deux guéridons derrière la vitre ; au fond le comptoir, son dessus de zinc, ses tabourets et sa barre de cuivre ; derrière, les bouteilles devant un miroir, sous la pendule
       const zi=[186,194,192],cu=[196,140,78],ac=[84,50,38],pan=[126,80,52],noir=[52,46,50];
       boite(a1,mur,-D,-D+.03,e0,1.1,ac,'nh');face([[a1+.03,-D,e0],[a1+.03,-.2,e0],[a1+.03,-.2,1.1],[a1+.03,-D,1.1]],[1,0,0],ac);if(!coin)face([[mur-.03,-D,e0],[mur-.03,-.2,e0],[mur-.03,-.2,1.1],[mur-.03,-D,1.1]],[-1,0,0],ac);
       for(let x=0;x<9;x++)for(let y=0;y<6;y++)if((x+y)&1){const u0=a1+(mur-a1)*x/9,u1=a1+(mur-a1)*(x+1)/9,n0=-D+(D-.2)*y/6,n1=n0+(D-.2)/6;face([[u0,n0,e0+.004],[u1,n0,e0+.004],[u1,n1,e0+.004],[u0,n1,e0+.004]],[0,0,1],[92,72,68]);}      // le carrelage en damier
@@ -152,8 +152,17 @@ Object.assign(Decor.prototype,{
       const H=D>1.3?[1.36,1.74]:[h0+.9,h0+1.26],w0=a1+.2,w1=mur-.2;boite(w0-.04,w1+.04,-D,-D+.03,H[0]-.14,H[1]+.42,ac,'nhuv');boite(w0,w1,-D+.03,-D+.034,H[0]-.1,H[1]+.38,[146,164,166],'n');for(let j=0;j<4;j++){const x=w0+(w1-w0)*(j+.15)/4;face([[x,-D+.036,H[0]-.1],[x+.1,-D+.036,H[0]-.1],[x+.28,-D+.036,H[1]+.38],[x+.18,-D+.036,H[1]+.38]],[0,1,0],[172,188,188]);}
       const mi=(w0+w1)/2;for(const z of H){boite(w0,w1,-D,-D+.18,z-.03,z,pan,'nhb');let k=0;for(let u=w0+.1;u<w1-.06;u+=.105,k++){if(al(k,z*9|0)<.1||z===H[1]&&Math.abs(u-mi)<.2)continue;objet(k%3?'vinr':'vinb',u,-D+.1,z,k,.95);}}
       tour(mi,-D+.05,H[1],[[.05,0],[.05,.03,pan]],6);for(let j=0;j<12;j++){const f=t=>[mi+.17*Math.cos(t),-D+.06,H[1]+.19+.17*Math.sin(t)],t0=j*Math.PI/6;face([f(t0),f(t0),f(t0+Math.PI/6),[mi,-D+.06,H[1]+.19]],[0,1,0],cu);}cadran(mi,-D+.066,H[1]+.19,.14,g);}
+    else if(s===8){      // le bureau de poste : au fond le tri, un casier plein de lettres ; devant, le guichet et ses grilles de laiton ; à la vitre, des colis
+      const la=[206,168,84],pa=[[196,156,104],[178,136,88],[212,176,124]],let_=[[238,232,214],[228,214,184],[206,216,232],[240,226,196]],u0=a1+.1,u1=mur-.1,z0=D>1.3?1.12:h0+.5,nz=5,pz=.2,nu=Math.max(4,Math.round((u1-u0)/.19)),pu=(u1-u0)/nu;
+      boite(u0,u1,-D,-D+.03,z0,z0+nz*pz,[70,48,34],'n');for(let i=0;i<=nu;i++)boite(u0+i*pu-.009,u0+i*pu+.009,-D+.03,-D+.2,z0,z0+nz*pz,bois,'nuv');for(let j=0;j<=nz;j++)boite(u0,u1,-D+.03,-D+.21,z0+j*pz-.012,z0+j*pz+.012,ton_(bois,1.2),'nhb');
+      for(let i=0;i<nu;i++)for(let j=0;j<nz;j++){const q=al(i,j,3);if(q<.22)continue;const n=1+(q*3|0);for(let k=0;k<n;k++){const x=u0+i*pu+.025+k*.034;boite(x,x+.026,-D+.05,-D+.17-.012*k,z0+j*pz+.012,z0+j*pz+.13+al(i,j,k)*.035,let_[hache(g,i,j,k)%4],'nhv');}}
+      boite(u0-.03,u1+.03,-D,-D+.24,z0+nz*pz+.01,z0+nz*pz+.07,ton_(bois,1.3),'nb');cadran(um,-D+.03,Math.min(h1-.24,z0+nz*pz+.27),.16,g+1);
+      if(D>1.6){const n=-D+1.05,A=a1+.1,Z=mur-.1;boite(A,Z,n-.4,n,e0,1.04,bois,'nuv');for(let u=A+.08;u<Z-.2;u+=.42)boite(u,Math.min(Z-.06,u+.34),n,n+.014,e0+.16,.9,ton_(bois,1.2),'nh');boite(A-.03,Z+.03,n-.44,n+.05,1.04,1.09,ton_(bois,1.4));
+        const nb=Math.max(1,Math.round((Z-A)/.95)),l=(Z-A)/nb;for(let i=0;i<=nb;i++)boite(A+i*l-.02,A+i*l+.02,n-.06,n-.02,1.09,1.92,la,'nuv');boite(A,Z,n-.07,n-.01,1.88,1.95,la,'nhb');for(let i=0;i<nb;i++){const v=A+i*l;boite(v,v+l,n-.055,n-.03,1.44,1.465,la,'nh');for(let u=v+.09;u<v+l-.04;u+=.09)boite(u-.006,u+.006,n-.05,n-.036,1.465,1.88,la,'n');}      // sous la grille, le passage de la main
+        const x=A+l*.5;boite(x-.13,x+.13,n-.3,n-.08,1.09,1.12,[70,56,48]);boite(x-.02,x+.02,n-.21,n-.17,1.12,1.3,la);boite(x-.1,x+.1,n-.27,n-.11,1.3,1.315,la);}
+      const P=[[a+.3,-.46,.34,.24,.24,0],[a+.26,-.44,.24,.18,.16,.24],[um+.02,-.42,.26,.2,.18,0],[b-.36,-.46,.4,.26,.2,0],[b-.42,-.46,.28,.2,.15,.2]];P.forEach(([u,n,l,p,z,y],k)=>{if(coin&&u+l/2>bout(n-p/2)-.05)return;const c=pa[(k+g)%3],h=h0+y;boite(u-l/2,u+l/2,n-p/2,n+p/2,h,h+z,c);boite(u-.012,u+.012,n+p/2,n+p/2+.004,h,h+z,[236,226,200],'n');boite(u-l/2,u+l/2,n+p/2,n+p/2+.005,h+z*.5-.01,h+z*.5+.01,[236,226,200],'n');boite(u-.012,u+.012,n-p/2,n+p/2,h+z,h+z+.004,[236,226,200],'h');boite(u+l*.2,u+l*.42,n+p/2,n+p/2+.006,h+z*.62,h+z*.88,[196,60,52],'n');});}
     // les montants de la vitre
-    B.mat(G,K_UNI,DEVANT[s]);for(const [p,q] of [[a,a+.05],[um-.035,um+.035],[b-.05,b]])w.boite(p,q,-.14,-.07,h0,h1,undefined,'hb');
+    B.mat(G,K_UNI,DEVANT[s]);for(const [p,q] of s===8?[]:[[a,a+.05],[um-.035,um+.035],[b-.05,b]])w.boite(p,q,-.14,-.07,h0,h1,undefined,'hb');
     w.boite(a,b,-.14,-.07,h0,h0+.06,undefined,'b');w.boite(a,b,-.14,-.07,h1-.42,h1-.38);w.boite(a,b,-.14,-.07,h1-.05,h1,undefined,'h');
   }
 });

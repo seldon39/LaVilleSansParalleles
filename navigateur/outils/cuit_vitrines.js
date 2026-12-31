@@ -3,7 +3,7 @@
 const fs=require('fs'),path=require('path'),F=path.join(__dirname,'../src/04_vplats.js');if(fs.existsSync(F))fs.unlinkSync(F);
 const g=require('../test/charge')(9,'Decor,Mur,VITRINE,HE,peintMurs,K_VIT,DEVANT');
 const {L,n}=g.peintMurs(),[x0,y0,x1,y1]=g.VITRINE,W=x1-x0,H=y1-y0,E=3,lm=2.6,oeil=[0,5,1.6],out=[],R=[];
-for(let t=0;t<8;t++){
+for(let t=0;t<9;t++){
   const D=Object.create(g.Decor.prototype);D.tx=n;D.M={q:5};D.L=12;const a=6+x0/64*lm,b=6+x1/64*lm,Y=v=>g.HE*(1-v/80),h0=Y(y1),h1=Y(y0);oeil[0]=(a+b)/2;
   const w0=W*E,h_=H*E,im=new Float32Array(w0*h_*3),zb=new Float32Array(w0*h_).fill(1e9);let kind=0,tex=0,col=[255,255,255],nt=0,pile=[];
   const proj=p=>{const d=oeil[1]-p[1],k=(oeil[1]+.12)/d;return [(oeil[0]+(p[0]-oeil[0])*k-a)/(b-a)*w0,(h1-(oeil[2]+(p[2]-oeil[2])*k))/(h1-h0)*h_,d];};

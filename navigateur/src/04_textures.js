@@ -15,7 +15,8 @@ const NOIR=[22,20,26],BOIS=[84,56,40],PIERRE=[214,204,184],FER=[34,36,46],VERRE=
 const RECT=[   // vitres de chaque style, en pixels (x0,y0,x1,y1), sur un module de 64 x 80
   [21,15,43,72],[18,17,46,69],[17,22,47,61],[14,16,50,69]];
 const PORTE=[19,16,45,80],VITRINE=[4,20,60,68],ATTIQUE=[[21,24,43,66],[19,25,45,65],[17,22,47,61],[15,25,49,65]];
-const DEVANT=[[44,58,86],[108,38,40],[56,86,66],[76,50,84],[74,84,46],[104,70,88],[134,88,48],[70,50,44]];      // la couleur de chaque devanture : libraire, boulanger, chapelier, horloger, primeur, fleuriste, jouets, café
+const DEVANT=[[44,58,86],[108,38,40],[56,86,66],[76,50,84],[74,84,46],[104,70,88],[134,88,48],[70,50,44],[46,54,72]];      // la couleur de chaque devanture : libraire, boulanger, chapelier, horloger, primeur, fleuriste, jouets, café ; puis le bureau de poste
+const BAIE=[6,5,58,64];      // les grandes baies de la Poste, sur un module de 64 x 80
 // Doublement des planches : les contours obliques sont adoucis (règle « Scale2x »), puis chaque matière est redessinée au pixel fin.
 function double(T,fin){
   const w=T.w,h=T.h,o=new Toile(w*2,h*2),A=new Uint32Array(T.a.buffer),B=new Uint32Array(T.b.buffer),OA=new Uint32Array(o.a.buffer),OB=new Uint32Array(o.b.buffer),id=(x,y)=>((y<0?0:y>=h?h-1:y)*w+((x+w)%w));
@@ -96,7 +97,7 @@ function peintMurs(){
     add('mur'+s,T=>mur(T,s));
   }
   // les devantures vues de loin : le cadre peint, et l'image de la pièce cuite d'avance (outils/cuit_vitrines.js)
-  for(let t=0;t<8;t++)add('vit'+t,T=>{const [x0,y0,x1,y1]=VITRINE,c=DEVANT[t];T.r(0,0,64,80,c,0,0,40).r(0,4,64,1,ton(c,1.6)).r(0,17,64,1,ton(c,.5)).r(x0,y0,x1-x0,y1-y0,NOIR);
+  for(let t=0;t<9;t++)add('vit'+t,T=>{const [x0,y0,x1,y1]=VITRINE,c=DEVANT[t];T.r(0,0,64,80,c,0,0,40).r(0,4,64,1,ton(c,1.6)).r(0,17,64,1,ton(c,.5)).r(x0,y0,x1-x0,y1-y0,NOIR);
     const v=typeof VPLATS==='undefined'?null:VPLATS[t];if(v)for(let y=0;y<y1-y0;y++)for(let x=0;x<x1-x0;x++){const k=v.d.charCodeAt(y*(x1-x0)+x)-40;T.p(x0+x,y0+y,[v.p[3*k],v.p[3*k+1],v.p[3*k+2]],0,150,40);}
     T.r(x0,y1-3,x1-x0,2,BOIS).r(4,71,56,7,ton(c,.6)).r(5,72,54,5,ton(c,1.25));});
   // les enseignes, huit par planche, en français puis en anglais
