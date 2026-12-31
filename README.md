@@ -27,6 +27,7 @@ Ou télécharger [`index.html`](index.html) et l'ouvrir : tout tient dans ce seu
 | Agir | E ou Espace | A ou X |
 | Carte | M ou B | Y |
 | Sur la carte : crayon, puis tracer un itinéraire de point en point, ou poser un repère | clic, viser, clic | A, stick droit, A |
+| Sur la carte : la déplacer sans crayon | G, puis la souris | clic du stick droit, puis stick droit |
 | Sur la carte : changer de repère | molette ou 1 à 5 | LB |
 | Sur la carte : revenir à soi | clic droit | B |
 | Menu | Tab | Menu |
