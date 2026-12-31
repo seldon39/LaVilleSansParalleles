@@ -37,6 +37,8 @@ function dist(k,a,b){                                                           
 const polaire=(k,a,r)=>{const s=Sk(k,r);return [s*Math.sin(a),-s*Math.cos(a),Ck(k,r)];};   // point à la distance r dans la direction a (vers la droite)
 const direction=(k,m,p)=>{const v=app3(inv3(k,m),p);return Math.atan2(v[0],-v[1]);};       // direction de p vue du repère m
 const ecart=(a)=>{a=(a+Math.PI)%(2*Math.PI);if(a<0)a+=2*Math.PI;return a-Math.PI;};
+// un halo au bord : il tourne exactement de l'angle dont le joueur a tourné entre les positions W0 et W1 ; pour le reste, il glisse vers z à 170° par seconde au plus, sans jamais sauter
+const glisse=(k,W0,W1,phi,z,dt)=>{const A=mul3(inv3(k,W0),W1),la=phi-Math.atan2(A[3]-A[1],A[0]+A[4]),v=3*dt;return ecart(la+Math.max(-v,Math.min(v,ecart(z-la)*(1-Math.exp(-dt/.09)))));};
 // Une droite (géodésique) est donnée par une forme l avec l·p = S_k(distance signée de p à la droite).
 const forme=(l,p)=>l[0]*p[0]+l[1]*p[1]+l[2]*p[2];
 const asinK=(k,s)=>k<0?Math.asinh(s):k>0?Math.asin(Math.max(-1,Math.min(1,s))):s;

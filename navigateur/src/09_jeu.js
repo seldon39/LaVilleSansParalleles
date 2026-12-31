@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------------------------
 // Le jeu lui-même, sans affichage ni son : il tourne aussi hors du navigateur pour les essais.
 // ---------------------------------------------------------------------------------------------
-const SQUARE=28,RECUL=2,SEUL=60,REPIT=40,PAS=1/60,ABRI=.42,PLIAGE={plie:1.5,ferme:4.2,globe:5.4,fin:6.5};                    // le plan : à plat, plié, fermé en cube, gonflé en globe (secondes)
+const SQUARE=28,RECUL=2,SEUL=60,PERDU=150,REPIT=40,PAS=1/60,ABRI=.42,PLIAGE={plie:1.5,ferme:4.2,globe:5.4,fin:6.5};                    // le plan : à plat, plié, fermé en cube, gonflé en globe (secondes)
 
 const ERRE=45;                                                                             // secondes entre deux déplacements de la porte jaune
 // les pièces de l'appartement : huit pans de mur chacune, « meuble+ce qui est accroché au-dessus » ; et l'encombrement des meubles profonds (demi-largeur, saillie), en mètres
@@ -45,9 +45,14 @@ class Jeu{
     this.metros.push(g);return g;}
   plein(c,j){for(let i=0;i<this.M.p&&this.vide(c,j);i++)j=(j+1)%this.M.p;return j;}                              // le premier coin bâti à partir de j
   vide(c,j){if(this.M.style!=='couloirs'){if(!this.sqB||!this.M.square())return false;let v=c.vd;if(!v||c.vdS!==this.sqB){c.vdS=this.sqB;v=c.vd=[...Array(this.M.p).keys()].map(i=>this.carre(c.a,i));}return v[j];}
+    if(this.i==='libre'){if(!this.atria())return false;let v=c.vd;if(!v||c.vdS!==this.sqS){c.vdS=this.sqS;v=c.vd=[...Array(this.M.p).keys()].map(i=>this.carre(c.a,i));}return v[j];}
     if(!this.vides||!this.vides.size)return false;let v=c.vd;if(!v||c.vdS!==this.vides){c.vdS=this.vides;v=c.vd=[...Array(this.M.p).keys()].map(i=>this.vides.has(this.M.P.cleBloc(c.a,i)));}return v[j];}
+  // Y a-t-il des atriums ici ? Dans l'histoire, ceux que le labyrinthe a creusés ; en exploration, où les couloirs n'ont pas de fin, ils sont répartis comme les squares de la ville.
+  atria(){return this.i==='libre'?this.nom==='couloirs':!!this.vides&&this.vides.size>0;}
+  // En exploration, le métro n'a ni sections ni sas : une salle sur trois environ reçoit les sièges d'un sas et une plaque, les autres le panneau de sortie. Rend le bras où sont les sièges, ou -1.
+  repos(c){const M=this.M;if(this.quai||M.p!==3||!(M.habit||'').startsWith('metro'))return -1;if(c.cle===this.cles.maison||hache(c.cle,91)%3)return -1;let b=0,m=Infinity;for(let e=0;e<3;e++){const h=hache(this.cleBord(c,e),94);if(h<m){m=h;b=e;}}return b;}
   // ce qu'il y a dedans, vu d'un des cinq coins : 0 un fauteuil, 1 un fauteuil de travers, 2 une plante
-  garni(c,j){const h=this.coins&&this.coins.get(this.M.P.cleBloc(c.a,j));return h?h.get(c.cle)??0:0;}
+  garni(c,j){if(this.i==='libre')return hache(c.cle,this.M.P.cleBloc(c.a,j),92)%3;const h=this.coins&&this.coins.get(this.M.P.cleBloc(c.a,j));return h?h.get(c.cle)??0:0;}
   ouvert(c,e,mou){if(!this.passages)return true;const t=this.passages.get(this.cleBord(c,e));return t==='libre'||t==='sas'||!!mou&&t==='tache';}      // un sas n'a pas de porte : on y passe et on y voit ; le papier taché, seul le joueur le traverse
   cleBord(c,e){const b=c.kb||(c.kb=[]);return b[e]??(b[e]=this.M.P.cleBord(c.a,e));}
   plan(dep,mou){                                                                           // plus courts chemins dans les rues depuis un carrefour
@@ -125,17 +130,17 @@ class Jeu{
     const l=PIECES[t].slice(),s=(hache(c.cle,63)>>>4)%this.M.p*2;for(let i=l.length-1;i>0;i--){const j=hache(c.cle,i,65)%(i+1);[l[i],l[j]]=[l[j],l[i]];}
     if(MEUBLES[l[s].split('+')[0]]){const e=l.findIndex(n=>!MEUBLES[n.split('+')[0]]);[l[s],l[e]]=[l[e],l[s]];}      // rien de profond là où peut se tenir le lampadaire
     if(K.size>200)K.clear();K.set(c.cle,{t,l});return l;}
-  bancs(c,s){const e=3-this.bordDe(c,s.k0)-this.bordDe(c,s.k1),l=[];l[2*e]='banc';l[2*((e+2)%3)+1]='banc';for(let i=0;i<6;i++)l[i]=l[i]||'';return l;}      // les sièges d'un sas se font face dans le bras fermé
+  bancs(c,s){const e=typeof s==='number'?s:3-this.bordDe(c,s.k0)-this.bordDe(c,s.k1),l=[];l[2*e]='banc';l[2*((e+2)%3)+1]='banc';for(let i=0;i<6;i++)l[i]=l[i]||'';return l;}      // les sièges d'un sas se font face dans le bras fermé
   pousse(q,r,joueur){const M=this.M,k=M.k,U=M.U;r*=U;let touche=0;
     const recule=(l,pen)=>{const m=q.P,a=l[0]*m[0]+l[1]*m[3]+l[2]*m[6],b=l[0]*m[1]+l[1]*m[4]+l[2]*m[7],an=Math.atan2(a,-b);q.P=mul3(mul3(mul3(m,tourne(an)),avance(k,-pen)),tourne(-an));touche=1;};
     for(let it=0;it<3;it++){const p=col3(q.P,2);let ok=true;
       for(let j=0;j<M.p;j++){if(this.vide(q.c,j)){                                          // un atrium : le poteau d'angle, la table basse, le fauteuil ou la plante
-          for(const [o,R] of this.passages?this.M.atrium(this.garni(q.c,j)):(m=>[[M.V0,{metro:1.98,horloge:.85,kiosque:2.55}[m]],...M.square().ob.slice(0,m==='kiosque'?3:2)])(this.milieu(M.P.cleBloc(q.c.a,j)))){const z=app3(M.P.rot[j],o),d=dist(k,z,p),m=R*U+r-.06*U;if(d<m&&d>1e-7){const a=direction(k,q.P,z);q.P=mul3(mul3(mul3(q.P,tourne(a)),avance(k,d-m)),tourne(-a));if(!joueur)q.P=mul3(mul3(mul3(q.P,tourne(a+Math.PI/2)),avance(k,.05*U)),tourne(-a-Math.PI/2));touche=1;ok=false;}}
+          for(const [o,R] of M.style==='couloirs'?this.M.atrium(this.garni(q.c,j)):(m=>[[M.V0,{metro:1.98,horloge:.85,kiosque:2.55}[m]],...M.square().ob.slice(0,m==='kiosque'?3:2)])(this.milieu(M.P.cleBloc(q.c.a,j)))){const z=app3(M.P.rot[j],o),d=dist(k,z,p),m=R*U+r-.06*U;if(d<m&&d>1e-7){const a=direction(k,q.P,z);q.P=mul3(mul3(mul3(q.P,tourne(a)),avance(k,d-m)),tourne(-a));if(!joueur)q.P=mul3(mul3(mul3(q.P,tourne(a+Math.PI/2)),avance(k,.05*U)),tourne(-a-Math.PI/2));touche=1;ok=false;}}
           if(!ok)break;continue;}
         const [fa,fb]=M.murs[j],a=asinK(k,forme(fa,p))+r,b=asinK(k,forme(fb,p))+r;if(a>1e-9&&b>1e-9){ok=false;if(a<b)recule(fa,a);else recule(fb,b);break;}}
       if(ok)break;}
     if(this.passages)for(let e=0;e<M.p;e++){const p=col3(q.P,2),d=asinK(k,forme(M.bords[e],p))+r;if(d>1e-9&&!this.ouvert(q.c,e,joueur))recule(M.bords[e],d);}
-    const sas=this.quai&&M.p===3?this.sasDe(q.c):null,l=M.habit==='appart'?this.meubles(q.c):sas?this.bancs(q.c,sas):null;if(l){for(let s=0;s<l.length;s++){const b=l[s]&&MEUBLES[l[s].split('+')[0]];if(!b)continue;   // les meubles : une boîte contre le mur, dont on sort par le côté le plus proche
+    const sas=this.quai&&M.p===3?this.sasDe(q.c):null,rep=this.passages?-1:this.repos(q.c),l=M.habit==='appart'?this.meubles(q.c):sas?this.bancs(q.c,sas):rep>=0?this.bancs(q.c,rep):null;if(l){for(let s=0;s<l.length;s++){const b=l[s]&&MEUBLES[l[s].split('+')[0]];if(!b)continue;   // les meubles : une boîte contre le mur, dont on sort par le côté le plus proche
       const F=M.boite(s>>1,s&1,...b),p=col3(q.P,2),e=F.map(f=>asinK(k,forme(f,p))+r);if(e[0]>1e-9&&e[1]>1e-9&&e[2]>1e-9){const i=e.indexOf(Math.min(...e));recule(F[i],e[i]);}}}
     if(this.passages&&M.habit==='appart')for(let e=0;e<M.p;e++){const p=col3(q.P,2),d=asinK(k,forme(M.bords[e],p)),x=asinK(k,forme(M.axes[e],p)),h=.92*U-r*.6;if(d>-r*.55&&Math.abs(x)>h){const a=d+r*.55,b=Math.abs(x)-h;if(a<b)recule(M.bords[e],a);else recule(x>0?M.axes[e]:M.axes[e].map(t=>-t),b);}}
     if(this.obst(q.c)){const p=col3(q.P,2),d=dist(k,[0,0,1],p),R=(this.obst(q.c)==='metro'?1.98:1.15)*U+r;if(d<R&&!(joueur&&this.ballon>.05)){const m=repere(k,p),a=direction(k,m,[0,0,1]);const l=Math.max(d,1e-5);if(l<1e-4){q.P=mul3(q.P,avance(k,.01*U));}else{const w=mul3(m,tourne(a));const pen=R-d;const np=col3(mul3(w,avance(k,-pen)),2);q.P=this.memeCap(q.P,np);}touche=1;}}
@@ -192,7 +197,7 @@ class Jeu{
       for(let e=0;e<M.p;e++){if(e===de||!this.ouvert(c,e))continue;const E=mul3(R,M.P.rot[e]),A=app3(E,(this.vide(c,(e+M.p-1)%M.p)?this.ouvL:this.ouv)[0]),B=app3(E,(this.vide(c,e)?this.ouvL:this.ouv)[1]);let a=Math.atan2(A[0],-A[1]),b=Math.atan2(B[0],-B[1]);
         let lo,hi;if(n===0){const w=((b-a)%6.283185307+6.283185307)%6.283185307;lo=a;hi=a+(w>Math.PI+.2?6.2831853:w);if(w>Math.PI+.2){lo=a;hi=a+6.28;}}else{lo=mi+ecart(a-mi);hi=mi+ecart(b-mi);if(lo>hi){const t=lo;lo=hi;hi=t;}lo=Math.max(lo,mi-la);hi=Math.min(hi,mi+la);if(hi-lo<1e-5)continue;}
         const v=this.voisin(c,e);const d=dist(k,pj,col3(v.rel,2));if(d>D||n>26)continue;v.dv=d;met(v);direct.add(v.cle);const f=M.P.calage(M.P.va(c.a,e),v.a);pile.push([v,f,(lo+hi)/2,(hi-lo)/2,n+1]);}}
-    if(this.vides&&this.vides.size||M.style!=='couloirs'&&this.sqB&&M.square())for(const c of o)for(let j=0;j<M.p;j++)if(this.vide(c,j)){met(this.voisin(c,j));met(this.voisin(c,(j+1)%M.p));}      // un atrium se dessine en entier dès qu'on en voit un coin
+    if(M.style==='couloirs'&&this.atria()||M.style!=='couloirs'&&this.sqB&&M.square())for(const c of o)for(let j=0;j<M.p;j++)if(this.vide(c,j)){met(this.voisin(c,j));met(this.voisin(c,(j+1)%M.p));}      // un atrium se dessine en entier dès qu'on en voit un coin
     if(!this.passages){const L=o.slice(),r=cote*M.U;for(const c of L)if(c.dv<r)for(let e=0;e<M.p;e++){const v=this.voisin(c,e);if(!v.dvn){}met(v);}for(const c of this.vus_)if(dist(k,pj,col3(c.rel,2))<pres*M.U)met(c);}
     o.sort((a,b)=>a.dv-b.dv);return o;}
   aVue(o){const c=o.c&&this.vus_.carte.get(o.c.cle);return !!(c&&this.direct&&this.direct.has(c.cle));}   // son carrefour est-il dans le champ, au moins en partie ? (pour ne pas le faire surgir ou disparaître sous les yeux)
@@ -290,7 +295,7 @@ class Jeu{
   lance(i,def){                                                                            // i : numéro de nuit ; 'fin' : tournée sans fin ; 'libre' : exploration
     const N=this.N=i==='libre'?{m:def.nom,o:[],t:['','']}:i==='fin'?this.tournee():i==='defi'?this.leDefi(def):NUITS[i];this.i=i;this.rg=typeof i==='number'?i*7919+17:i==='defi'?hache(def,3)&0x7fffffff:Math.floor(this.t*977)+this.cp*31+5;this.trouvees=null;this.absent=0;this.jokers=3;this.raison='';this.chasse=!!(N.h&&!N.h.vient||N.o.some(o=>o.h&&!o.h.vient||o.t==='quai'&&!o.calme));this.table=null;this.posee=0;
     // ce que valent les lettres en bas de l'écran : des lettres de rechange pendant une livraison, les lettres déjà retrouvées pendant une recherche, rien sinon
-    this.vies=!this.chasse?null:N.o.some(o=>o.t==='trouve')?'trouve':N.o.some(o=>o.t==='livre'&&!o.rouge||o.t==='quai'&&!o.calme&&!o.inv)?'joker':null;this.graine=i==='fin'||i==='defi'?this.rg%1000+3:1;this.etape=-1;this.fini=null;this.homme=this.guide=this.chat=this.banc=null;this.sors=this.sombre=this.remise=this.guidee=0;this.egC=null;this.egL=0;this.itC=null;this.poches=0;this.parcouru=0;this.duree=0;this.message=null;this.fondu=1;this.allumes=new Set();this.traces=[];this.noir=N.noir;this.rallume=null;this.rdv=null;this.buts=[];this.but=null;this.o=null;this.file=null;this.essDit=0;this.attend=null;this.indice=this.coins=this.tables=this.typeP=this.route1=this.route2=null;this.pliage=this.leve=0;this.plSens=1;this.plVite=0;this.double=this.tour=this.longe=this.jaune=this.verte=null;this.fleche=0;this.delai=0;this.invite=null;this.papierDit=0;this.rare=this.rareG=null;this.rareN=this.rareV=this.rareR=0;
+    this.vies=!this.chasse?null:N.o.some(o=>o.t==='trouve')?'trouve':N.o.some(o=>o.t==='livre'&&!o.rouge||o.t==='quai'&&!o.calme&&!o.inv)?'joker':null;this.graine=i==='fin'||i==='defi'?this.rg%1000+3:1;this.etape=-1;this.fini=null;this.homme=this.guide=this.chat=this.banc=null;this.sors=this.sombre=this.remise=this.guidee=0;this.perdu=0;this.perduC=this.piste=null;this.egC=null;this.egL=0;this.itC=null;this.poches=0;this.parcouru=0;this.duree=0;this.message=null;this.fondu=1;this.allumes=new Set();this.traces=[];this.noir=N.noir;this.rallume=null;this.rdv=null;this.buts=[];this.but=null;this.o=null;this.file=null;this.essDit=0;this.attend=null;this.indice=this.coins=this.tables=this.typeP=this.route1=this.route2=null;this.pliage=this.leve=0;this.plSens=1;this.plVite=0;this.double=this.tour=this.longe=this.jaune=this.verte=null;this.fleche=0;this.delai=0;this.invite=null;this.papierDit=0;this.rare=this.rareG=null;this.rareN=this.rareV=this.rareR=0;
     // un événement rare toutes les deux livraisons en moyenne : 2 chances sur 3 après une livraison calme, 3 sur 10 sinon ; quand la livraison passe par les couloirs ou l'appartement, il a lieu dedans une fois sur deux
     {const al=n=>alea(this.sel||0,i,n);this.rareO=typeof i==='number'&&i>1&&al(75)<(this.rareAv?.3:.65);const de=this.rareO&&i!==8&&al(74)<.5&&N.o.some(o=>o.m==='couloirs'||o.m==='appart');this.rareT=this.rareO&&!de?6+16*al(78):0;}
     this.ballon=0;this.mort=0;
@@ -467,6 +472,7 @@ class Jeu{
   // lampes en fin de vie : une sur huit dans les couloirs, une sur quinze en ville. Calmes quelques secondes, puis une salve de ratés.
   // Rend null (lampe saine), 1 (allumée) ou 0 (éteinte) ; la lumière et le grésillement lisent la même valeur.
   vacille(c){const M=this.M,C=M.style==='couloirs',Q=this.quai;if(Q){const s=this.secDe(c);if(!s||s.sec.an!=='lampe')return null;const u=this.t%2.4;return u<1.3&&alea(Math.floor(u*5),Math.floor(this.t/2.4),7)<.6?0:1;}   // dans le métro, une lampe qui grésille est une anomalie
+    if((M.habit||'').startsWith('metro'))return null;      // en exploration, le métro est bien éclairé partout
     if(M.jour||this.noir||!C&&M.style!=='ville'||alea(c.cle,3)>=(C?.13:.067))return null;
     if(!C&&(c.cle===this.cles.maison||this.decor(c).centre))return null;
     const T=4.5+3*alea(c.cle,4),p=this.t/T+alea(c.cle,5),s=Math.floor(p),u=(p-s)*T;return u<.9+1.7*alea(s,c.cle,6)&&alea(Math.floor(u*5),s,c.cle%9973)<.55?0:1;}
@@ -652,10 +658,10 @@ class Jeu{
     if(!(c.va>.12))return pose();const f=Math.floor((c.fo||0)*8)&7;return [c.va>3?'galop':c.va>1.5?'trot':'pas',f];}
 
   // La flèche : à la première livraison de l'histoire seulement (sansFleche), ni dans les tournées sans fin, ni dans les défis. Ailleurs, on se guide avec la carte et des indications, et elle ne revient jamais ;
-  // ni la lettre ni l'immeuble n'apparaissent sur la carte, même si l'on reste perdu. La porte jaune non plus : à chaque déplacement, elle s'installe un peu plus près.
+  // ni la lettre ni l'immeuble n'apparaissent sur la carte, même si l'on reste perdu : seul un halo bleu, au bord du plan, dit de quel côté est la rue tant qu'elle n'y est pas écrite (Carte.halo). La porte jaune non plus : à chaque déplacement, elle s'installe un peu plus près.
   // Sur le chemin du retour, quand la lune est dans le ciel, il n'y a jamais de flèche : elle se tient au-dessus de la Poste. Si l'on se perd, un mot rappelle que le ciel est plus clair de son côté.
   sousLune(){const M=this.M,o=this.o;return !!o&&o.t==='rentre'&&!this.passages&&M.k<=0&&M.style!=='couloirs'&&!M.neige&&!M.pluie&&!M.jour;}
-  fEgare(dt){const b=this.but,lune=this.sousLune();if(this.sansGuide()){this.guidee=0;if(this.o.t==='cherche')this.fVoix(dt);else this.fAir(dt);return;}const sans=this.sansFleche();if(this.passages||!sans&&!this.o.libre&&!lune){this.guidee=sans?0:1;return;}
+  fEgare(dt){const b=this.but,lune=this.sousLune();if(this.passages&&this.nom==='couloirs')this.fPiste(dt);if(this.sansGuide()){this.guidee=0;if(this.o.t==='cherche')this.fVoix(dt);else this.fAir(dt);return;}const sans=this.sansFleche();if(this.passages||!sans&&!this.o.libre&&!lune){this.guidee=sans?0:1;return;}
     const cle=this.etape+'|'+this.buts.length,x=b&&this.chem.get(b.etre?b.etre.a.cle:b.cle),n=x?x.n:99;if(cle!==this.egC){this.egC=cle;this.egN=n;this.egT=0;}this.guidee=0;
     if(n<this.egN){this.egN=n;this.egT=0;}else{this.egT+=dt;if(lune&&!this.egL&&this.egT>14){this.egL=1;this.dis('clarte',6);}}}
   // L'appartement : un seul salon, des bureaux et des chambres. Le chemin de l'entrée au salon, puis du salon à l'escalier de service, se dit en pièces (« une chambre, puis un bureau »).
@@ -667,6 +673,11 @@ class Jeu{
   enfilade(r){const L=this.langue,m=L?['','a study','a bedroom']:['','un bureau','une chambre'],l=r.map(t=>m[t]);return l.length<2?l[0]||'':l.slice(0,-1).join(', ')+(L?', then ':', puis ')+l[l.length-1];}
   // une lettre sur la table basse d'un atrium ; pour y aller, on passe par sa salle la plus proche de l'entrée
   surTable(b){const P=this.M.P,w=c=>this.pied.get(c.cle)??99,C=this.salles.filter(c=>this.coins.get(b).has(c.cle)).sort((x,y)=>w(x)-w(y)),c=C[0],j=[...Array(this.M.p).keys()].find(j=>P.cleBloc(c.a,j)===b);return {a:c.a,cle:c.cle,H:this.Hde(c),p:app3(P.rot[j],this.M.V0),genre:'lettre',table:b};}
+  // Dans les couloirs, après PERDU secondes sans atteindre l'objectif du moment (une lettre, le vieux facteur, la porte verte), une lueur bleue au bord de l'écran dit par où passer : elle vise la salle suivante du chemin vers le plus proche,
+  // et s'éteint quand on y est. Une lettre trouvée, une étape finie, et le compte repart de zéro. Aucun mot ne l'explique : au joueur de comprendre.
+  fPiste(dt){let x=null;for(const b of this.buts){const y=this.prochain(b.etre?(b.etre.c||b.etre.a).cle:b.cle);if(y&&(!x||y.n<x.n))x=y;}const n=x?x.n:0,cle=this.etape+'|'+this.buts.length;if(cle!==this.perduC){this.perduC=cle;this.perdu=0;}
+    const M=this.M,W=mul3(inv3(M.k,this.H),this.P),q=this.piste||(this.piste={z:0}),on=(this.perdu+=dt)>PERDU&&!!x&&n>0;if(on){const z=direction(M.k,this.P,col3(x.c.rel,2));q.a=q.z>0&&q.W?glisse(M.k,q.W,W,q.a,z,dt):z;}
+    else if(q.z>0&&q.W)q.a=glisse(M.k,q.W,W,q.a,q.a,dt);q.W=W;q.z=Math.max(0,Math.min(1,q.z+(on?dt:-dt)/1.2));}
   // La porte verte se cherche à l'indice, sans flèche. Quand on tourne en rond (SEUL secondes sans s'en rapprocher d'une salle), un courant d'air dit de quel côté elle est.
   sansGuide(){if(this.nom==='appart'&&!!this.typeP&&(this.o.t==='salon'||this.o.t==='sortie'))return true;return !!this.indice&&!this.quai&&(this.o.t==='sortie'||this.o.t==='trouve'&&!!this.tables||this.o.t==='cherche')&&this.nom==='couloirs';}
   indiceDit(){const i=this.indice,L=this.langue,n=(x,a)=>(L?['','one','two','three','four'][x]:['',a?'une':'un','deux','trois','quatre'][x]);return L?`${n(i.plantes)} plant${i.plantes>1?'s':''}, ${n(i.fauteuils)} armchair${i.fauteuils>1?'s':''}`:`${n(i.plantes,1)} plante${i.plantes>1?'s':''}, ${n(i.fauteuils)} fauteuil${i.fauteuils>1?'s':''}`;}
@@ -676,7 +687,7 @@ class Jeu{
     const dit=(m,d=4)=>{this.dis(m,d);v.n=x.n;v.t=0;v.pas=0;v.muet=d+1.5;this.ev('voix',{d:Math.min(13,1.5+2.2*x.n),a:x.n?direction(this.M.k,this.P,col3(x.c.rel,2)):0});};
     if(v.n===null)dit(x.n<=2?'voix'+Math.max(1,x.n):'voix0',5);else if(x.n<v.n)dit(x.n<=3?'voix'+Math.max(1,x.n):'voixP');else if(x.n>v.n)dit('voixL');else if(v.pas>25&&x.n>1)dit('voixT',5);}
   fAir(dt){const T=this.o.t==='trouve';const S=this.o.t==='salon';let x=null;for(const b of T?this.buts:[S?this.table:this.verte]){const y=this.prochain(b.cle);if(y&&(!x||y.n<x.n))x=y;}const n=x?x.n:0,cle=this.etape+'v'+(T?this.buts.length:'');if(cle!==this.egC){this.egC=cle;this.egN=n;this.egT=0;}if(n<this.egN){this.egN=n;this.egT=0;return;}if(!x||!n)return;
-    if((this.egT+=dt)>SEUL&&!this.message){this.egT=SEUL-25;const a=ecart(direction(this.M.k,this.P,col3(x.c.rel,2)));this.dis((T?'pap':S?'pen':'air')+'FDBG'[(Math.round(a/(Math.PI/2))+4)%4],5);}}
+    if((this.egT+=dt)>SEUL&&!this.message&&!(this.piste&&this.piste.z>0)){this.egT=SEUL-25;const a=ecart(direction(this.M.k,this.P,col3(x.c.rel,2)));this.dis((T?'pap':S?'pen':'air')+'FDBG'[(Math.round(a/(Math.PI/2))+4)%4],5);}}
   // direction à suivre vers le but, pour la flèche
   cap(){const b=this.but;if(!b||!b.pt)return null;if(this.passages&&this.reseau&&b.d>4){const x=this.prochain(b.cle||b.etre.a.cle);if(x&&x.n)return {a:direction(this.M.k,this.P,col3(x.c.rel,2)),d:Math.round((2*x.n)*this.M.a*this.M.R)};}return {a:direction(this.M.k,this.P,b.pt),d:b.d};}
 }

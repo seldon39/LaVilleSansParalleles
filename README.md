@@ -32,6 +32,8 @@ Ou télécharger [`index.html`](index.html) et l'ouvrir : tout tient dans ce seu
 | Sur la carte : revenir à soi | clic droit | B |
 | Menu | Tab | Menu |
 
+Quand la rue cherchée n'est pas écrite sur la carte, un halo bleu, au bord, dit de quel côté elle se trouve.
+
 Les commandes se changent dans les réglages. Le jeu marche aussi au doigt, sur téléphone : carte ouverte, on touche les rues l'une après l'autre pour tracer son itinéraire, on glisse pour déplacer le plan. Un casque aide : on entend de quel côté viennent les pas.
 
 | | |
