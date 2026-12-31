@@ -95,6 +95,10 @@ class Jeu{
   // Le pavage donne à chaque rue un numéro, les homonymes le plus loin possible les uns des autres ; la graine bat les noms. Un mot cité deux fois sort deux fois plus souvent parmi les premiers.
   nomRue(a,e){const g=this.graine+'|'+this.nom;let l=this.nomsR;if(!l||l.g!==g){const V=VOIES_LIEU[this.nom]||VOIES;l=this.nomsR=this.voies().flatMap((v,i)=>SAVANTS.map((s,j)=>({v,s,h:alea(i*1000+j,this.graine,8)/V.filter(w=>w[0]===v[0]).length}))).sort((a,b)=>a.h-b.h);l.g=g;}
     const {v,s}=l[this.M.P.numero(a,e)];return this.langue?v[1].replace('%s',SAV_EN[s]||s):v[0]+s;}
+  // les trois rues de l'envers, telles qu'on les lira une fois le plan plié : pour la carte que l'on plie
+  nomsPli(){const N=new Jeu(()=>{}),P=new Pavage(4,3);N.graine=this.graine;N.langue=this.langue;N.nom='envers';N.M={P,p:4,q:3};P.numerote(N.voies().length*SAVANTS.length);const a=P.origine();return [[a,1],[a,0],[P.va(a,0),1]].map(([a,e])=>N.plaqueRue(a,e));}
+  // le verso : les rues de Quadriaville autour de la Poste, avec leurs vrais noms
+  nomsVerso(){const N=new Jeu(()=>{}),P=new Pavage(4,4);N.graine=this.graine;N.langue=this.langue;N.nom='matin';N.M={P,p:4,q:4};P.numerote(N.voies().length*SAVANTS.length);const a=P.origine(),n=(a,e)=>N.plaqueRue(a,e),g=P.va(a,3);return {v0:n(a,0),h0:n(a,1),vg:n(g,1),vd:n(P.va(a,1),1),vgg:n(P.va(g,2),1),hh:n(P.va(a,0),1),hb:n(P.va(a,2),1)};}
   // le nom d'un square : « Square » s'il a des pelouses, « Place » s'il est trop petit ; deux squares proches n'ont jamais le même
   nomSquare(b){let i=this.nomsS.get(b);if(i===undefined){const n=SQUARES.length,pris=new Set([...this.nomsS.values()].slice(1-n));i=hache(b,this.graine,31)%n;while(pris.has(i))i=(i+1)%n;this.nomsS.set(b,i);}const s=SQUARES[i],g=!!this.M.square().l;return this.langue?`${SAV_EN[s]||s} ${g?'Gardens':'Square'}`:`${g?'Square':'Place'} ${s}`;}
   plaqueRue(a,e){const s=this.nomRue(a,e);return s[0].toUpperCase()+s.slice(1);}                    // sur une plaque : « Avenue Dehn » ; dans une adresse : « 12, avenue Dehn »
@@ -637,7 +641,8 @@ class Jeu{
     if(q.i<0){agit('aDeplier',()=>{if(!!q.f!==!!this.faces){this.nouveauPlan();return;}q.i=q.t=0;this.ev('papier');});return;}
     q.t+=dt;for(const x of E.combo||[])if(this.frappe(x))return;if(q.t>4){this.replie();this.ev('papier');}}
   fPliage(dt,A){const a=this.pliage;
-    if(this.plSens<0){this.pliage=Math.max(.6,a-dt*(A||this.plVite?4:1.35));if(A)this.plVite=5;for(const t of [PLIAGE.globe,PLIAGE.plie+1.1,PLIAGE.plie])if(a>=t&&this.pliage<t)this.ev('papier');if(this.pliage<=.6){this.pliage=this.plVite=0;this.plSens=1;this.suivant();}return;}   // à l'envers : le globe redevient un cube, puis une croix, à plat
+    if(this.plSens<0&&a<=.6){const v=this.plVerso||0;this.plVerso=v+dt*(A||this.plVite?2.6:1);if(A)this.plVite=5;if(v<.35&&this.plVerso>=.35){this.ev('papier');this.dis('pli5',3.4);}if(this.plVerso>=4.2){this.plVerso=this.pliage=this.plVite=0;this.plSens=1;this.suivant();}return;}      // la feuille est à plat : elle se retourne, et le second côté apparaît
+    if(this.plSens<0){this.pliage=Math.max(.6,a-dt*(A||this.plVite?4:1.35));if(A)this.plVite=5;for(const t of [PLIAGE.globe,PLIAGE.plie+1.1,PLIAGE.plie])if(a>=t&&this.pliage<t)this.ev('papier');return;}   // à l'envers : le globe redevient un cube, puis une croix, à plat
     if(A&&a>1)this.plVite=5;this.pliage=Math.min(PLIAGE.fin,a+dt*(this.plVite||1));for(const [t,e] of [[PLIAGE.plie,'papier'],[PLIAGE.plie+1.1,'papier'],[PLIAGE.ferme,'vient']])if(a<t&&this.pliage>=t)this.ev(e);
     if(a<PLIAGE.ferme&&this.pliage>=PLIAGE.ferme)this.dis('pli2',PLIAGE.globe-PLIAGE.ferme);if(a<PLIAGE.globe&&this.pliage>=PLIAGE.globe)this.dis('pli3',4);if(this.pliage>=PLIAGE.fin){this.pliage=this.plVite=0;this.suivant();}}
   // l'homme, au carrefour opposé : sur la sphère, au plus loin, il paraît immense
