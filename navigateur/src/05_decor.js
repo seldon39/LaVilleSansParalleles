@@ -59,7 +59,7 @@ class Decor{
     this.lot('sol',(B,m)=>this.sol(B,m,6));this.lot('sol1',(B,m)=>this.sol(B,m,2));
     for(const s of [0,1,2,3]){this.lot('bop'+s,(B,m)=>this.devantures(B,m,s,0));this.lot('bou'+s,(B,m)=>this.devantures(B,m,s,1));for(const l of [0,1])this.lot('ens'+s+l,(B,m)=>this.enseignes(B,m,s,l));}
     this.lot('lanterne',(B,m)=>this.lanterne(B));
-    this.lot('poste',(B,m)=>this.poste(B,m));for(const l of [0,1])this.lot('gravure'+l,(B,m)=>this.gravure(B,m,l));this.lot('jaune',(B,m)=>{const w=m(0),u=this.porteU,h=this.lm/2;B.mat(this.tx.jaune);w.face(u-h,u+h,0,HE,.03,[[0,1],[1,1],[1,0],[0,0]]);B.mat(this.tx.blanc,K_FEU,[255,214,90]);w.boite(u-.16,u+.16,.2,.5,2.95,3.3);});
+    this.lot('poste',(B,m)=>this.poste(B,m));this.lot('jaune',(B,m)=>{const w=m(0),u=this.porteU,h=this.lm/2;B.mat(this.tx.jaune);w.face(u-h,u+h,0,HE,.03,[[0,1],[1,1],[1,0],[0,0]]);B.mat(this.tx.blanc,K_FEU,[255,214,90]);w.boite(u-.16,u+.16,.2,.5,2.95,3.3);});
     this.lot('craie',(B,m)=>{const w=m(0),u=this.porteU;B.mat(this.tx.craie);w.face(u-.42,u+.42,1.0,2.05,-.3,[[0,1],[1,1],[1,0],[0,0]]);});
     for(const c of [0,1])this.lot('plaque'+c,(B,m)=>{const w=m(c),L=this.L,a=c?1:0;B.mat(0,K_PLAQUE);w.libre([[L-2.35,.17,3.0],[L-.15,.17,3.0],[L-.15,.17,3.36],[L-2.35,.17,3.36]],'n',[[a,1],[1-a,1],[1-a,0],[a,0]]);});
     for(let i=0;i<5;i++)for(let s=0;s<4;s++)this.lot('objet'+i+s,(B,m)=>this.objet(B,m,i,s));
@@ -239,9 +239,6 @@ class Decor{
       mat([30,30,38]);for(const t of [.2,.5,.8])w.face(a+l*t-.2,a+l*t+.2,.24,.4,.065,[[0,0],[1,0],[1,1],[0,1]]);}
     // la boîte aux lettres, contre le pilier
     const x=x1+pl*.5;mat([240,190,40]);b(x-.2,x+.2,.2,.46,.72,1.52);mat([40,34,30]);b(x-.14,x+.14,.46,.472,1.28,1.34);mat([206,150,30]);b(x-.23,x+.23,.18,.5,1.52,1.59);}
-  // l'inscription gravée au-dessus du portail et des baies, en capitales de six pixels
-  gravure(B,m,l){const w=m(0),t=l?'POST TELEGRAPH':'POSTES TÉLÉGRAPHES',C=[...t].map(a=>LETTRES[a]||['..']),n=C.reduce((a,c)=>a+c[0].length+1,-1),A=Math.min(3,this.nm)*this.lm,pa=Math.min(.058,(A-.5)/n),u0=A/2-n*pa/2,h=4.4;let x=0;B.mat(this.tx.blanc,K_FACADE,[232,224,208]);w.boite(.12,A-.12,0,.035,h-6*pa-.09,h+.09);B.mat(this.tx.blanc,K_UNI,[96,84,72]);
-    for(const c of C){c.forEach((q,j)=>{for(let i=0;i<q.length;i++)if(q[i]==='#'){let k=i;while(q[k+1]==='#')k++;const y=h-(j-(c.length-6))*pa;w.face(u0+(x+i)*pa,u0+(x+k+1)*pa,y-pa,y,.04,[[0,0],[1,0],[1,1],[0,1]]);i=k;}});x+=c[0].length+1;}}
   // le commerce du module i de la façade c d'un immeuble de style s, ou -1 : deux boutiques voisines ne vendent jamais la même chose ; à l'angle, où la place manque, un commerce de détail
   metier(s,c,i){if(s===4)return !c&&(i===0||i===2)&&i<this.nm?8:-1;const N=this.nm,v=i=>i!==1&&((s+i)%3===0||i===N-1&&s!==1);if(!v(i))return -1;if(i===N-1)return [[3,4],[6,1],[2,0],[1,5]][s][c];let k=0;for(let j=0;j<i;j++)if(v(j))k++;return [[0,7,5,6],[1,4,7,2],[5,7,3,4],[6,3,0,7]][s][(2*k+c)%4];}
   // une place libre le long du mur, après la porte : jamais sous le store d'une devanture pour ce qui est haut (arbre, colonne)
