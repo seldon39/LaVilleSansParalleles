@@ -58,7 +58,7 @@ class Carte{
     if(!J.passages){if(M.style==='jardin'&&!M.gare)pose(col3(J.H,2),bas);if(!M.gare)pose(app3(J.H,col3(J.devant(0,0,.5),2)),poste);if(!(J.buts||[]).some(b=>b.genre==='metro'))for(const g of J.metros||[]){const q=J.point(g);if(q&&(M.gare||dist(k,O,app3(iP,q))<2.6))pose(q,mt);}
       if(o.grand&&M.square()&&J.sqB){const vb=new Set();for(const c of J.vus_)for(let j=0;j<M.p;j++)if(J.vide(c,j)){const b=M.P.cleBloc(c.a,j);if(vb.has(b)||J.sqB.has(b))continue;vb.add(b);if(J.milieu(b)!=='metro')continue;const s=P(app3(mul3(mul3(iP,c.rel),M.P.rot[j]),M.V0));if(s&&Math.hypot(s[0]-c0,s[1]-c0)<r-9*u)mt(Math.round(s[0]),Math.round(s[1]));}}}
     const muet=J.o&&(J.o.iti||J.o.fixe)&&!J.marque;      // quand on a un itinéraire ou deux noms de rues, le plan ne montre pas les lettres : on les cherche
-    for(const b of J.buts||[]){if(b.genre==='poste'||muet&&b.genre==='boite'||J.o&&J.o.t==='entre'||!b.pt&&!b.a)continue;const p=b.pt||J.point(b);pose(p,b.genre==='jaune'||b.genre==='passage'?por:b.genre==='lampe'?lam:b.genre==='metro'?mt:b.genre==='immeuble'?por:b.genre==='facteur'?fac:b.genre==='page'?pag:let_);}
+    for(const b of J.buts||[]){if(b.genre==='poste'||muet&&(b.genre==='boite'||b.genre==='immeuble')||J.o&&J.o.t==='entre'||!b.pt&&!b.a)continue;const p=b.pt||J.point(b);pose(p,b.genre==='jaune'||b.genre==='passage'?por:b.genre==='lampe'?lam:b.genre==='metro'?mt:b.genre==='immeuble'?por:b.genre==='facteur'?fac:b.genre==='page'?pag:let_);}
     if(J.chat&&J.chat.m)pose(col3(J.chat.m,2),cha);
     if(J.double&&J.double.et==='vient'&&J.guide.m)pose(col3(J.guide.m,2),fac);
     // le joueur
