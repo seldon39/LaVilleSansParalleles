@@ -95,6 +95,7 @@ class Son{
     if(!this.ac)return;const t=this.ac.currentTime,s=this.sortie;
     if(e==='pas'){const c=d.c,v=d.court?.16:.08;this.bruit(t,.07,v,c?240:900+Math.random()*300,1.2);this.bruit(t,.03,v*.6,c?500:2600,1);if(!c)this.bruit(t,.16,v*.35,1500,.6,this.rev);}
     else if(e==='pasH'){this.efface=t+.28;const c=this.cour,g=this.place(M.k,M.R,d.d,d.a,(c?1.5:1.2)*(d.suit?1.3:1),c?6:4);this.bruit(t,.10,.6,190,1.1,g);this.bruit(t,.035,.5,c?820:1300,1.3,g);this.bruit(t+.045,.03,.22,c?1300:2100,1.5,g);}
+    else if(e==='tempete'){const x=d||0;this.vg.gain.linearRampToValueAtTime(.09+.2*x,t+.9);this.vf.frequency.linearRampToValueAtTime(2600-2000*x,t+.9);this.bruit(t,1.7,.05+.13*x,260+Math.random()*160,.8,undefined,'bandpass',620);}else if(e==='silence'){for(const p of [this.vg.gain,this.ng.gain]){p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);p.linearRampToValueAtTime(0,t+1.5);}}
     else if(e==='lest')this.bruit(t,.34,.05,3600,.9);else if(e==='soupape')this.bruit(t,.5,.045,900,2.2,undefined,'bandpass',500);else if(e==='sacLache')this.bruit(t,.45,.09,1400,1.1,undefined,'bandpass',300);else if(e==='sacRate'){this.bruit(t,.14,.16,170,1.2);}else if(e==='monteN'){this.bruit(t,.22,.1,420,1.6);this.bruit(t+.16,.2,.08,300,1.6);}
     else if(e==='livre'){[74,78,81,86].forEach((n,i)=>this.note(n,t+i*.07,.9,.12,'vibra',s));this.bruit(t,.1,.1,2200,.8);}
     else if(e==='coin'){this.note(81,t,1.2,.14,'cloche',s);this.note(86,t+.12,1.2,.1,'cloche',s);}

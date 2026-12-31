@@ -320,7 +320,7 @@ class Jeu{
     const g=o.t;this.fleche=o.fleche;this.delai=o.temps||0;
     if(g==='tour'){this.tour={b:this.M.P.cleBloc(this.home.a,0),n:0,q:this.M.q,faux:false,zone:true};this.dis('t0',6);}
     if(g==='livre'){for(const b of this.tireBalcons(o.n,o.d))this.buts.push(b);if(this.nom==='sept')this.dis('zigzag',7);if(this.nom==='ballon')this.dis('sphere',6);if(this.i==='defi'||this.i==='fin'&&this.cp===1)this.suite(['uneAdresse',7]);}
-    if(g==='vol')this.prepareVol(o);
+    if(g==='vol')this.prepareVol(o);if(o.vide)this.entreVide();
     if(o.passeur)this.posePasseur();
     if(g==='passeur'){this.buts.push({...this.gare,p:col3(this.guide.P,2),genre:'passeur'});this.dis('passeur',7);}
     if(g==='lampes'){const l=this.tire(o.n,o.d,1,this.lisibles(o.n,o.d));for(const c of l)this.buts.push({a:c.a,cle:c.cle,H:this.Hde(c),p:[0,0,1],genre:'lampe'});this.dis('lampes');}
@@ -345,7 +345,7 @@ class Jeu{
         const h=this.vus_.carte.get(m.cle);this.guide=this.etre(h,'facteur',mul3(mul3(this.M.P.rot[this.M.P.calage(this.home.a,h.a)],this.devant(0,0,1.7)),mul3(droite(this.M.k,1.5*this.M.U),tourne(-Math.PI/2))));this.guide.attend=1;this.situe(this.guide);}}
     if(g==='longe'){this.longe={b:this.M.P.cleBloc(this.home.a,0),n:0,pages:0,coins:o.coins};this.dis('longe',6);this.placePage();}
     if(g==='tends'){this.dis('vient',6);this.deFace();}
-    if(g==='plie')this.dis('planM',10);
+    if(g==='plie'&&!o.vide)this.dis('planM',10);
     if(g==='tour'&&this.nom==='envers'){this.dis('roles',6);}
     if(g==='dernier'){this.homme=null;this.absent=0;this.guette();this.buts=[{etre:this.attend,genre:'destin'}];this.dis('dernier',6);this.suite(['grand',6]);}
     if(g==='deplie'){this.message=null;this.ev('lettre');this.poseHomme(3);this.nouveauPlan();const h=this.homme;if(h){h.rouge=1;h.et='fixe';h.t=this.depli.vu;h.att=0;}}   // il est là, il vous fixe : le temps de lire la combinaison
@@ -560,7 +560,7 @@ class Jeu{
     this.t+=dt;if(this.sombre&&this.fini)this.fondu=1;else if(this.fondu>0)this.fondu=Math.max(0,this.fondu-dt*1.1);else if(!this.sors)this.sombre=0;if(this.message&&(this.message.t-=dt)<=0)this.message=null;if(!this.message&&this.file&&this.file.length)this.dis(...this.file.shift());if(this.fini)return;this.duree+=dt;if(this.pliage){this.fPliage(dt,E.action);return;}if(this.sors){this.sors+=dt;this.fondu=Math.min(1,this.sors/1.3);if(this.sors>2){this.sors=0;this.suivant();}return;}if(this.roule&&!this.quai)this.roule=null;      // la sortie du métro : fondu au noir sur le bruit de l'escalator
     if(this.roule){this.V=this.visibles(false);this.fRoule(dt);return;}
     if(this.leve>0){if(E.leve||this.pliage)this.leve=0;else{this.leve-=dt;const b=this.leve>1.2?.5:0;this.regard+=(b-this.regard)*Math.min(1,dt*2.6);}}      // lever les yeux vers l'homme, puis rendre la main
-    if(this.fige||this.enCombo())E={...E,avant:0,cote:0,court:0};if(this.vol)E=this.fVol(E,dt);this.bouge(E,dt);if(this.nacelle)this.ecarteN();{const h=this.hauteur(this.ici,col3(this.P,2));this.marcheH=(this.marcheH||0)+(h-(this.marcheH||0))*Math.min(1,dt*14);}this.V=this.visibles(this.ballon>.05||this.sansMur);this.nomR=this.rueIci();if(this.i==='libre')return;
+    if(this.fige||this.enCombo())E={...E,avant:0,cote:0,court:0};if(this.vol)E=this.fVol(E,dt);this.bouge(E,dt);if(this.nacelle)this.ecarteN();{const h=this.hauteur(this.ici,col3(this.P,2));this.marcheH=(this.marcheH||0)+(h-(this.marcheH||0))*Math.min(1,dt*14);}this.V=this.visibles(this.ballon>.05||this.sansMur);this.nomR=this.vol&&(this.vol.et==='vide'||this.vol.et==='tempete'&&this.vol.tt>4)?'':this.rueIci();if(this.i==='libre')return;
     if(this.delai){this.delai-=dt;if(this.delai<=0){this.fini='rate';this.ev('rate');return;}}
     this.vaTrajet();if(this.quai)this.vaQuai(dt);this.hommeVit(dt);if(this.fini)return;const o=this.o,M=this.M,k=M.k,A=E.action;this.invite=null;const p=col3(this.P,2);
     let best=null,bd=1e9;for(const b of this.buts){if(b.etre){if(!this.situe(b.etre)){b.d=999;b.r=null;continue;}b.pt=col3(b.etre.m,2);}else b.pt=this.point(b);b.d=b.pt?this.loin(b.pt):999;if(b.d<bd){bd=b.d;best=b;}}const av=this.but;if(av&&av!==best&&this.buts.includes(av)&&av.genre===(best&&best.genre)&&bd>6&&av.d<bd+4){best=av;bd=av.d;}this.but=best;      // la flèche ne change de lettre que pour une nettement plus proche
@@ -574,7 +574,7 @@ class Jeu{
     if(o.t==='entre'){this.fJaune(dt);if(best!==this.jaune)best=null;}
     if(o.t==='rencontre')this.fRencontre(dt,agit);
     this.fRare(dt);
-    if(o.t==='plie')agit('aPlier',()=>{this.pliage=1e-3;this.plVite=0;this.ev('papier');this.dis('pli1',PLIAGE.ferme);});
+    if(o.t==='plie'&&!(this.vol&&this.vol.tt<12))agit('aPlier',()=>{this.pliage=1e-3;this.plVite=0;this.ev('papier');this.dis('pli1',PLIAGE.ferme);});
     if(this.enPlan())this.fDeplie(E,dt,agit);if(this.fini||this.pliage)return;
     if(this.attend){const g=this.attend;if(!this.situe(g)||o.t==='tour'&&g.d<9||o.t!=='tour'&&o.t!=='dernier'&&o.t!=='deplie')this.attend=null;}   // de près, il n'y a plus personne
     if(best&&o.t!=='longe'){const g=best.genre;
