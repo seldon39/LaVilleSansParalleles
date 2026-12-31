@@ -4,5 +4,6 @@ const essai=(J,q)=>{let f=0,m=[];J.homme=null;for(let i=0;i<60*60;i++){J.homme=n
 for(let n=0;n<g.NUITS.length;n++){const J=new g.Jeu(()=>{});J.lance(n);const O=g.NUITS[n].o;for(let e=0;e<O.length;e++){if(O[e].t==='rentre')essai(J,'livraison '+(n+1));if(e<O.length-1)J.suivant();}}
 // aux étapes sans flèche, elle ne revient jamais, même si l'on reste perdu, et la carte ne montre pas la lettre
 for(let n=0;n<g.NUITS.length;n++){const O=g.NUITS[n].o;for(let e=0;e<O.length;e++)if(O[e].libre){const J=new g.Jeu(()=>{});J.lance(n);for(let i=0;i<e;i++)J.suivant();let f=0,m=0;for(let i=0;i<60*150;i++){J.homme=null;J.vis(E,g.PAS);f|=J.guidee;m|=O[e].t==='livre'&&!J.muet();}if(f||m){ko++;console.log('ECHEC flèche ou marque',n+1,O[e].t,f,m);}res.push(`livraison ${n+1} ${O[e].t} : jamais de flèche`);}}
+for(const [n,mot] of [[2,/suivez la lune/],[3,/sous la lune/]]){const J=new g.Jeu(()=>{});J.lance(n);while(J.o.t!=='rentre')J.suivant();const s=J.message&&[].concat(J.message.s)[0];if(!mot.test(s||'')){ko++;console.log('ECHEC consigne de la lune',n+1,s);}}
 for(let c=0;c<12;c++){const J=new g.Jeu(()=>{});J.cp=c;J.lance('fin');J.suivant();essai(J,'tournée '+(c+1));}
 console.log(res.join('\n'));console.log(ko?ko+' ÉCHECS':'OK');process.exit(ko?1:0);
