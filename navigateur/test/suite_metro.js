@@ -1,6 +1,6 @@
 // L'homme à la lettre, dans le métro : il nous suit dans le coude et ne lâche qu'à la section d'après. En courant, on lui échappe ; en marchant, non.
 const g=require('./charge')(9,'Jeu,NUITS,PAS,peintMurs,peintSols,direction,col3,mul3,ecart,tourne');g.Jeu.tx=g.peintMurs().n;g.Jeu.ts=g.peintSols().n;const R={};let ko=0;
-for(const [li,et] of [[7,1],[7,5],[14,0],[14,2]])for(const court of [1,0])for(const att of [.35,.8]){let echap=0,pris=0,coude=0,n=0,tc=0;for(let s=1;s<=60&&n<20;s++){const J=new g.Jeu(()=>{});J.sel=s;J.lance(li);J.jokers=99;while(J.etape<et)J.suivant();const q0=J.o;let vu=0,t0=0;
+for(const [li,et] of [[7,1],[7,5],[11,7],[14,0],[14,2]])for(const court of [1,0])for(const att of [.35,.8]){let echap=0,pris=0,coude=0,n=0,tc=0;for(let s=1;s<=60&&n<20;s++){const J=new g.Jeu(()=>{});J.sel=s;J.lance(li);J.jokers=99;while(J.etape<et)J.suivant();const q0=J.o;let vu=0,t0=0;
   for(let i=0;i<60*90&&J.o===q0;i++){const h=J.homme;if(h&&!vu){vu=1;t0=i;n++;}if(vu&&!h){J.jokers<99?pris++:echap++;break;}
     // dès qu'il nous fixe, demi-tour et fuite par le sas d'où l'on vient (dans l'envers, il est derrière : on file devant)
     const q=J.quai,fuit=vu&&i-t0>60*att;if(vu&&q.dans&&h)coude=Math.max(coude,1);if(fuit&&q.dans&&h)tc+=g.PAS;let b=J.versQuai(fuit?!!q0.inv:1);if(!(b>=0))b=[0,1,2].find(e=>J.ouvert(J.ici,e))??0;const v=J.voisin(J.ici,b);

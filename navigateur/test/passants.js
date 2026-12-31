@@ -1,6 +1,6 @@
 // Dans le métro, personne ne disparaît sous les yeux du joueur : ni les passants, ni l'homme à la valise, ni le facteur rouge. Un joueur se promène, se retourne, les suit et les regarde.
 const g=require('./charge')(9,'Jeu,NUITS,PAS,peintMurs,peintSols,direction,col3,mul3,ecart,tourne,inv3');g.Jeu.tx=g.peintMurs().n;g.Jeu.ts=g.peintSols().n;let ko=0,croises=0,figes=0,partis=0,duree=0;const O={};
-for(const [li,et] of [[7,1],[7,5],[14,0],[14,2]])for(let s=1;s<=30;s++){const J=new g.Jeu(()=>{});J.sel=s;J.lance(li);J.jokers=99;while(J.etape<et)J.suivant();if(J.o.t!=='quai')throw new Error('étape '+li+' '+et+' '+J.o.t);const q0=J.o,mode=s%6,vus=new Set();let av=[],n=0;
+for(const [li,et] of [[7,1],[7,5],[11,7],[14,0],[14,2]])for(let s=1;s<=30;s++){const J=new g.Jeu(()=>{});J.sel=s;J.lance(li);J.jokers=99;while(J.etape<et)J.suivant();if(J.o.t!=='quai')throw new Error('étape '+li+' '+et+' '+J.o.t);const q0=J.o,mode=s%6,vus=new Set();let av=[],n=0;
   for(let i=0;i<60*75&&J.o===q0;i++){const q=J.quai,t=i/60;let cap=0;
     // où marcher : vers l'avant, avec des demi-tours ; où regarder : devant, derrière, ou vers le passant
     let cible=null;const p=(J.quai.vs.find(v=>v.m&&v.g!=='immobile')||J.homme||{}).m;if(p&&(mode===1||mode===2&&t%9<5||mode>=4&&J.loin(g.col3(p,2))<(mode===4?30:14)))cible=g.col3(p,2);
