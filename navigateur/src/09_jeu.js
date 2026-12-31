@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------------------------------
 const SQUARE=28,RECUL=2,SEUL=60,PAS=1/60,ABRI=.42,PLIAGE={plie:1.5,ferme:4.2,globe:5.4,fin:6.5};                    // le plan : à plat, plié, fermé en cube, gonflé en globe (secondes)
 
-const ERRE=30;                                                                             // secondes entre deux déplacements de la porte jaune
+const ERRE=45;                                                                             // secondes entre deux déplacements de la porte jaune
 // les pièces de l'appartement : huit pans de mur chacune, « meuble+ce qui est accroché au-dessus » ; et l'encombrement des meubles profonds (demi-largeur, saillie), en mètres
 const PIECES=[['canape+por','buffet+por','bib','fen','fen','por','trace','canape+gra'],['bureau+gra','bib','bib','cartonnier+por','fen','por','trace','por'],['lit+por','armoire','commode','chaise+por','fen','fen','por','trace']];
 const MEUBLES={canape:[.94,.88],buffet:[.79,.49],bureau:[.84,.74],cartonnier:[.62,.46],lit:[.99,1],armoire:[.76,.65],commode:[.58,.49],chaise:[.22,.5],banc:[.52,.62]};
@@ -386,7 +386,7 @@ class Jeu{
   fJaune(dt){const k=this.M.k,b=this.jaune,av=this.vague,ou=()=>{const p=this.point(this.jaune);return p?{d:this.loin(p),a:direction(k,this.P,p)}:null;};this.vague=Math.max(0,av-dt);
     if(this.toc>0&&(this.toc-=dt)<=0){const o=ou();if(o)this.ev('toc',o);}
     const o=ou(),pres=o&&o.d<15;if(av>3&&this.vague<=3&&o&&!pres)this.ev('toc',o);if(this.vague>0||pres)return;
-    const max=Math.max(50,100-12*this.sauts),l=[];for(const x of this.chem.values())if(x.n>0&&x.c.cle!==b.cle&&x.c.cle!==this.cles.maison)for(let j=0;j<this.M.p;j++){const p=this.point(this.porte(x.c,j,0,'jaune')),d=p?this.loin(p):999;if(d>28&&d<max)l.push([x.c,j]);}
+    const max=Math.max(50,100-12*this.sauts),l=[];for(const x of this.chem.values())if(x.n>0&&x.n<3&&x.c.cle!==b.cle&&x.c.cle!==this.cles.maison)for(let j=0;j<this.M.p;j++){const p=this.point(this.porte(x.c,j,0,'jaune')),d=p?this.loin(p):999;if(d>28&&d<max)l.push([x.c,j]);}
     if(!l.length){this.vague=2;return;}if(o)this.ev('claque',o);this.poseJaune(...l[Math.floor(this.al()*l.length)]);this.vague=ERRE;this.sauts++;this.toc=1.3;this.dis('jauneB',3);}
   // --- événements rares : à peu près un toutes les deux livraisons, jamais deux dans la même, jamais un humain, et rien ne les explique.
   // Dans les rues : un réverbère qui s'éteint quand on passe dessous, un téléphone qui sonne quelque part, un chat assis sous une lampe.
@@ -593,12 +593,12 @@ class Jeu{
     if(!(c.va>.12))return pose();const f=Math.floor((c.fo||0)*8)&7;return [c.va>3?'galop':c.va>1.5?'trot':'pas',f];}
 
   // La flèche : là partout, sauf aux étapes « libres », où l'on se guide avec la carte et des indications. Là, elle ne revient jamais ;
-  // au bout de SEUL secondes sans s'être rapproché d'une seule rue du but, c'est la lettre qui apparaît sur la carte (marque).
+  // au bout de SEUL secondes sans s'être rapproché d'une seule rue du but, c'est la lettre qui apparaît sur la carte (marque). La porte jaune, elle, n'y apparaît pas : à chaque déplacement, elle s'installe un peu plus près.
   // Sur le chemin du retour, quand la lune est dans le ciel, il n'y a jamais de flèche : elle se tient au-dessus de la Poste. Si l'on se perd, un mot rappelle que le ciel est plus clair de son côté.
   sousLune(){const M=this.M,o=this.o;return !!o&&o.t==='rentre'&&!this.passages&&M.k<=0&&M.style!=='couloirs'&&!M.neige&&!M.pluie&&!M.jour;}
   fEgare(dt){const b=this.but,lune=this.sousLune();if(this.passages||!this.o.libre&&!lune){this.guidee=1;this.marque=0;return;}
     const cle=this.etape+'|'+this.buts.length,x=b&&this.chem.get(b.etre?b.etre.a.cle:b.cle),n=x?x.n:99;if(cle!==this.egC){this.egC=cle;this.egN=n;this.egT=0;this.marque=0;}this.guidee=0;
-    if(n<this.egN){this.egN=n;this.egT=0;}else{this.egT+=dt;if(lune&&!this.egL&&this.egT>14){this.egL=1;this.dis('clarte',6);}if(this.egT>SEUL&&!lune&&!this.marque){this.marque=1;this.dis('marque',6);}}}
+    if(n<this.egN){this.egN=n;this.egT=0;}else{this.egT+=dt;if(lune&&!this.egL&&this.egT>14){this.egL=1;this.dis('clarte',6);}if(this.egT>SEUL&&this.o.t==='livre'&&!this.marque){this.marque=1;this.dis('marque',6);}}}
   // direction à suivre vers le but, pour la flèche
   cap(){const b=this.but;if(!b||!b.pt)return null;if(this.passages&&this.reseau&&b.d>4){const x=this.prochain(b.cle||b.etre.a.cle);if(x&&x.n)return {a:direction(this.M.k,this.P,col3(x.c.rel,2)),d:Math.round((2*x.n)*this.M.a*this.M.R)};}return {a:direction(this.M.k,this.P,b.pt),d:b.d};}
 }

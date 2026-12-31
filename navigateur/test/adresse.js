@@ -1,0 +1,6 @@
+// La porte jaune se cherche à son adresse : la rue ou l'angle qu'on lit passe toujours par un carrefour voisin du joueur, donc son nom est sur la carte. L'adresse est la bonne : c'est la rue où la porte s'ouvre.
+const g=require('./charge')(9,'Jeu,NUITS,peintMurs,peintSols,PAS,mul3,tourne,col3');g.Jeu.tx=g.peintMurs().n;g.Jeu.ts=g.peintSols().n;let ko=0,nb=0,sauts=0;const E={avant:0,cote:0,tourne:0,court:0,action:0,leve:0};
+for(const n of [4,6])for(let s=1;s<=40;s++){const J=new g.Jeu(()=>{});J.sel=s;J.lance(n);let av=null;for(let i=0;i<8;i++){if(i){J.vague=.001;for(let q=0;q<200&&J.jaune===av;q++)J.vis(E,g.PAS);if(J.jaune===av)continue;}else J.vis(E,g.PAS);av=J.jaune;nb++;if(J.guidee)ko++;const M=J.M,noms=new Set();for(const c of J.vus_)if(c.n<=1)for(let e=0;e<M.p;e++)noms.add(J.nomRue(c.a,e));
+  const ad=J.adresse(av).split(', ')[1],an=J.angle(av);if(!noms.has(ad)&&!noms.has(an)){ko++;console.log('ECHEC nom hors carte',n,s,ad,an);}
+  const J2=J.vus_.carte.get(av.cle);const g0=[J.anc,J.H,J.P];J.H=J.Hde(J2);J.anc=J2.a;J.rayon();J.P=J.devant(av.j,0,1.5);const r=J.rueIci().toLowerCase();if(r!==ad.toLowerCase()){ko++;console.log('ECHEC rue',r,ad);}[J.anc,J.H,J.P]=g0;J.rayon();}}
+console.log(nb,'adresses de porte,',ko?ko+' ÉCHECS':'OK');process.exit(ko?1:0);
