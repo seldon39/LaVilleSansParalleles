@@ -1776,7 +1776,7 @@ class Jeu{
   labyrinthe(){                                                                            // un réseau de couloirs autour de l'entrée, tiré de nouveau à chaque partie ; toutes les salles sont à moins de 100 m à pied
     if(this.sel)this.rg=(this.rg^Math.imul(this.sel,2654435761))>>>0||7;
     const M=this.M,m=this.passages=new Map(),l=[this.ici],pied=this.pied=new Map([[this.ici.cle,0]]),mx=M.salles?4:Math.floor(100/(2*M.a*M.R)),N=M.salles?M.salles+Math.floor(this.al()*3):22+Math.floor(this.al()*5);let g=0;
-    this.vides=new Set();const na=M.habit?0:this.i===4?2:3;
+    this.vides=new Set();this.impasses=null;const na=M.habit?0:this.i===4?2:3;
     while(l.length<N&&g++<2500){const c=l[Math.floor(Math.pow(this.al(),.55)*l.length)],n=pied.get(c.cle);if(n>=mx)continue;const e=Math.floor(this.al()*M.p),v=this.voisin(c,e);if(pied.has(v.cle))continue;pied.set(v.cle,n+1);l.push(v);m.set(this.cleBord(c,e),'libre');}
     for(let i=0;i<na;i++)this.creuse(l,pied,m,mx);
     for(const c of l)for(let e=0;e<M.p;e++){const v=this.voisin(c,e),k=this.cleBord(c,e);if(m.has(k))continue;if(pied.has(v.cle)){const r=this.al();m.set(k,M.salles?(r<.3?'libre':'close'):r<.42?'libre':r<.72?'tache':'close');}}
@@ -1785,10 +1785,13 @@ class Jeu{
     const f=[l[0].cle];pied.clear();pied.set(f[0],0);for(const k of f)for(const v of this.reseau.get(k))if(!pied.has(v)){pied.set(v,pied.get(k)+1);f.push(v);}      // distances à pied, raccourcis compris
     const but=Math.min(mx-1,Math.round(65/(2*M.a*M.R))),ch=l.slice(1).sort((a,b)=>Math.abs(pied.get(a.cle)-but)-Math.abs(pied.get(b.cle)-but));let fait=false;for(const c of ch){for(let e=0;e<M.p&&!fait;e++){const k=this.cleBord(c,e);if(!m.has(k)){m.set(k,'verte');fait=true;const r=mul3(M.P.rot[e],avance(M.k,M.a-.9*M.U));this.verte={a:c.a,cle:c.cle,H:this.Hde(c),p:col3(r,2),genre:'verte',e};}}if(fait)break;}
     this.chem=this.plan(this.ici);}
-  // Aucun cul-de-sac sans issue : une salle qui n'a qu'une ouverture reçoit un mur de papier. S'il n'y a rien derrière, on y ajoute les salles qui manquent pour faire le tour d'un bloc et rejoindre le reste :
+  // Presque aucun cul-de-sac sans issue (on en garde trois au plus, loin les uns des autres : IMPASSES) : une salle qui n'a qu'une ouverture reçoit un mur de papier. S'il n'y a rien derrière, on y ajoute les salles qui manquent pour faire le tour d'un bloc et rejoindre le reste :
   // on déchire le papier, on ressort ailleurs, et celui qui vous poursuit doit faire le détour.
-  perce(l,pied,m,mx){const M=this.M,P=M.P,js=[...Array(M.p).keys()];
-    for(let i=0;i<l.length;i++){const c=l[i],t=js.map(e=>m.get(this.cleBord(c,e)));if(t.filter(x=>x==='libre').length!==1||t.includes('tache'))continue;
+  perce(l,pied,m,mx){const M=this.M,P=M.P,js=[...Array(M.p).keys()],par=new Map(l.map(c=>[c.cle,c])),
+      large=k0=>{const d=new Map([[k0,0]]),f=[k0];for(const k of f){const c=par.get(k);if(c)for(const e of js)if(m.get(this.cleBord(c,e))==='libre'){const v=this.voisin(c,e).cle;if(!d.has(v)){d.set(v,d.get(k)+1);f.push(v);}}}return d;};
+    const I=this.impasses=new Set(),cand=l.filter(c=>pied.get(c.cle)>1&&js.filter(e=>m.get(this.cleBord(c,e))==='libre').length===1&&!js.some(e=>m.get(this.cleBord(c,e))==='tache')).map(c=>[this.al(),c]).sort((a,b)=>a[0]-b[0]);
+    for(const [,c] of cand){if(I.size>=3)break;const d=large(c.cle);if([...I].every(k=>(d.get(k)??99)>=5&&dist(M.k,col3(c.rel,2),col3(par.get(k).rel,2))>3*M.a))I.add(c.cle);}
+    for(let i=0;i<l.length;i++){const c=l[i];if(I.has(c.cle))continue;const t=js.map(e=>m.get(this.cleBord(c,e)));if(t.filter(x=>x==='libre').length!==1||t.includes('tache'))continue;
       const pr=js.filter(e=>t[e]==='close'&&pied.has(this.voisin(c,e).cle));if(pr.length){m.set(this.cleBord(c,pr[Math.floor(this.al()*pr.length)]),'tache');continue;}
       let best=null;for(const j of js){if(this.vides.has(P.cleBloc(c.a,j)))continue;const T=[c],B=[],b=P.cleBloc(c.a,j);let x=c,e=(j+1)%M.p;for(let q=0;q<M.q;q++){const k=this.cleBord(x,e),v=this.voisin(x,e);B.push(k);if(q<M.q-1)T.push(v);const eb=this.bordDe(v,k),jj=js.find(z=>P.cleBloc(v.a,z)===b);e=eb===jj?(jj+1)%M.p:jj;x=v;}
         if(x.cle!==c.cle)continue;const neuf=T.filter(v=>!pied.has(v.cle)).length,n=Math.max(...T.map((v,q)=>pied.get(v.cle)??0)),a=neuf+this.al()*.5+3*Math.max(0,n+neuf/2-mx+1);if(neuf<M.q-1&&(!best||a<best.a))best={a,T,B};}
@@ -1811,7 +1814,7 @@ class Jeu{
   // prochain carrefour vers un but, par les couloirs ouverts, et nombre de carrefours restants
   prochain(cle,sauf){if(cle===this.ici.cle)return {c:this.ici,n:0};const vu=new Map([[cle,0]]),l=[cle];if(sauf)vu.set(sauf,99);for(const k of l)for(const v of this.reseau.get(k)||[])if(!vu.has(v)){vu.set(v,vu.get(k)+1);if(v===this.ici.cle)return {c:this.vus_.carte.get(k),n:vu.get(v)};l.push(v);}return null;}
   fonds(n,pres,sauf){                                                                           // n salles au hasard dans le labyrinthe, à deux couloirs au moins du départ et si possible les unes des autres
-    const w=this.pied,o=[],l=this.salles.filter(c=>w.get(c.cle)>=2&&c.cle!==this.verte.cle&&!(sauf&&sauf.has(c.cle))&&!(pres&&(c.loin||w.get(c.cle)<3))),ec=(a,b)=>{const d=new Map([[a.cle,0]]),f=[a.cle];for(const k of f)for(const v of this.reseau.get(k))if(!d.has(v)){d.set(v,d.get(k)+1);f.push(v);}return d.get(b.cle);};
+    const w=this.pied,o=[],l=this.salles.filter(c=>w.get(c.cle)>=2&&c.cle!==this.verte.cle&&!(this.impasses&&this.impasses.has(c.cle))&&!(sauf&&sauf.has(c.cle))&&!(pres&&(c.loin||w.get(c.cle)<3))),ec=(a,b)=>{const d=new Map([[a.cle,0]]),f=[a.cle];for(const k of f)for(const v of this.reseau.get(k))if(!d.has(v)){d.set(v,d.get(k)+1);f.push(v);}return d.get(b.cle);};
     while(o.length<n&&l.length){let i=Math.floor(this.al()*l.length);for(let t=0;t<12&&o.some(x=>ec(x,l[i])<3);t++)i=Math.floor(this.al()*l.length);o.push(l.splice(i,1)[0]);}return o;}
   placePage(){const L=this.longe,i=L.pages;if(i>=L.coins.length)return;let c={a:this.home.a};let a=this.home.a,H=I3(),e=0;const P=this.M.P;for(let n=0;n<L.coins[i];n++){a=P.va(a,e);H=mul3(P.pasInv[e],H);e=P.p-1;}this.buts=[{a,cle:P.cle(a),H,p:[0,0,1],genre:'page'}];}
   gagne(){this.fini='gagne';this.ev('gagne');}
