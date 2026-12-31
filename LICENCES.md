@@ -33,3 +33,8 @@ Ces modèles ont été simplifiés et recolorés pour le jeu (`navigateur/src/04
 | Chaise, bocaux | Kay Lousberg (kaylousberg.com) | KayKit Restaurant Bits |
 | Horloge comtoise, vase | Poly Haven (polyhaven.com) | Vintage Grandfather Clock 01, Ceramic Vase 01 |
 | Arbres | Quaternius (quaternius.com) | Stylized Nature MegaKit |
+| Sac postal, corde lovée | Quaternius | Fantasy Props MegaKit |
+| Sac de lest | Quaternius | Medieval Village Pack |
+| Lanterne du ballon | Kenney | Holiday Kit |
+| Souches de cheminées | Kenney | Fantasy Town Kit |
+| Réservoirs des toits | Kenney | City Kit Industrial |

@@ -16,7 +16,7 @@ Ou télécharger [`index.html`](index.html) et l'ouvrir : tout tient dans ce seu
 ## Deux versions
 | | Dossier | Contenu |
 |---|---|---|
-| **Navigateur** | [`index.html`](index.html), sources dans [`navigateur/`](navigateur) | 15 livraisons, des tournées sans fin, des défis à envoyer par lien et un mode exploration avec un petit cours de géométrie en dix leçons |
+| **Navigateur** | [`index.html`](index.html), sources dans [`navigateur/`](navigateur) | 16 livraisons, des tournées sans fin, des défis à envoyer par lien et un mode exploration avec un petit cours de géométrie en dix leçons |
 | **Gamebuino META** | [`gamebuino/`](gamebuino) | la version d'origine (1.13), pour la console : 11 nuits. Le dossier à copier sur la carte microSD est dans `gamebuino/carte SD/` |
 
 ## Version navigateur

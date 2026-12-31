@@ -1,0 +1,4 @@
+const fs=require('fs'),f='src/04_vobjets.js';let s=fs.readFileSync(f,'utf8');const i=s.indexOf('const OBJETS=')+13;const O=JSON.parse(s.slice(i).trim().replace(/;$/,''));const V=JSON.parse(fs.readFileSync('/home/claude/assets/vol.json'));
+const T={sacA:['sac',[208,190,150],1],corde1:['corde',[196,164,104],1],lampion:['lampion',0],sacB:['lest',[150,128,92],1],citerneG:['reservoir',[128,132,150],1],chemK:['souche',[172,116,88],1]};
+for(const k in T){const [n,c]=T[k],o=V[k];if(c){const p=o.p,m=[];for(let j=0;j<p.length;j+=3)m.push((p[j]+p[j+1]+p[j+2])/3);const w=o.c.reduce((a,x)=>a+m[x],0)/o.c.length;o.p=[];for(const l of m)for(const v of c)o.p.push(Math.max(0,Math.min(255,Math.round(v*Math.max(.6,Math.min(1.25,l/w))))));}O[n]=o;}
+fs.writeFileSync(f,s.slice(0,i)+JSON.stringify(O)+';\n');console.log(Object.keys(O).length);

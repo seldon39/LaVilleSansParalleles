@@ -1,0 +1,47 @@
+// ---------------------------------------------------------------------------------------------
+// L'aéropostale : trois sacs à lâcher depuis un ballon à gaz. On le dirige comme on marche, avec un peu d'inertie ; deux flèches le font monter et descendre.
+// À la hauteur h au-dessus d'un plan de courbure k, un pas de longueur d en avance un de d/C(h) sur le sol, avec C = cosh(h/R), 1 ou cos(h/R) : plus haut, on avance moins dans la ville hyperbolique, plus dans la ville sphérique.
+// ---------------------------------------------------------------------------------------------
+const VOL={v:6.5,sacs:6,monte:[5.6,2.3],descend:[3,5],max:[45,25],g:9,rayon:6.5};      // vitesse (m/s) ; puis, à vide et avec ses six sacs : montée, descente (m/s) et plafond (m) ; chute des sacs, et distance à la balise qui suffit (m)
+Object.assign(Jeu.prototype,{
+  // le square vide, le plus proche de la Poste : c'est là que le ballon est amarré ; il y en a un dans toute ville qui a des squares
+  squareVide(){if(this.sqV!==undefined)return this.sqV;this.sqV=null;const M=this.M,P=M.P,l=P.autour(this.home.a,M.k>0?9:3.6,240).slice().sort((a,b)=>a.n-b.n||(a.cle<b.cle?-1:1));for(const c of l)for(let j=0;j<M.p;j++){const b=P.cleBloc(c.a,j);if(!this.sqB.has(b)&&this.carre(c.a,j))return this.sqV={b,a:c.a,cle:c.cle,H:inv3(M.k,c.rel),j,p:app3(P.rot[j],M.V0),n:c.n};}return null;},
+  amarre(){const k=this.M.k,s=this.squareVide();let F;if(s){const V=s.p;F=vise(k,V,[0,0,1]);return {a:s.a,cle:s.cle,H:s.H,p:V,F,genre:'nacelle'};}return {a:this.home.a,cle:this.cles.maison,H:I3(),p:[0,0,1],F:I3(),genre:'nacelle'};},
+  prepareVol(o){this.vol={et:'pied',h:0,vh:0,x:0,y:0,n:o.n,sacs:VOL.sacs,sable:0,chute:[],poses:[]};this.cibles=[];for(const c of this.tire(o.n,o.d,1))this.cibles.push({a:c.a,cle:c.cle,H:this.Hde(c),p:[0,0,1],genre:'balise'});this.nacelle=this.amarre();this.buts=[{...this.nacelle}];this.dis('volA',7);},
+  pasVol(h){return 1/Math.max(.2,Ck(this.M.k,h*this.M.U));},
+  // la tuile qui contient un point, et le point dans cette tuile
+  tuileDe(p){const k=this.M.k;for(const c of [this.ici,...this.vus_]){if(c.d>3&&c!==this.ici&&k<0)break;const q=app3(inv3(k,c.rel),p);if(this.M.bords.every(b=>forme(b,q)<1e-9))return [c,q];}return null;},
+  // le ballon est d'autant plus lourd qu'il lui reste de sacs
+  poids([vide,plein]){return vide+(plein-vide)*this.vol.sacs/VOL.sacs;},
+  // hauteur du toit au-dessus d'un point ; 0 si c'est une rue ou un square
+  toitDe(t,marge=0){if(!t)return 0;const [c,q]=t,M=this.M,e=marge*M.U;for(let j=0;j<M.p;j++){if(this.vide(c,j))continue;const [a,b]=M.murs[j];if(forme(a,q)>e&&forme(b,q)>e)return this.decor(c).coins[j].e*HE+MZ+2.35;}return 0;},
+  fVol(E,dt){const v=this.vol,M=this.M,k=M.k,U=M.U;if(!v||v.et==='pied')return E;
+    const X0=this.poids(VOL.max);let c=E.haut>0?this.poids(VOL.monte):E.haut<0?-this.poids(VOL.descend):0;if(v.h>X0-4)c=Math.min(c,(X0-v.h)*.9);if(k>0)c=Math.min(c,(Math.PI*.4*M.R-v.h)*.9);v.elan=(v.elan||0)*Math.exp(-dt*.9);v.vh+=(c+v.elan-v.vh)*Math.min(1,dt*2.6);
+    v.sable+=((c>.5?1:0)-v.sable)*Math.min(1,dt*9);if(E.haut&&(v.h>.1||E.haut>0)&&(v.son=(v.son||0)-dt)<=0){v.son=E.haut>0?.32:.45;this.ev(E.haut>0?'lest':'soupape');}
+    let h=v.h+v.vh*dt;const q={P:this.P,c:this.ici,joueur:1};
+    // l'élan est gardé dans le repère du ciel : tourner la tête ne fait pas tourner le ballon
+    {const n=Math.hypot(E.avant||0,E.cote||0),g=n>1?1/n:1,sol=h<.05&&!v.sur,X=sol?0:(E.cote||0)*g*VOL.v,Y=sol?0:(E.avant||0)*g*VOL.v,C=Math.cos(this.cielA),S=Math.sin(this.cielA),f=Math.min(1,dt*(sol?6:1.5));v.x+=(X*C+Y*S-v.x)*f;v.y+=(Y*C-X*S-v.y)*f;
+      const w=Math.hypot(v.x,v.y);if(w>1e-3){const a=Math.atan2(v.x,v.y)-this.cielA;q.P=mul3(mul3(mul3(q.P,tourne(a)),avance(k,w*dt*this.pasVol(h)*U)),tourne(-a));}}
+    const z=this.toitDe([this.ici,col3(q.P,2)]);
+    if(z&&h<z){if(v.sur||h>z-1.2){v.sur=1;h=Math.min(z,Math.max(h,v.h+4*dt));if(v.vh<0)v.vh=0;}else{this.pousse(q,1.1,1);v.sur=0;}}else v.sur=z&&h<z+.05?1:0;
+    if(!v.sur&&h<13&&!z){this.pousse(q,1.1,1);if(h<5&&this.M.PL)this.poteau(q);}
+    if(h<=0){h=0;v.vh=Math.max(0,v.vh);}v.h=h;this.P=q.P;this.ballon=h;this.vit=this.lat=0;return {...E,avant:0,cote:0,court:0};},
+  // un sac garde l'élan du ballon : il tombe en avant ; « tombe » le fait avancer d'un instant, « prevoit » dit où il toucherait le sol
+  sacNeuf(){const v=this.vol,a=Math.atan2(v.x,v.y)-this.cielA;return {a:this.ici.a,cle:this.ici.cle,H:this.Hde(this.ici),F:mul3(this.P,tourne(a)),y:v.h+.6,vy:0,v:Math.hypot(v.x,v.y)};},
+  tombe(s,dt){s.vy+=VOL.g*dt;s.y-=s.vy*dt;s.F=mul3(s.F,avance(this.M.k,s.v*dt*this.pasVol(Math.max(0,s.y))*this.M.U));},
+  prevoit(){const s=this.sacNeuf();const r=mul3(this.H,inv3(this.M.k,s.H));for(let i=0;i<200&&s.y>0;i++){this.tombe(s,1/30);if(s.y<18){const t=this.toitDe(this.tuileDe(col3(mul3(r,s.F),2)));if(t>s.y){s.y=s.toit=t;break;}}}return s;},      // un toit sur le chemin l'arrête
+  lacheSac(){const v=this.vol;v.chute.push(this.sacNeuf());v.sacs--;v.elan=2.2;this.ev('sacLache');},
+  fVolB(best,bd,dt,agit){const v=this.vol,M=this.M,k=M.k;if(!v)return;
+    if(v.et==='pied'){if(best&&best.genre==='nacelle'&&bd<2.7)agit('aMonterN',()=>{const m=this.rel(this.nacelle),a=direction(k,this.P,best.pt);this.P=mul3(mul3(mul3(this.P,tourne(a)),avance(k,dist(k,col3(this.P,2),best.pt))),tourne(-a));v.et='air';v.h=0;this.nacelle=null;this.buts=this.cibles.slice();this.ev('monteN');this.regard=0;this.dis('volB',7);this.suite(['volC',7],['volD',7]);});return;}
+    for(const s of v.chute.slice()){this.tombe(s,dt);const r=this.rel(s),p=r&&col3(mul3(r,s.F),2),t=p&&this.toitDe(this.tuileDe(p),.8);if(r&&s.y>(t||0))continue;v.chute.splice(v.chute.indexOf(s),1);s.y=t||0;v.poses.push(s);
+      let b=null,m=1e9;if(p)for(const c of this.cibles){if(c.fait)continue;const q=this.point(c),d=q?dist(k,p,q)*M.R:1e9;if(d<m){m=d;b=c;}}
+      if(b&&m<VOL.rayon&&!t){b.fait=1;this.buts=this.buts.filter(x=>x!==b);this.poches++;this.ev('livre');if(!this.buts.length){v.et='retour';this.buts=[];this.dis('volF',7);}else this.dis('volOui',4);}
+      else{this.ev('sacRate');if(this.buts.length&&v.et==='air')this.dis(this.T(t?'volToit':'volNon').replace('%s',v.sacs),4);}}
+    if(!v.haut&&v.h>27){v.haut=1;if(!this.message)this.dis(k<0?'volHaut':'volHautS',6);}
+    const fini=!this.cibles.some(c=>!c.fait),sol=v.h<.05&&!this.toitDe([this.ici,col3(this.P,2)]);
+    if(fini){if(sol)agit('aDescendreN',()=>{this.nacelle={a:this.ici.a,cle:this.ici.cle,H:this.Hde(this.ici),p:col3(this.P,2),F:mul3(this.P,tourne(-this.cielA)),genre:'nacelle'};this.P=mul3(this.P,avance(k,1.45*M.U));this.ballon=0;this.vol=null;this.message=null;this.file=null;this.ev('monteN');this.suivant();});return;}
+    if(!v.chute.length&&!v.sacs){this.fondu=1;const s=this.amarre();this.anc=s.a;this.H=s.H;this.P=mul3(s.F,I3());this.cielA=0;this.rayon();Object.assign(v,{h:0,vh:0,x:0,y:0,elan:0,sacs:VOL.sacs,sur:0});this.ballon=0;this.regard=0;this.dis('volVide',6);return;}
+    if(v.h>6&&v.sacs>0)agit('aLacher',()=>this.lacheSac());},
+  // on ne traverse pas la nacelle posée
+  ecarteN(){const n=this.nacelle;if(!n||this.passages)return;const r=this.rel(n);if(!r)return;const p=app3(r,n.p),k=this.M.k,d=this.loin(p);if(d<1.35&&d>1e-4){const a=direction(k,this.P,p);this.P=mul3(mul3(mul3(this.P,tourne(a)),avance(k,(d-1.35)*this.M.U)),tourne(-a));}}
+});

@@ -114,7 +114,17 @@ class Decor{
     const hR=H+2.3,off=1.3,A=m(0,off),C=m(1,off),l2=this.long(off);B.mat(this.ts.gravier+SOLS);
     if(l2){const n=lod?2:4,up=A.norm(0,0,hR,'h'),lim=this.pan(0)-off,a=i=>A.pt(0,-lim*i/n,hR),b=i=>C.pt(0,-lim*i/n,hR),t=[[0,0],[2,0],[2,2],[0,2]];
       const P=A.pt(l2,0,hR);B.quad([P,a(0),b(0),P],up,t);for(let i=0;i<n;i++)B.quad([a(i),a(i+1),b(i+1),b(i)],up,t);}
+    if(this.M.V0)this.combles(B,s,hR,lod,off);
   }
+  // ce qu'on voit d'un ballon : sur chaque terrasse, une ou deux verrières, des souches de cheminées et, selon l'immeuble, un réservoir. Tout est placé sur la bissectrice du pâté, donc jamais à cheval sur le voisin.
+  combles(B,s,hR,lod,off){const M=this.M,k=this.k,U=M.U,D=dist(k,M.P0,M.V0)/U,R=vise(k,M.P0,M.V0),G=this.tx.blanc,z=[[0,0],[1,0],[1,1],[0,1]],d0=off/Math.sin(Math.max(.3,this.demi)),at=(f,n=0)=>mul3(mul3(R,avance(k,f*U)),droite(k,n*U)),lar=f=>f*Math.tan(Math.min(1.1,this.demi))*.8;if(D-d0<4)return;
+    const verriere=(f,n,l,p,h)=>{const F=at(f,n),q=(a,b,y)=>leve(k,col3(mul3(mul3(F,avance(k,a*U)),droite(k,b*U)),2),(hR+y)*U),nn=(x,y,w)=>{const a=plat(col3(F,1).map(v=>-v)),d=plat(col3(F,0)),t=hautVec(k,col3(F,2),hR*U);return a.map((v,i)=>v*x+d[i]*y+t[i]*w);},m=.28,c=[62,70,96],v=[118,150,186];
+      for(const [e,g,o] of [[-1,0,0],[1,0,0],[0,-1,1],[0,1,1]]){B.mat(G,K_UNI,c);const P=o?[[-p,g*l],[p,g*l]]:[[e*p,-l],[e*p,l]];B.quad([q(...P[0],0),q(...P[1],0),q(...P[1],m),q(...P[0],m)],nn(e,g,0),z);}
+      const N=lod?1:3;for(const g of [-1,1])for(let i=0;i<N;i++){const a=-p+2*p*i/N+(lod?0:.05),b=-p+2*p*(i+1)/N-(lod?0:.05);B.mat(G,s&1||lod?K_UNI:K_UNI,s===2?[232,196,118]:v);B.quad([q(a,g*l,m),q(b,g*l,m),q(b,0,m+h),q(a,0,m+h)],nn(0,g*.6,.8),z);}
+      if(!lod){B.mat(G,K_UNI,c);for(const g of [-1,1])B.quad([q(-p,g*l,m-.005),q(p,g*l,m-.005),q(p,0,m+h-.02),q(-p,0,m+h-.02)],nn(0,g*.6,.8),z);}for(const g of [-1,1]){B.mat(G,K_UNI,c);B.quad([q(g*p,-l,m),q(g*p,l,m),q(g*p,0,m+h),q(g*p,0,m+h)],nn(g,0,0),z);}};
+    const f1=Math.max(d0+2.4,D*.42),f2=Math.min(D-1.6,f1+3.6);verriere(f1,0,Math.min(1.1,lar(f1)*.7),1.5,.65);
+    if(!lod){const f=Math.min(D-1,d0+1.5+(s&1)*.5);if(lar(f)>.8)for(const g of [-1,1])if(s!==1||g>0)this.pose(B,at(f+.8,g*Math.min(lar(f),2.2)),'souche',hR,.95,s);
+      if(s===3&&f2-f1>2.6&&lar(f2)>1.6)this.pose(B,at(f2+.3,0),'reservoir',hR,.8,.4);else if(s!==1&&f2-f1>2.6)verriere(f2,0,.7,.9,.45);}}
   // ce qui distingue un immeuble de son voisin : 0 pierre de taille, balcon continu à l'étage noble et sous l'attique ; 1 brique, chaînes d'angle en pierre ; 2 pans de bois ; 3 enduit, une travée en bow-window
   parure(B,m,c,s,et,H){
     const T=this.tx,G=T.blanc,N=this.nm,lm=this.lm,L=this.L,w=m(c),Pi=[214,206,190],y=f=>f*HE+(f?MZ:0),R=RECT[s];
