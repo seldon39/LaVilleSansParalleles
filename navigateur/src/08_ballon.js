@@ -4,7 +4,6 @@
 // Le maillage est fait autour d'un point : le pied de la nacelle quand elle est posée, l'œil du joueur quand il est dedans (y0 : hauteur du plancher).
 // ---------------------------------------------------------------------------------------------
 const NAC={l:.68,h:1.05,cercle:2.35,r:3.5,yc:8.9};                                        // demi-côté et hauteur de la nacelle ; hauteur du cercle ; rayon et hauteur du ballon
-const CHAT=['...........','.nn.....nn.','.nnn...nnn.','.nnnnnnnnn.','.nyynnnyyn.','.nyonnnoyn.','.nnnnpnnnn.','..nnnnnnn..','...rrrrr...','.....g.....'],CHATC={n:[34,32,48],y:[238,186,40],o:[20,20,30],r:[206,52,44],p:[216,138,144],g:[214,160,52]};
 class Greement extends Pantin{
   constructor(M,l,y0=0){super(M,K_UNI,l);this.y0=y0;this.pose(0,0,0,[0,y0,0]);}
   q4(P,d,c,g){this.quad(P,d,c,g);}
@@ -36,15 +35,7 @@ class Greement extends Pantin{
     const N=16,Y=[1.32,1.0,.68,.36,.04,-.28,-.6],na=(i,j)=>pt(2*p*(i+(j&1)/2)/N,Y[j],.05);for(let i=0;i<N;i++){for(let j=0;j+1<Y.length;j++){const o=j&1;this.fil(na(i,j),na(i,j+1),yc);this.fil(na(i,j),na(i+(o?1:-1),j+1),yc);}}
     for(let i=0;i<8;i++){const a=2*p*(i+.25)/8,A=[Math.sin(a)*.52,cercle,Math.cos(a)*.52],g=pt(a,-.86,.05),h=g;this.fil(na(2*i,6),h,yc);this.fil(na(2*i+1,6),h,yc);this.corde(h,A,.018,CO);}
     for(let i=0;i<8;i++){const a=2*p*i/8,b=2*p*(i+1)/8,t=.2,y0=yc-r-1.3,P=(q,y)=>[Math.sin(q)*t,y,Math.cos(q)*t];this.quad([P(a,y0),P(b,y0),P(b,yc-r+.05),P(a,yc-r+.05)],[Math.sin((a+b)/2),0,Math.cos((a+b)/2)],[232,220,190]);}
-    this.corde([0,yc-r-1.3,0],[.1,cercle+.2,.1],.012,[196,60,50]);this.fanion();return this;}
+    this.corde([0,yc-r-1.3,0],[.1,cercle+.2,.1],.012,[196,60,50]);return this;}
   fil(a,b,yc){const c=a.map((v,i)=>(v+b[i])/2),n=[c[0],c[1]-yc,c[2]],l=Math.hypot(...n),u=b.map((v,i)=>v-a[i]),w=.034,x=[u[1]*n[2]-u[2]*n[1],u[2]*n[0]-u[0]*n[2],u[0]*n[1]-u[1]*n[0]],m=Math.hypot(...x)||1,e=x.map(v=>v/m*w),k=n.map(v=>v/l*.06),A=a.map((v,i)=>v+k[i]*.4),B=b.map((v,i)=>v+k[i]*.4),M=c.map((v,i)=>v+k[i]);
     this.quad([A.map((v,i)=>v-e[i]),A.map((v,i)=>v+e[i]),M.map((v,i)=>v+e[i]),M.map((v,i)=>v-e[i])],n.map(v=>v/l),[226,200,142]);this.quad([M.map((v,i)=>v-e[i]),M.map((v,i)=>v+e[i]),B.map((v,i)=>v+e[i]),B.map((v,i)=>v-e[i])],n.map(v=>v/l),[226,200,142]);}
-  // le fanion blanc à tête de chat, pendu au filet : on le voit des deux côtés
-  fanion(){const {r,yc}=NAC,x=r*.98,p=.085,w=13,h=17,y1=yc-r-.15,z=0,X=i=>(i-w/2)*p,Y=j=>y1-j*p;this.corde([x,yc-.3,z],[x,y1+.05,z],.016);this.b(x+X(-.4),x+X(w+.4),y1,y1+.05,-.03,.03,[104,70,44]);
-    for(const s of [1,-1]){const q=(i0,j0,i1,j1,c,e)=>this.quad([[x+X(i0),Y(j1),s*e],[x+X(i1),Y(j1),s*e],[x+X(i1),Y(j0),s*e],[x+X(i0),Y(j0),s*e]],[0,0,s],c);q(0,0,w,13,[240,238,232],.012);for(let j=0;j<4;j++){const t=(j+1)*1.4;q(0,13+j,w/2-t+.6,14+j,[240,238,232],.012);q(w/2+t-.6,13+j,w,14+j,[240,238,232],.012);}
-      CHAT.forEach((l,j)=>[...l].forEach((c,i)=>CHATC[c]&&q(i+1,j+1.5,i+2,j+2.5,CHATC[c],.02)));}}
 }
-// la balise : un anneau de toile rouge et blanc sur la chaussée, et une colonne de lumière qu'on voit par-dessus les toits
-function baliseDe(M,l,t){const p=new Greement(M,l,0),n=16,pt=(a,r,y)=>[Math.sin(a)*r,y,Math.cos(a)*r];for(let i=0;i<n;i++){const a=2*Math.PI*i/n,b=2*Math.PI*(i+1)/n;p.quad([pt(a,2.5,.3),pt(b,2.5,.3),pt(b,3.5,.12),pt(a,3.5,.12)],[0,1,0],i%2?[240,232,214]:[232,58,44],K_FEU);}
-  return p.B;}
-function colonneDe(M,l,h){const p=new Greement(M,l,0);for(let i=0;i<10;i++){const y=1+i*h/10,z=1+(i+1)*h/10,w=.13*(1-i/14);p.b(-w,w,y,z,-w,w,[255,96-4*i,72-2*i],K_FEU);}return p.B;}

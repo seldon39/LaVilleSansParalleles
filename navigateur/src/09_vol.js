@@ -35,7 +35,7 @@ Object.assign(Jeu.prototype,{
     if(v.et==='pied'){if(best&&best.genre==='nacelle'&&bd<2.7)agit('aMonterN',()=>{const m=this.rel(this.nacelle),a=direction(k,this.P,best.pt);this.P=mul3(mul3(mul3(this.P,tourne(a)),avance(k,dist(k,col3(this.P,2),best.pt))),tourne(-a));v.et='air';v.h=0;this.nacelle=null;this.buts=this.cibles.slice();this.ev('monteN');this.regard=0;this.dis('volB',7);this.suite(['volC',7],['volD',7]);});return;}
     for(const s of v.chute.slice()){this.tombe(s,dt);const r=this.rel(s),p=r&&col3(mul3(r,s.F),2),t=p&&this.toitDe(this.tuileDe(p),.8);if(r&&s.y>(t||0))continue;v.chute.splice(v.chute.indexOf(s),1);s.y=t||0;v.poses.push(s);
       let b=null,m=1e9;if(p)for(const c of this.cibles){if(c.fait)continue;const q=this.point(c),d=q?dist(k,p,q)*M.R:1e9;if(d<m){m=d;b=c;}}
-      if(b&&m<VOL.rayon&&!t){b.fait=1;this.buts=this.buts.filter(x=>x!==b);this.poches++;this.ev('livre');if(!this.buts.length){v.et='retour';this.buts=[];this.dis('volF',7);}else this.dis('volOui',4);}
+      if(b&&m<VOL.rayon&&!t){b.fait=1;b.tf=this.t;this.buts=this.buts.filter(x=>x!==b);this.poches++;this.ev('livre');if(!this.buts.length){v.et='retour';this.buts=[];this.dis('volF',7);}else this.dis('volOui',4);}
       else{this.ev('sacRate');if(this.buts.length&&v.et==='air')this.dis(this.T(t?'volToit':'volNon').replace('%s',v.sacs),4);}}
     if(!v.haut&&v.h>27){v.haut=1;if(!this.message)this.dis(k<0?'volHaut':'volHautS',6);}
     const fini=!this.cibles.some(c=>!c.fait),sol=v.h<.05&&!this.toitDe([this.ici,col3(this.P,2)]);
