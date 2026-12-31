@@ -676,11 +676,11 @@ class Jeu{
 
   // La flèche : à la première livraison de l'histoire seulement (sansFleche), ni dans les tournées sans fin, ni dans les défis. Ailleurs, on se guide avec la carte et des indications, et elle ne revient jamais ;
   // ni la lettre ni l'immeuble n'apparaissent sur la carte, même si l'on reste perdu : seul un halo bleu, au bord du plan, dit de quel côté est la rue tant qu'elle n'y est pas écrite (Carte.halo). La porte jaune non plus : à chaque déplacement, elle s'installe un peu plus près.
-  // Sur le chemin du retour, quand la lune est dans le ciel, il n'y a jamais de flèche : elle se tient au-dessus de la Poste. Si l'on se perd, un mot rappelle que le ciel est plus clair de son côté.
+  // Sur le chemin du retour, quand la lune est dans le ciel, il n'y a jamais de flèche : elle se tient au-dessus de la Poste. Si l'on se perd, il y a la carte : la Poste y est toujours marquée.
   sousLune(){const M=this.M,o=this.o;return !!o&&o.t==='rentre'&&!this.passages&&M.k<=0&&M.style!=='couloirs'&&!M.neige&&!M.pluie&&!M.jour;}
   fEgare(dt){const b=this.but,lune=this.sousLune();if(this.passages&&this.nom==='couloirs')this.fPiste(dt);if(this.sansGuide()){this.guidee=0;if(this.o.t==='cherche')this.fVoix(dt);else this.fAir(dt);return;}const sans=this.sansFleche();if(this.passages||!sans&&!this.o.libre&&!lune){this.guidee=sans?0:1;return;}
     const cle=this.etape+'|'+this.buts.length,x=b&&this.chem.get(b.etre?b.etre.a.cle:b.cle),n=x?x.n:99;if(cle!==this.egC){this.egC=cle;this.egN=n;this.egT=0;}this.guidee=0;
-    if(n<this.egN){this.egN=n;this.egT=0;}else{this.egT+=dt;if(lune&&!this.egL&&this.egT>14){this.egL=1;this.dis('clarte',6);}}}
+    if(n<this.egN){this.egN=n;this.egT=0;}else this.egT+=dt;}
   // L'appartement : un seul salon, des bureaux et des chambres. Le chemin de l'entrée au salon, puis du salon à l'escalier de service, se dit en pièces (« une chambre, puis un bureau »).
   // On essaie les salons possibles et toutes les distributions, et l'on garde l'une de celles où, à chaque pas, une seule ouverture mène à la pièce annoncée.
   distribue(l,tous){const S=this.salles.map(c=>c.cle),n=S.length,ix=new Map(S.map((k,i)=>[k,i])),V=S.map(k=>(this.reseau.get(k)||[]).map(v=>ix.get(v))),va=(a,b)=>{const p=new Map([[a,-1]]),f=[a];for(const x of f)for(const y of V[x])if(!p.has(y)){p.set(y,x);f.push(y);}const r=[];for(let x=b;x!==undefined&&x!==-1;x=p.get(x))r.unshift(x);return r;};
