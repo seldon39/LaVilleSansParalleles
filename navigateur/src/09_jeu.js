@@ -13,10 +13,10 @@ class Jeu{
   suite(...l){this.file=l;}                                                                  // messages à dire l'un après l'autre, chacun quand le précédent s'efface
   dis(c,d=4.5,o){const s=typeof c==='string'&&T[c]?this.T(c,o):c;this.message={s,t:d,n:(this.message?.n||0)+1,bulle:/^(dial|voix)/.test(c)||!!this.parole&&c===this.parole};this.ev('message',s);}
   // --- monde et adresse du joueur -------------------------------------------------------------
-  monde(nom,def,arret){this.reseau=null;this.bleues=new Set();      // les rues marquées au crayon bleu sur la carte
+  monde(nom,def,arret){this.reseau=null;this.grN=0;this.bleues=new Set();this.reperes=[];      // les rues marquées au crayon bleu sur la carte
     const M=this.M=new Monde(def||MONDES[nom],nom);this.nom=nom;if(nom==='ville'&&!def&&([6,10].includes(this.i)||this.i==='fin'&&(this.sel||0)%2))M.pluie=1;if(this.i==='libre'&&!def&&['ville','six','etoile'].includes(nom)&&!this.sansHorloge)M.pluie=(this.visites=(this.visites||0)+1)%2;   // en exploration, il pleut une visite sur deux
     M.averse=M.pluie;if(this.sec)M.pluie=0;this.graine=this.graine||1;const P=M.P;this.home={a:P.origine(),H:I3()};this.anc=P.origine();this.H=I3();this.souvenirs=new Map([[P.cle(this.anc),{a:this.anc,H:I3()}]]);this.decors=new Map();this.passages=null;this.vides=null;this.connus=new Set();
-    const u=P.a-6*M.U;this.pose(mul3(P.rot[0],avance(M.k,Math.max(u*.35,1.2*M.U,M.gare&&M.TB&&!M.square()?M.TB+.8*M.U:0))));this.cielA=0;this.regard=0;this.vit=0;this.lat=0;this.course=1;this.ess=false;this.pas=0;this.mv=0;this.ballon=0;this.cles={maison:P.cle(this.anc),bord:P.cleBord(this.anc,0)};this.gare=null;this.metros=[];this.sqB=new Set();this.sqS=new Map();this.sqF=new Set();this.gS=this.graine;this.nomsS=new Map();this.repS=new Map();this.quai=null;if(arret)M.gare=1;this.sqN=new Set([...Array(M.p).keys()].map(j=>P.cleBloc(this.home.a,j)));if(M.station){let a=this.anc,H=I3();for(const e of M.station){a=P.va(a,e);H=mul3(P.pasInv[e],H);}this.gare=this.metro(a,P.cle(a),H,Math.max(0,[...Array(M.p).keys()].findIndex(j=>!this.sqN.has(P.cleBloc(a,j)))));this.cles.gare=this.gare.cle;}if(M.gare){this.gare=this.metro(this.anc,this.cles.maison,I3(),M.p-1);this.cles.gare=this.cles.maison;if(this.gare.F&&this.i!==0)this.pose(mul3(this.gare.F,avance(M.k,3.4*M.U)));}this.sqF=new Set(this.sqB);this.ev('monde',M);this.rayon();}
+    const u=P.a-6*M.U;this.pose(mul3(P.rot[0],avance(M.k,Math.max(u*.35,1.2*M.U,M.gare&&M.TB&&!M.square()?M.TB+.8*M.U:0))));this.cielA=0;this.regard=0;this.vit=0;this.lat=0;this.course=1;this.ess=false;this.pas=0;this.mv=0;this.ballon=0;this.cles={maison:P.cle(this.anc),bord:P.cleBord(this.anc,0)};this.gare=null;this.metros=[];this.sqB=new Set();this.sqS=new Map();this.sqF=new Set();this.gS=this.graine;this.nomsS=new Map();this.repS=new Map();this.quai=null;if(arret)M.gare=1;this.sqN=new Set([...Array(M.p).keys()].map(j=>P.cleBloc(this.home.a,j)));if(M.station){let a=this.anc,H=I3();for(const e of M.station){a=P.va(a,e);H=mul3(P.pasInv[e],H);}this.gare=this.metro(a,P.cle(a),H,Math.max(0,[...Array(M.p).keys()].findIndex(j=>!this.sqN.has(P.cleBloc(a,j)))));this.cles.gare=this.gare.cle;}if(M.gare){this.gare=this.metro(this.anc,this.cles.maison,I3(),M.p-1);this.cles.gare=this.cles.maison;if(this.gare.F&&this.i!==0)this.pose(mul3(this.gare.F,avance(M.k,3.4*M.U)));}this.sqF=new Set(this.sqB);this.ev('monde',M);this.rayon();if(typeof this.i==='number'&&M.p%2&&M.style!=='couloirs')this.sansDoublon2();}
   pose(P){this.P=P;}
   rayon(){                                                                                 // carrefours alentour, recalculés à chaque changement de tuile
     const M=this.M,c=this.anc,P=M.P,cle=P.cle(c),s=this.souvenirs.get(cle);(this.connus||(this.connus=new Set())).add(cle);
@@ -69,19 +69,28 @@ class Jeu{
      
       if(M.style!=='couloirs')for(let j=0;j<n;j++){const b=P.cleBloc(c.a,j),h=hache(c.cle,b,this.graine),B=hache(b,this.graine,21),t=(B>>>3)%10;/* un pâté est un seul bâtiment : couleur, style et hauteur viennent de son adresse */d.coins.push({s:(B>>>8)%4,e:M.etages[(B>>>12)%M.etages.length],t,teinte:(M.teintes||FACADES)[t].map(v=>v/255*(M.clair||1)),g:alea(c.cle,b,5),obj:this.banc&&this.banc.cle===c.cle&&this.banc.b===b?0:(h>>>16)%9<5&&!(d.centre)?(h>>>16)%9:-1,num:1+(h>>>20)%98,b});}
       if(this.decors.size>4000)this.decors.clear();this.decors.set(c.cle,d);}return d;}
+  // les repères posés à la main sur la carte : {sorte, a, cle, H, p}. X : le point, dans le repère du carrefour courant ; c : le carrefour le plus proche.
+  poseRepere(sorte,X,c){this.reperes.push({sorte,a:c.a,cle:c.cle,H:mul3(inv3(this.M.k,c.rel),this.H),p:app3(inv3(this.M.k,c.rel),X)});if(this.reperes.length>6)this.reperes.shift();}
+  // la lettre livrée ou le réverbère rallumé, son repère ne sert plus
+  oteRepere(){let b=-1,m=16;this.reperes.forEach((r,i)=>{const p=this.point(r),d=p?this.loin(p):99;if(d<m){m=d;b=i;}});if(b>=0)this.reperes.splice(b,1);}
   cleR(a,e){const M=this.M;return M.p%2?M.P.cleBord(a,e):M.P.cleRue(a,e);}      // une rue : toute la droite, ou le tronçon entre deux carrefours quand le nom y change
-  nomRue(a,e){const M=this.M,k=M.p%2?M.P.cleBord(a,e):M.P.cleRue(a,e),h=hache(k,this.graine,8),s=SAVANTS[h%SAVANTS.length],V=VOIES_LIEU[this.nom]||VOIES,v=V[(h>>>10)%V.length];return this.langue?v[1].replace('%s',SAV_EN[s]||s):v[0]+s;}
+  nomRue(a,e){const M=this.M,k=M.p%2?M.P.cleBord(a,e):M.P.cleRue(a,e),h=hache(k,this.graine+(this.grN||0)*7919,8),s=SAVANTS[h%SAVANTS.length],V=VOIES_LIEU[this.nom]||VOIES,v=V[(h>>>10)%V.length];return this.langue?v[1].replace('%s',SAV_EN[s]||s):v[0]+s;}
   // le nom d'un square : « Square » s'il a des pelouses, « Place » s'il est trop petit ; deux squares proches n'ont jamais le même
   nomSquare(b){let i=this.nomsS.get(b);if(i===undefined){const n=SQUARES.length,pris=new Set([...this.nomsS.values()].slice(1-n));i=hache(b,this.graine,31)%n;while(pris.has(i))i=(i+1)%n;this.nomsS.set(b,i);}const s=SQUARES[i],g=!!this.M.square().l;return this.langue?`${SAV_EN[s]||s} ${g?'Gardens':'Square'}`:`${g?'Square':'Place'} ${s}`;}
   plaqueRue(a,e){const s=this.nomRue(a,e);return s[0].toUpperCase()+s.slice(1);}                    // sur une plaque : « Avenue Dehn » ; dans une adresse : « 12, avenue Dehn »
   adresse(o){const d=this.decor({a:o.a,cle:this.M.P.cle(o.a)}),c=d.coins[o.j];return `${o.c?c.num+1:c.num}, ${this.nomRue(o.a,(o.j+o.c)%this.M.p)}`;}
   // l'autre rue du carrefour : deux rues ne se croisent qu'une fois, deux noms désignent donc un seul carrefour
   angle(o){return this.nomRue(o.a,(o.j+1-o.c)%this.M.p);}
-  // l'itinéraire depuis la Poste, dos à la porte : à chaque carrefour, tout droit, à gauche ou à droite ; l'ordre compte
-  itineraire(o){const M=this.M,p=M.p,P=M.P,cle=o.cle;if(this.itC&&this.itC.has(cle+this.langue))return this.itC.get(cle+this.langue);let l=[{a:P.origine(),cap:0,s:[]}],vu=new Set([this.cles.maison]),r=null;
-    while(l.length&&!r){const n=[];for(const x of l){for(let e=0;e<p&&!r;e++){const v=P.va(x.a,e),k=P.cle(v),t=(e-x.cap+p)%p,s=[...x.s,t];if(k===cle){r=s;break;}if(vu.has(k))continue;vu.add(k);let b=0;for(let j=0;j<p;j++)if(P.cleBord(v,j)===P.cleBord(x.a,e))b=j;n.push({a:v,cap:(b+p/2)%p,s});}if(r)break;}l=n;}
-    const g=direction(M.k,M.P.rot[0],col3(mul3(M.P.rot[1],avance(M.k,M.a)),2))>0?1:p-1,mots=(r||[]).map(t=>T[t===0?'itD':t===p/2?'itA':(t<p/2)===(g===1)?'itR':'itG'][this.langue]);
-    const s=T[M.gare?'itM':'itP'][this.langue]+' '+(mots.length?mots.join(T.itE[this.langue]):T.itI[this.langue]);(this.itC||(this.itC=new Map())).set(cle+this.langue,s);return s;}
+  // L'itinéraire depuis la Poste (ou le métro) : des noms de rues d'abord, pour ne pas dépendre du côté où l'on regarde en partant.
+  // Quatre rues par carrefour : « rue A jusqu'à la rue B, puis à gauche jusqu'à la rue C ». Trois ou cinq, où le nom change à chaque carrefour : les deux premiers tronçons par leur nom, puis des tournants.
+  itineraire(o){const M=this.M,p=M.p,P=M.P,cle=o.cle,L=this.langue;if(this.itC&&this.itC.has(cle+L))return this.itC.get(cle+L);let l=[{a:P.origine(),cap:-1,s:[]}],vu=new Set([this.cles.maison]),r=null;
+    while(l.length&&!r){const n=[];for(const x of l){for(let e=0;e<p&&!r;e++){const v=P.va(x.a,e),k=P.cle(v),s=[...x.s,{a:x.a,e,cap:x.cap,v}];if(k===cle){r=s;break;}if(vu.has(k))continue;vu.add(k);let b=0;for(let j=0;j<p;j++)if(P.cleBord(v,j)===P.cleBord(x.a,e))b=j;n.push({a:v,cap:b,s});}if(r)break;}l=n;}
+    const g=direction(M.k,M.P.rot[0],col3(mul3(M.P.rot[1],avance(M.k,M.a)),2))>0?1:-1,N=q=>this.nomRue(q.a,q.e),tourn=q=>{const t=(g*(q.e-q.cap)+2*p)%p;return T[t===p/2?'itD':t<p/2?'itG':'itR'][L];},m=[];r=r||[];
+    if(p%2)r.forEach((q,i)=>m.push(i<2?N(q):tourn(q)));
+    else for(let i=0;i<r.length;){let j=i;while(j+1<r.length&&T.itD[L]===tourn(r[j+1]))j++;const f=r[j],w=j+1<r.length?N(r[j+1]):(()=>{for(let e=0;e<p;e++){const x=this.nomRue(f.v,e);if(x!==N(f))return x;}return N(f);})();m.push((i?tourn(r[i]):N(r[i]))+T.itJ[L]+this.le(w));i=j+1;}
+    const s=T[M.gare?'itM':'itP'][L]+' '+(m.length?m.join(T.itE[L]):T.itI[L]);(this.itC||(this.itC=new Map())).set(cle+L,s);return s;}
+  // « la rue », « l'avenue », « le quai », après « jusqu'à »
+  le(n){return this.langue?n:/^[aeé]/.test(n)?"à l'"+n:/^(rue|ruelle|venelle|galerie|couture|promenade) /.test(n)?'à la '+n:'au '+n;}
   // où est-ce ? Le nom du square pour une bouche de métro, et l'angle de deux rues
   lieu(o){const M=this.M,P=M.P,L=this.langue;let a=o.etre?o.etre.a:o.a,j=o.j||0;
     if(o.j!==undefined&&M.square()&&!o.etre){const b=P.cleBloc(a,j);let q=this.coinDit;if(!q||q.b!==b||q.e!==this.etape){q=this.coinDit={b,e:this.etape,a,j};for(const c of this.vus_){const i=[...Array(M.p).keys()].find(i=>P.cleBloc(c.a,i)===b);if(i!==undefined){q.a=c.a;q.j=i;break;}}}a=q.a;j=q.j;}      // un square a plusieurs coins : on nomme celui dont on est le plus près quand l'étape commence
@@ -273,6 +282,8 @@ class Jeu{
     this.ballon=0;this.mort=0;
     this.monde(N.m,i==='libre'?def.def:null);this.D=this.decorDe();this.debut=this.sauvePos();if(i==='fin'||i==='defi')this.sansDoublon();if(i!=='libre')this.suivant();return this;}
   // deux rues voisines de la Poste ne portent pas le même nom : sans flèche, on ne saurait laquelle prendre
+  // dans l'histoire, une ville où le nom change à chaque carrefour : pas deux fois le même à deux carrefours de l'arrivée
+  sansDoublon2(){const M=this.M;for(const m of [2,1])for(this.grN=0;this.grN<500;this.grN++){const N=new Map();if(this.vus_.every(c=>c.n>m||[...Array(M.p).keys()].every(e=>{const s=this.nomRue(c.a,e),k=this.cleR(c.a,e);if(N.has(s)&&N.get(s)!==k)return false;N.set(s,k);return true;})))return;}this.grN=0;}
   sansDoublon(){const M=this.M,rue=(c,e)=>M.p%2?M.P.cleBord(c.a,e):M.P.cleRue(c.a,e);for(let t=0;t<200;t++,this.graine++){const N=new Map();let ok=true;for(const c of this.vus_){if(c.n>1||N.size>24)break;for(let e=0;e<M.p&&ok;e++){const s=this.nomRue(c.a,e),k=rue(c,e);if(N.has(s)&&N.get(s)!==k)ok=false;N.set(s,k);}if(!ok)break;}if(ok)break;}this.decors.clear();this.nomsS.clear();}
   decorDe(){const n=this.nom+'|'+this.M.p+'|'+this.M.q+'|'+this.M.R;const c=Jeu.cacheD||(Jeu.cacheD=new Map());if(!c.has(n)){if(c.size>5)c.clear();c.set(n,new Decor(this.M,Jeu.tx,Jeu.ts));}return c.get(n);}
   tournee(){const c=this.cp=(this.cp||0)+1,m=['ville','six','ruche','sept','ballon','etoile','planete','ville','infini','globe','caillou','ailleurs'][(c-1)%12],n=Math.min(m==='caillou'?3:6,2+(c>>1));return {m,n,t:[`${T.tournee[0]} ${c}`,`${T.tournee[1]} ${c}`],c:(m==='ville'?T.tourneeC:T.tourneeM).map((s,i)=>s.replace('%n',n).replace('%v',T.mondes[m][i])),f:T.tourneeF,h:c>1&&MONDES[m].p*0===0&&new Pavage(MONDES[m].p,MONDES[m].q).k<=0?{d:3}:null,o:[{t:'livre',n,d:[1,m==='caillou'?1:m==='sept'?2:3],fleche:c<4?1:0},{t:'rentre',fleche:1}]};}
@@ -544,14 +555,14 @@ class Jeu{
     if(o.t==='deplie'){this.pliT-=dt;this.effort=Math.max(this.plis,this.effort-.15*dt);if(this.pliT>0)this.invite='aDeplier';else agit('aDeplier',()=>{this.effort+=.4+Math.min(.4,.1*this.mort);this.coup=this.t;const n=Math.min(6,Math.floor(this.effort+1e-6));this.ev(n>this.plis?'papier':'froisse');this.plis=n;if(n>=6){this.homme=null;this.plSens=-1;this.pliage=PLIAGE.fin-.01;this.ev('vient');}});}
     if(this.attend){const g=this.attend;if(!this.situe(g)||o.t==='tour'&&g.d<9||o.t!=='tour'&&o.t!=='dernier'&&o.t!=='deplie')this.attend=null;}   // de près, il n'y a plus personne
     if(best&&o.t!=='longe'){const g=best.genre;
-      if(g==='boite'&&bd<2.6)agit('aGlisser',()=>{this.buts.splice(this.buts.indexOf(best),1);this.poches++;this.ev('livre');this.dis('livree',2.5);if(!this.buts.length)this.suivant();});
+      if(g==='boite'&&bd<2.6)agit('aGlisser',()=>{this.buts.splice(this.buts.indexOf(best),1);this.poches++;this.oteRepere();this.ev('livre');this.dis('livree',2.5);if(!this.buts.length)this.suivant();});
       if(g==='metro'&&bd<3.3)agit('aDescendre',()=>{const n=this.N.o[this.etape+1];if(n&&n.t==='quai'){this.ev('porte');this.suivant();}else this.escalator();});      // vers les quais, on descend pour de bon ; ailleurs, le trajet tient dans un fondu au noir
       if(g==='immeuble'&&bd<2.6)agit('aMonter',()=>{this.ev('porte');this.suivant();});
       if(g==='table'&&bd<1.9)agit('aPoser',()=>{this.posee=1;this.ev('livre');this.suivant();});
       if(g==='destin'&&bd<3)agit('aRecevoir',()=>{this.ev('livre');this.suivant();});
       if(g==='passeur'){if(bd<7&&!this.guide.dit){this.guide.dit=1;this.dis('dialV',6);}if(bd<2.8)agit('aRecevoirP',()=>{this.ev('livre');this.suivant();});}
       if(g==='poste'&&bd<3.2)agit('aPointer',()=>this.suivant());
-      if(g==='lampe'&&bd<5.6)agit('aAllumer',()=>{this.allumes.add(best.cle);this.buts.splice(this.buts.indexOf(best),1);this.ev('lampe');if(!this.buts.length){this.rallume=this.t;this.suivant();this.dis('rallume',5);}});
+      if(g==='lampe'&&bd<5.6)agit('aAllumer',()=>{this.allumes.add(best.cle);this.buts.splice(this.buts.indexOf(best),1);this.oteRepere();this.ev('lampe');if(!this.buts.length){this.rallume=this.t;this.suivant();this.dis('rallume',5);}});
       if(g==='lettre'&&bd<1.7){this.buts.splice(this.buts.indexOf(best),1);if(this.passages)this.trouvees.push(best);this.poches++;this.ev('livre');if(!this.buts.length)this.suivant();}
       if(g==='verte'&&this.quai){const s=()=>this.escalator();if(bd<.75)s();else if(bd<2.4)agit('aSortir',s);}
       else if(g==='verte'&&bd<1.9)agit('aSortir',()=>this.suivant());

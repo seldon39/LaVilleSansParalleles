@@ -12,7 +12,15 @@ function projette(k,nom,v){                                                     
   return [x*.24,y*.24];}
 const JAUNE='#e6c469';
 // le plan qu'on ouvre se rapproche, dans chaque ville, juste assez pour que les noms aient la place
-const ZOOM={caillou:1.95,plaine:1.4,matin:1.4,ville:1.1,sept:1.5,ailleurs:1.22,ballon:2,feuillesE:1.9,globe:1.7,enversB:1.7,trois:1.8,planete:1.6,envers:1.25,enversA:1.4,ruche:1.5};
+const ZOOM={caillou:1.95,plaine:1.4,matin:1.4,ville:1.1,sept:1.5,ailleurs:1.22,ballon:2.4,feuillesE:2.5,globe:1.7,enversB:1.7,trois:1.8,planete:1.6,envers:1.25,enversA:1.4,ruche:1.5};
+// les repères qu'on pose sur la carte : tous cernés du même bleu que le crayon, pour ne pas les confondre avec ce que la carte sait d'elle-même
+const REPERES={lettre:['###########','#wwwwwwwww#','#gwwwwwwwg#','#wgwwwwwgw#','#wwgwrwgww#','#wwwgggwww#','#wwwwwwwww#','###########'],
+  porte:['#########','#jjjjjjj#','#jbbjbbj#','#jbbjbbj#','#jjjjjjj#','#jjjjjoj#','#jbbjbbj#','#jbbjbbj#','#jbbjbbj#','#jjjjjjj#','#########'],
+  lampe:['..#####..','.#wwwww#.','.#wfffw#.','.#wfffw#.','..#www#..','...#w#...','...#w#...','...#w#...','..##w##..','..#www#..','..#####..'],
+  croix:['.###...###.','#rrr#.#rrr#','#rrrr#rrrr#','.#rrrrrrr#.','..#rrrrr#..','..#rrrrr#..','.#rrrrrrr#.','#rrrr#rrrr#','#rrr#.#rrr#','.###...###.'],
+  rue:['##........','#k#.......','.#bb#.....','.#bbb#....','..#bbb#...','...#bbb#..','....#bbb#.','.....#bw#.','......##..']},
+  REPC={'#':'#1c3f8c',w:'#f6ecd0',g:'#a08a60',r:'#c8402f',j:'#e6b93c',b:'#a8781e',o:'#4a3512',f:'#ffb43c',k:'#1c3f8c'};
+function dessineRepere(g,sorte,x,y,u){const l=REPERES[sorte],w=l[0].length,x0=Math.round(x-w*u/2),y0=Math.round(y-l.length*u/2),C=sorte==='rue'?{...REPC,b:'#7ea6d8'}:REPC;l.forEach((t,j)=>[...t].forEach((q,i)=>{if(C[q]){g.fillStyle=C[q];g.fillRect(x0+i*u,y0+j*u,u,u);}}));}
 const BLEU='#7ea6d8',BLEUN='#a9cbf5';                                                      // le crayon bleu, de jour et sur l'encre bleue
 class Carte{
   constructor(cv){this.cv=cv;this.x=cv.getContext('2d');}
@@ -27,6 +35,9 @@ class Carte{
   leve_(J,x,y){const k=J.M.k,n=this.cv.width;let X=(x-n/2)/this.rz,Y=(n/2-y)/this.rz;if(k===0)return [X/.24,-Y/.24,1];if(k>0){X/=.36;Y/=.36;const s=X*X+Y*Y;return [2*X/(1+s),-2*Y/(1+s),(1-s)/(1+s)];}let s=Math.hypot(X,Y);if(s>.8){X*=.8/s;Y*=.8/s;}s=X*X+Y*Y;return [2*X/(1-s),-2*Y/(1-s),(1+s)/(1-s)];}
   glisse(J,x0,y0,x1,y1){const M=J.M,k=M.k;if(!this.iP||!this.rz)return;const a=this.leve_(J,x0,y0),b=this.leve_(J,x1,y1),d=dist(k,a,b);if(!(d>1e-6))return;const F=vise(k,a,b),D0=this.D||I3(),D=norme(k,mul3(mul3(mul3(F,avance(k,d)),inv3(k,F)),D0)),O=[0,0,1],l=D=>dist(k,O,col3(D,2));
     if(k<=0&&l(D)>12*M.a&&l(D)>l(D0))return;this.D=D;}      // six rues, pas plus loin
+  // un repère sous le doigt ? sinon, le point touché et son carrefour
+  repereA(J,x,y){const n=this.cv.width;let b=-1,m=n*.045;J.reperes.forEach((r,i)=>{const p=J.point(r),s=p&&this.P(app3(this.iP,p)),d=s?Math.hypot(s[0]-x,s[1]-y):1e9;if(d<m){m=d;b=i;}});return b;}
+  lieuA(J,x,y){const k=J.M.k,n=this.cv.width;if(!this.iP||Math.hypot(x-n/2,y-n/2)>n/2)return null;const X=app3(inv3(k,this.iP),this.leve_(J,x,y));let c=null,m=1e9;for(const q of this.L){const d=dist(k,X,col3(q.rel,2));if(d<m){m=d;c=q;}}return c&&[X,c];}
   // les carrefours à dessiner : ceux qui entourent le joueur, ou ceux qui entourent le milieu de la carte quand on l'a fait glisser
   liste(J){const M=J.M,k=M.k,P=M.P;if(!this.D||k>0)return J.vus_;const X=col3(mul3(J.P,inv3(k,this.D)),2);let c={a:J.ici.a,rel:I3()},m=dist(k,X,[0,0,1]);for(let i=0;i<24;i++){let b=null;for(let e=0;e<M.p;e++){const rel=mul3(c.rel,P.pas[e]),d=dist(k,X,col3(rel,2));if(d<m-1e-9){m=d;b=[e,rel];}}if(!b)break;c={a:P.va(c.a,b[0]),rel:norme(k,b[1])};}
     const cle=P.cle(c.a);if(this.lC===cle&&this.lI===J.ici)return this.lL;this.lC=cle;this.lI=J.ici;const T=J.vus_.carte;return this.lL=P.autour(c.a,k<0?4.4:J.dmax||4.6,k<0?420:260).map(q=>{const v=T.get(q.cle);return v&&!v.loin?v:{a:q.a,cle:q.cle,n:q.n,rel:mul3(c.rel,q.rel)};});}
@@ -55,7 +66,7 @@ class Carte{
       if(J.passages)for(let e=0;e<M.p;e++){const t=J.passages.get(J.cleBord(q,e));if(t==='libre')continue;g.beginPath();if(tr(R,F.portes[e])){g.lineWidth=Math.max(1.5,n*.02);g.strokeStyle=t==='tache'?'#b06a3a':t==='verte'?'#40d080':'#1a1408';g.stroke();}}}
     if(o.nu){g.restore();g.beginPath();g.arc(c,c,r,0,7);g.lineWidth=Math.max(1.5,n*.014);g.strokeStyle='#c8d2f6';g.stroke();return;}
     // les rues marquées : la chaussée entière, d'un bord à l'autre. Sous la pointe du crayon, la rue visée se colore à demi.
-    if(!C&&J.i!=='libre'){const vise=o.crayon&&this.rueA(J,o.crayon.x*n,o.crayon.y*n,iP),L=new Set(J.bleues);if(vise)L.add(vise);if(L.size){for(const q of this.L){const R=mul3(iP,q.rel);if(dist(k,O,col3(R,2))>lim)continue;for(let e=0;e<M.p;e++){const b=J.cleR(q.a,e);if(!L.has(b))continue;const B=mul3(R,M.P.rot[e]),bord=s=>[0,1,2,3,4,5,6,7,8].map(i=>col3(mul3(mul3(B,avance(k,M.a*i/8)),droite(k,s*M.s)),2)),u=bord(-1),v=bord(1);
+    if(!C&&J.i!=='libre'){const vise=o.crayon&&(o.outil||'rue')==='rue'&&this.rueA(J,o.crayon.x*n,o.crayon.y*n,iP),L=new Set(J.bleues);if(vise)L.add(vise);if(L.size){for(const q of this.L){const R=mul3(iP,q.rel);if(dist(k,O,col3(R,2))>lim)continue;for(let e=0;e<M.p;e++){const b=J.cleR(q.a,e);if(!L.has(b))continue;const B=mul3(R,M.P.rot[e]),bord=s=>[0,1,2,3,4,5,6,7,8].map(i=>col3(mul3(mul3(B,avance(k,M.a*i/8)),droite(k,s*M.s)),2)),u=bord(-1),v=bord(1);
       let i0=0,i1=8;if(k>0){const loin=i=>u[i][2]<-.97||v[i][2]<-.97;while(i0<9&&loin(i0))i0++;while(i1>i0&&loin(i1))i1--;if(i0>7||i1<=i0||u.slice(i0,i1+1).some((_,j)=>loin(i0+j)))continue;}      // sur la sphère, rien autour du point opposé au joueur, qui se projette à l'infini
       g.beginPath();if(!tr(I3(),[...u.slice(i0,i1+1),...v.slice(i0,i1+1).reverse()]))continue;g.closePath();g.globalAlpha=b===vise?J.bleues.has(b)?.6:.5:1;g.fillStyle=g.strokeStyle=pl?BLEU:BLEUN;g.fill();if(b!==vise){g.lineWidth=1;g.stroke();}g.globalAlpha=1;}}}}
     // la rue où l'on marche, prolongée tout droit : une géodésique
@@ -75,10 +86,11 @@ class Carte{
     for(const b of J.buts||[]){if(b.genre==='poste'||muet&&['boite','immeuble','lampe','destin'].includes(b.genre)||b.genre==='passeur'||J.o&&J.o.t==='entre'||!b.pt&&!b.a)continue;const p=b.pt||J.point(b);pose(p,b.genre==='jaune'||b.genre==='passage'?por:b.genre==='lampe'?lam:b.genre==='metro'?mt:b.genre==='immeuble'?por:b.genre==='facteur'?fac:b.genre==='page'?pag:let_);}
     if(J.chat&&J.chat.m)pose(col3(J.chat.m,2),cha);
     if(J.double&&J.double.et==='vient'&&J.guide.m)pose(col3(J.guide.m,2),fac);
+    if(!J.passages&&J.i!=='libre')for(const m of J.reperes){const p=J.point(m);if(p)pose(p,(x,y)=>dessineRepere(g,m.sorte,x,y,u));}
     // le joueur
     let s=demi?P([0,0,1]):[c,c],cap=0;if(this.D){const D=this.D,p=col3(D,2),q=col3(mul3(D,avance(k,.02)),2);s=P(p);const t=P(q);if(s&&t)cap=Math.atan2(t[0]-s[0],s[1]-t[1]);if(!s){const l=Math.hypot(p[0],p[1])||1;s=[c+p[0]/l*9*n,c+p[1]/l*9*n];}const l=Math.hypot(s[0]-c,s[1]-c),m=r-9*u;if(l>m)s=[c+(s[0]-c)*m/l,c+(s[1]-c)*m/l];}      // sorti du plan, il reste au bord, du côté où il est
     g.save();g.translate(Math.round(s[0]),Math.round(s[1]));g.rotate(cap);g.beginPath();g.moveTo(0,-6*u);g.lineTo(4*u,5*u);g.lineTo(0,2.5*u);g.lineTo(-4*u,5*u);g.closePath();g.fillStyle='#fff';g.strokeStyle='#101430';g.lineWidth=1.5*u;g.stroke();g.fill();g.restore();
-    if(o.crayon){const x=o.crayon.x*n,y=o.crayon.y*n;ic(()=>{const T=['##......','#k#.....','.#bb#...','.#bbb#..','..#bbb#.','...#bbb#','....#bw#','.....##.'],C={'#':'#141624',k:'#1c3f8c',b:'#7ea6d8',w:'#f6ecd0'};T.forEach((l,j)=>[...l].forEach((q,i)=>C[q]&&R(i,j,1,1,C[q])));})(Math.round(x),Math.round(y));}
+    if(o.crayon&&o.outil&&o.outil!=='rue'){g.globalAlpha=.75;dessineRepere(g,o.outil,o.crayon.x*n,o.crayon.y*n,u);g.globalAlpha=1;}else if(o.crayon){const x=o.crayon.x*n,y=o.crayon.y*n;ic(()=>{const T=['##......','#k#.....','.#bb#...','.#bbb#..','..#bbb#.','...#bbb#','....#bw#','.....##.'],C={'#':'#141624',k:'#1c3f8c',b:'#7ea6d8',w:'#f6ecd0'};T.forEach((l,j)=>[...l].forEach((q,i)=>C[q]&&R(i,j,1,1,C[q])));})(Math.round(x),Math.round(y));}
     g.restore();g.beginPath();if(demi){g.moveTo(2,n-2);g.lineTo(n-2,n-2);}else g.arc(c,c,r,0,7);g.lineWidth=Math.max(1.5,n*.012);g.strokeStyle=o.bord||'#c8d2f6';g.stroke();}
   // le nom des squares, droit, au milieu de leur pelouse, quand elle est assez large ; sous l'icône s'il y a une bouche de métro
   // Premier passage (deja vide) : seulement la place des icônes ; second passage : on écrit, là où aucune rue n'est écrite.
