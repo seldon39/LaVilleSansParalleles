@@ -44,6 +44,7 @@ class Decor{
     this.M=M;this.tx=tx;this.ts=ts;const k=M.k,s=M.s;this.k=k;
     this.W=[M.repMur(s,0,1),M.repMur(s,1,-1)];this.sig=[1,-1];
     this.L=dist(k,col3(this.W[0],2),M.P0)/M.U;                                             // longueur d'un pan de mur, en mètres
+    {const p=[0,1].map(c=>col3(new Mur({M},this.W[c],this.sig[c]).rep(this.L*.7,0),2));this.demi=Math.abs(direction(k,vise(k,M.P0,p[0]),p[1]))/2;}      // le demi-angle de la maison à l'angle de la rue : il dépend de la courbure, pas seulement du nombre de rues
     this.nm=Math.max(2,Math.min(14,Math.round(this.L/2.56)));this.lm=this.L/this.nm;
     this.porteU=(1.5)*this.lm;                                                             // les portes sont au deuxième module depuis le milieu de la rue
     this.lots={};this.construit();

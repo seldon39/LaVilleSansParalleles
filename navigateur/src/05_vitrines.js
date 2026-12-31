@@ -19,7 +19,7 @@ Object.assign(Decor.prototype,{
   boutique(B,w,s,a,b,h0,h1,g,coin){
     const T=this.tx,G=T.blanc,al=(...q)=>hache(g*31+s,...q)%1000/1000,ton_=(c,k)=>c.map(v=>v*k),couv=(...q)=>FACADES[hache(g,...q)%FACADES.length].map(v=>v*.92+14);
     // la profondeur : à l'angle, deux boutiques se partagent le coin et chacune s'arrête à la bissectrice ; ailleurs, la pièce s'enfonce autant que l'angle de la maison le permet
-    const tq=Math.tan(Math.min(1.5,Math.PI/this.M.q)),D=coin?.95:Math.max(.95,Math.min(2.3,(this.L-b-.15)*tq*.9)),a1=a-(a>.5?.3:.05),mur=coin?Math.min(b,this.L-D/tq):b+.3,um=(a+b)/2,e0=D>1.3?.13:h0,De=D>1.3?.68:D;      // e0 : le plancher ; De : la profondeur de l'étal, derrière la vitre
+    const tq=Math.tan(Math.min(1.5,this.demi||Math.PI/this.M.q)),D=coin?.95:Math.max(.95,Math.min(2.3,(this.L-b-.15)*tq*.9)),a1=a-(a>.5?.3:.05),mur=coin?Math.min(b,this.L-D/tq):b+.3,um=(a+b)/2,e0=D>1.3?.13:h0,De=D>1.3?.68:D;      // e0 : le plancher ; De : la profondeur de l'étal, derrière la vitre
     const lams=D>1.3?[[um,-.5,h1-.1],[um,-D+.75,h1-.05]]:[[um,-D*.55,h1-.1]];
     const lueur=(P,n)=>{let l=.36;for(const lam of lams){const d=[0,1,2].map(j=>lam[j]-P[j]),r=Math.hypot(...d)||1,q=Math.max(0,(d[0]*n[0]+d[1]*n[1]+d[2]*n[2])/r);l+=(lams.length>1?.95:1.25)*(.25+.75*q)/(.75+.62*r*r);}return Math.min(1.14,l);};
     const face=(P,n,c)=>B.quad(P.map(q=>w.pt(...q)),P.map(q=>w.norm(q[0],q[1],q[2],'n')),[[g+.1,0],[g+.9,0],[g+.9,1],[g+.1,1]],P.map(q=>{const l=lueur(q,n);return c.map(v=>Math.min(255,Math.max(0,v*l))|0);}));
