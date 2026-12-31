@@ -248,7 +248,7 @@ class Rendu{
         for(const [w2,o,deb,nb] of plan){if(w2!==W||typeof o!=='string'||!/^(mai|sol|place|bouche|horloge)/.test(o))continue;const l=maille(o);if(l&&l.n)trace(l,deb,nb);}
         gl.colorMask(true,true,true,true);gl.useProgram(pg.p);}
       for(const [w2,o,deb,nb] of plan){if(w2!==W)continue;const l=maille(o);if(!l||!l.n)continue;if(mi&&o.sansReflet)continue;
-        if(o.lignes){gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-40);}trace(l,deb,nb);if(o.lignes)gl.disable(gl.POLYGON_OFFSET_FILL);}
+        if(o.lignes){gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(-2,-40);}if(o.voile){gl.enable(gl.BLEND);gl.blendColor(0,0,0,o.voile);gl.blendFunc(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA);gl.depthMask(false);}trace(l,deb,nb);if(o.voile){gl.disable(gl.BLEND);gl.depthMask(true);}if(o.lignes)gl.disable(gl.POLYGON_OFFSET_FILL);}
       if(k<=0&&st!=='couloirs')this.ciel(S,uF,cp,sp,mi);gl.useProgram(pg.p);
       gl.bindVertexArray(null);halo(W);};
     if(flaques){const hz=k<=0?Math.min(1,.57-.5*fy*Math.tan(Math.max(-1.4,Math.min(1.4,S.regard)))):1;if(hz>0){this.ciseau=Math.ceil(hz*this.fb[1].h);scene(Vm,this.fb[1],true);gl.disable(gl.SCISSOR_TEST);}}   // au-dessus de l'horizon, une flaque ne montre rien : on ne le calcule pas

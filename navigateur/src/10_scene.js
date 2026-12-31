@@ -1,5 +1,18 @@
 // Compose, à partir de l'état du jeu, tout ce que le rendu doit dessiner.
 // Des flaques les nuits de pluie seulement : elles montrent une seconde image de la rue, qu'il faut calculer.
+// L'itinéraire vu de la rue : des flèches en tirets fins et translucides, un peu au-dessus du sol, l'une derrière l'autre jusqu'au prochain point. C'est un signe pour le joueur, pas un marquage de la chaussée.
+// Ils gardent la même finesse à l'écran, de près comme de loin ; une onde plus claire les parcourt vers lui.
+function ligneTrajet(J,R){
+  const M=J.M,k=M.k,U=M.U,pj=col3(J.P,2),B=new Maille(M),l=R.tm.n.blanc,pts=J.trajet.map(o=>J.point(o)),loin=60*U,H=.2,C=M.style==='envers'?[255,232,170]:[150,206,255];
+  const trait=(m,d,fin)=>{const q=mul3(m,avance(k,d)),a=col3(m,2),b=col3(q,2),bord=(x,p,m)=>{const w=Math.max(fin,.0021*dist(k,pj,p)/U)*U,h=((J.hauteurDe(p)||0)+H)*U;return leve(k,col3(mul3(m,droite(k,x*w)),2),h);};B.quad([bord(-1,a,m),bord(1,a,m),bord(1,b,q),bord(-1,b,q)],hautVec(k,a,0),[[0,0],[1,0],[1,1],[0,1]]);};
+  let s=0;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if(!a||!b)continue;const d=dist(k,a,b);if(d<1e-6)continue;const m=vise(k,a,b),pas=.9*U,N=6,bout=Math.max(d*.5,d-1.1*U);
+    // compté depuis le point : une pointe, cinq tirets, une pointe… Au loin, un tiret trop court pour l'écran s'allonge.
+    if(k>=0||dist(k,pj,a)<loin+d)for(let n=0,t=bout;t>.7*U;t-=pas,n++){const q=mul3(m,avance(k,t)),r=dist(k,pj,col3(q,2))/U;if(r*U>loin||n%N===1)continue;const o=Math.pow(.5+.5*Math.cos(((s+t)/U-J.t*6)*2*Math.PI/16),8);B.mat(l,K_FEU,C.map(v=>Math.min(255,v*.85+100*o)|0));
+      if(n%N===0)for(const g of [-1,1])trait(mul3(q,tourne(Math.PI+g*.5)),.62*U,.024);else trait(q,Math.min(d-t,Math.max(.45,.0032*r*r)*U),.02);}
+    s+=d;}
+  // le point : un petit disque plein, du même bleu
+  B.mat(l,K_FEU,C);for(let i=1;i<pts.length;i++){const p=pts[i];if(!p||dist(k,pj,p)>loin)continue;const m=repere(k,p),N=12,r=Math.max(.17,.006*dist(k,pj,p)/U),h=((J.hauteurDe(p)||0)+H)*U,c=(q,a)=>leve(k,col3(mul3(mul3(m,tourne(a*2*Math.PI/N)),avance(k,q*U)),2),h);for(let a=0;a<N;a++)B.quad([c(0,a),c(r,a),c(r,a+1),c(0,a+1)],hautVec(k,p,0),[[0,0],[1,0],[1,1],[0,1]]);}
+  return B.n?{maille:B,m:I3(),sansReflet:1,lignes:1,voile:.62}:null;}
 function scene(J,R,opt){
   const M=J.M,k=M.k,U=M.U,C=M.style==='couloirs',l=R.tm.n.blanc,S={P:J.P,vis:J.V||[],oeil:1.62+(J.marcheH||0)+Math.abs(Math.sin(J.mv))*.035*Math.min(1,J.va/3)+(J.ballon||0),regard:J.regard,cielA:J.cielA,t:J.t,fov:opt.fov||68,noir:J.noir,fenetres:M.jour?.03:M.neige?.5:.45,
     mouille:M.TB&&M.pluie?[1,.08,.95]:[0,0,0],pluie:M.pluie,reflets:opt.reflets,palette:opt.palette,lod:opt.lod*U,main:M.jour?[0,0,0,1]:C?[.55,.5,.36,7]:M.style==='envers'?[.35,.4,.6,8]:[.92,.68,.42,10],feux:[],poses:[],dyn:[],portee:J.ballon>1?Math.max(M.portee*2.2,900):0,peur:0,fondu:Math.min(1,J.fondu||0),fonduC:M.brume.map(v=>v*.35)};
@@ -54,6 +67,7 @@ function scene(J,R,opt){
   if(J.table&&C){const m=J.rel(J.table);if(m){S.poses.push({lot:'table',m,on:1});img(repere(k,col3(m,2)),'lettre',J.posee?0:Math.floor(J.t*7)&7,{y:J.posee?.98:1.3+Math.sin(J.t*2.2)*.06,pied:0,e:J.posee?.009:.0125});S.feux.push({p:col3(m,2),h:1.5,c:[.7,.52,.3],r:5});}}
   if(J.jaune&&J.o&&J.etape>0&&!C){const m=J.rel(J.jaune);if(m)S.poses.push({lot:'jaune',m:mul3(m,M.P.rot[J.jaune.j]),on:1});}
   for(const d of J.dessins||[])S.dyn.push(d);
+  if(!C&&J.trajet&&J.trajet.length>1){const m=ligneTrajet(J,R);if(m)S.dyn.push(m);}
   S.feux=S.feux.map(f=>({...f,d:dist(k,col3(J.P,2),f.p)})).sort((a,b)=>a.d-b.d).slice(0,6);
   // particules : pluie, neige, feuilles, poussière
   if(!opt.sobre&&(M.pluie||M.neige||M.feuilles||C||M.style==='jardin')&&!(J.ballon>1)){const p=new Pantin(M,K_FEU,l),n=M.pluie?150:M.neige?120:C&&!M.habit?46:26,V=C&&!M.habit?4.6:9;for(let i=0;i<n;i++){const a=alea(i,1),b=alea(i,2),c=alea(i,3),v=M.pluie?9:M.neige?.8:C?.05:.6;const X=((a*V*2+(M.pluie?0:Math.sin(J.t*.5+i)*.8)-(J.px||0))%(V*2)+V*2)%(V*2)-V,Z=((b*V*2-(J.pz||0))%(V*2)+V*2)%(V*2)-V,y=C?.4+c*2.2:((c*6-J.t*v)%6+6)%6;if(Math.hypot(X,Z)<.8)continue;const s=M.pluie?.006:M.neige?.022:M.feuilles?.035:C&&!M.habit?.007+.006*b:.008,h=M.pluie?.42:s*2;const r=-Math.atan2(X,Z);p.pose(0,-r,M.feuilles?J.t+i:0,[X,y,Z]);p.quad([[-s,0,0],[s,0,0],[s,h,0],[-s,h,0]],[0,0,1],M.pluie?[120,136,170]:M.neige?[250,250,255]:C?(M.habit?[220,200,120]:[250,240,196]):[214,150,50]);}

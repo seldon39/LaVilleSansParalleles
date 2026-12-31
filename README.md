@@ -26,12 +26,12 @@ Ou télécharger [`index.html`](index.html) et l'ouvrir : tout tient dans ce seu
 | Courir | Maj | clic du stick gauche |
 | Agir | E ou Espace | A ou X |
 | Carte | M ou B | Y |
-| Sur la carte : crayon, puis marquer une rue ou poser un repère | clic, viser, clic | A, stick droit, A |
+| Sur la carte : crayon, puis tracer un itinéraire de point en point, ou poser un repère | clic, viser, clic | A, stick droit, A |
 | Sur la carte : changer de repère | molette ou 1 à 5 | LB |
 | Sur la carte : revenir à soi | clic droit | B |
 | Menu | Tab | Menu |
 
-Les commandes se changent dans les réglages. Le jeu marche aussi au doigt, sur téléphone : carte ouverte, on touche une rue pour la marquer, on glisse pour déplacer le plan. Un casque aide : on entend de quel côté viennent les pas.
+Les commandes se changent dans les réglages. Le jeu marche aussi au doigt, sur téléphone : carte ouverte, on touche les rues l'une après l'autre pour tracer son itinéraire, on glisse pour déplacer le plan. Un casque aide : on entend de quel côté viennent les pas.
 
 | | |
 |---|---|

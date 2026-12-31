@@ -123,6 +123,7 @@ class Son{
       for(let i=0,x=t+.04;i<13;i++){x+=D/14*(.5+Math.random());this.bruit(x,.022+Math.random()*.03,v*(.45+Math.random()*.6),2200+Math.random()*3800,2.2,s);}
       this.bruit(t+D,.3,v*.22,1700,.7,s,'bandpass',700);this.bruit(t+D*.6,.5,v*.12,3000,.6,this.rev);}
     else if(e==='froisse'){this.bruit(t,.07,.1,2600+Math.random()*1600,1.1,s,'bandpass',1400);}
+    else if(e==='jalon'){(d&&d.fin?[64,71,76]:[64,71]).forEach((n,i)=>this.note(n,t+i*.11,.35,.05,'sine',s));}
     else if(e==='papier'){this.bruit(t,.22,.12,3400,.7,s,'bandpass',1500);}
   }
 }
