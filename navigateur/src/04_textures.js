@@ -13,8 +13,8 @@ class Toile{
 const gris=v=>[v,v,v],ton=(c,m)=>c.map(v=>Math.max(0,Math.min(255,v*m|0)));
 const NOIR=[22,20,26],BOIS=[84,56,40],PIERRE=[214,204,184],FER=[34,36,46],VERRE=[60,74,104];
 const RECT=[   // vitres de chaque style, en pixels (x0,y0,x1,y1), sur un module de 64 x 80
-  [21,17,43,70],[18,20,46,58],[17,24,47,58],[13,18,51,60]];
-const PORTE=[19,16,45,80],VITRINE=[4,20,60,68],ATTIQUE=[[22,27,42,62],[20,26,44,58],[17,24,47,58],[15,25,49,60]];
+  [21,15,43,72],[18,17,46,69],[17,22,47,61],[14,16,50,69]];
+const PORTE=[19,16,45,80],VITRINE=[4,20,60,68],ATTIQUE=[[21,24,43,66],[19,25,45,65],[17,22,47,61],[15,25,49,65]];
 const DEVANT=[[44,58,86],[108,38,40],[56,86,66],[76,50,84],[74,84,46],[104,70,88],[134,88,48],[70,50,44]];      // la couleur de chaque devanture : libraire, boulanger, chapelier, horloger, primeur, fleuriste, jouets, café
 // Doublement des planches : les contours obliques sont adoucis (règle « Scale2x »), puis chaque matière est redessinée au pixel fin.
 function double(T,fin){
@@ -103,6 +103,9 @@ function peintMurs(){
   for(const l of [0,1])add('ens'+l,T=>{T.f(()=>[NOIR,0,0,40]);for(let t=0;t<8;t++){const c=DEVANT[t],m=METIERS[l][t],w=[...m].reduce((a,x)=>a+LETTRES[x][0].length+1,-1);T.r(0,t*10,64,10,ton(c,.72),0,0,60).r(0,t*10,64,1,ton(c,1.5)).r(0,t*10+9,64,1,ton(c,.4));let x=32-(w>>1);for(const a of m){LETTRES[a].forEach((q,j)=>[...q].forEach((b,i)=>{if(b==='#')T.p(x+i,t*10+2+j-(LETTRES[a].length-6),[244,214,140],0,0,120);}));x+=LETTRES[a][0].length+1;}}});
   add('pignon',T=>T.f((x,y)=>{const l=y>>2,j=y%4===3||(x+(l&1)*4)%8===7;return [j?[74,64,62]:ton([132,92,78],.82+hache(l,(x+(l&1)*4)>>3,9)%5*.07),40,0,6];}));
   add('ardoise',T=>T.f((x,y)=>{const l=y>>2,X=(x+(l&1)*3)%6,j=y%4===3||X===5;return [j?[36,40,56]:ton([82,90,116],.8+hache(l,(x+(l&1)*3)/6|0,4)%6*.07),0,0,110];}));
+  // une frise peinte : des tiges qui ondulent, des fleurs et des feuilles (lignes 40 à 79)
+  add('frise',T=>{T.f((x,y)=>[y<42||y>77?[150,120,78]:[204,190,154],0,0,30]);for(let x=0;x<64;x++){const y=Math.round(60+8*Math.sin(x*Math.PI/16));T.r(x,y,1,2,[70,104,78],0,0,30);T.p(x,Math.round(60-8*Math.sin(x*Math.PI/16)),[96,132,98],0,0,30);}
+    for(let i=0;i<4;i++){const X=8+i*16,Y=i&1?52:68,k=[[176,84,78],[204,150,70]][i&1];for(let y=-5;y<=5;y++)for(let x=-5;x<=5;x++){const d=Math.hypot(x,y),t=Math.atan2(y,x);if(d<3.4+1.5*Math.cos(5*t))T.p(X+x,Y+y,d<1.6?[238,214,140]:k,0,0,30);}for(const e of [-1,1])for(let j=0;j<5;j++)T.r(X+e*(6+j),(i&1?66:54)-(j>>1)*(i&1?-1:1),1,2,[84,122,86],0,0,30);}});
   add('grille',T=>{T.f((x,y)=>[NOIR,0,0,0,255]);T.r(0,0,64,3,FER,0,0,80).r(0,72,64,4,FER,0,0,80);for(let x=0;x<64;x+=8){T.r(x+3,0,2,76,FER,0,0,80);for(let a=0;a<40;a++){const t=a/40*6.283;T.p(x+4+3.4*Math.cos(t),24+10*Math.sin(t),FER,0,0,80);T.p(x+4+3.4*Math.cos(t),52+10*Math.sin(t),FER,0,0,80);}}});
   add('store',T=>T.f((x,y)=>[(x>>3)&1?[236,228,208]:[238,238,238],(x>>3)&1?0:255,0,10]));
   add('blanc',T=>T.f(()=>[[255,255,255],0,0,40]));
@@ -116,6 +119,11 @@ function peintMurs(){
   add('verte',T=>{T.f((x,y)=>[ton([214,190,100],.96+rnd()*.06),0,0,8]);T.r(12,10,40,70,[30,64,44]).r(15,13,34,67,[52,140,88],0,0,80);for(const [Y,H] of [[17,26],[47,28]])for(const X of [18,34])T.r(X,Y,12,H,[34,96,62]).r(X+1,Y+1,11,H-1,[70,172,112]).r(X+3,Y+3,7,H-5,[56,150,94]);T.r(45,45,2,4,[250,230,140],0,0,255).r(16,2,32,7,[20,60,40],0,255,0).r(18,4,28,3,[180,255,200],0,255,0);});
   add('jaune',T=>{T.f((x,y)=>[NOIR,0,0,0,255]);const [x0,y0,x1]=PORTE,w=x1-x0;T.r(x0-3,y0-3,w+6,67,[120,84,20]).r(x0,y0,w,64,[244,196,44],0,60,90);for(const X of [x0+3,x0+14])for(const [Y,H] of [[5,22],[32,27]])T.r(X,y0+Y,9,H,[176,130,24],0,20).r(X+1,y0+Y+1,8,H-1,[255,222,96],0,80).r(X+2,y0+Y+2,6,H-4,[240,188,40],0,50);T.r(x1-5,y0+34,2,3,[90,60,16]);});
   add('feuille',T=>T.f((x,y)=>{const h=hache(x>>1,y>>1,5)%16;return h<5?[NOIR,0,0,0,255]:[ton([70,120,62],.6+h*.05),0,0,10];}));
+  // une touffe de feuilles découpée, un carré d'herbe haute
+  add('touffe',T=>{T.f(()=>[NOIR,0,0,0,255]);for(let i=0;i<34;i++){const a=i*2.4,r=i<3?i*3:4+24*Math.sqrt(i/34),X=32+r*Math.cos(a),Y=40+r*1.25*Math.sin(a),t=a+hache(i,51)%7*.4,l=5+hache(i,52)%4,k=ton([78,126,70],[.62,.8,.95,1.12,.72][hache(i,53)%5]),c=Math.cos(t),s=Math.sin(t);
+    for(let y=-l-1;y<=l+1;y++)for(let x=-l-1;x<=l+1;x++){const u=(x*c+y*.8*s)/l,v=(y*.8*c-x*s)/(l*.52),q=u*u+v*v;if(q<1)T.p(Math.round(X)+x,Math.max(0,Math.min(79,Math.round(Y)+y)),q>.62&&v>0?ton(k,.78):Math.abs(v)<.16?ton(k,1.16):k,0,0,10);}}for(let i=0;i<64;i++)T.p(i,0,NOIR,0,0,0,255).p(i,79,NOIR,0,0,0,255);for(let j=0;j<80;j++)T.p(0,j,NOIR,0,0,0,255).p(63,j,NOIR,0,0,0,255);});
+  add('fleurs',T=>{T.f((x,y)=>{const h=hache(x>>1,y>>1,5)%16;return h<4?[NOIR,0,0,0,255]:[ton([92,132,96],.6+h*.05),0,0,10];});for(let i=0;i<150;i++){const x=hache(i,61)%63,y=hache(i,62)%79,k=gris(205+hache(i,63)%50);T.r(x,y,3,2,k).p(x+1,y-1,k).p(x+1,y+2,ton(k,.8));}});
+  add('herbe',T=>{T.f(()=>[NOIR,0,0,0,255]);for(let i=0;i<26;i++){const x=4+hache(i,54)%56,h=16+hache(i,55)%30,d=(hache(i,56)%9-4)/h*2.2,k=ton([92,132,74],.66+.12*(hache(i,57)%5));for(let j=0;j<h;j++){const X=x+d*j*j/h|0;T.p(X,79-j,ton(k,.7+.5*j/h));if(j<h*.55)T.p(X+1,79-j,ton(k,.6+.4*j/h));}}});
   add('morris',T=>{T.f((x,y)=>[[44,84,64],0,0,60]);for(let i=0;i<3;i++){const X=i*21+2,k=FACADES[(i*3+1)%10];T.r(X,10,18,30,[236,226,200],0,30).r(X+2,13,14,12,k,0,30).r(X+3,28,12,2,NOIR).r(X+3,32,9,2,NOIR);T.r(X,43,18,30,ton(k,1.1),0,30).r(X+4,47,10,10,[240,230,200]).r(X+3,61,12,2,[250,240,220]).r(X+5,65,8,2,[250,240,220]);}});
   // haies du jardin, carrelage du métro
   const haie=T=>T.f((x,y)=>{const c=hache((x+(y>>2&1)*2)>>2,y>>2,31)%8,d=hache(x>>1,y>>1,32)%6;return [gris(Math.min(255,118+c*11+d*9-(y>70?(y-70)*5:0)+(y<3?30:0))),0,0,14];});
@@ -124,6 +132,8 @@ function peintMurs(){
     // la frise : une vague entre deux filets, à la couleur de la ligne
     const br=ton(B_[0],.62);T.r(0,3,64,13,[226,224,212],0,0,150).r(0,3,64,2,B_[0],0,0,150).r(0,14,64,2,B_[0],0,0,150);for(let x=0;x<64;x++){const y=Math.round(8.2+1.9*Math.sin((x+.5)*Math.PI/16));T.r(x,y-1,1,3,B_[0],0,0,150).p(x,y+1,br,0,0,120);}};
   add('carreaux',carr);add('carraff',T=>{carr(T);T.r(10,22,44,44,[60,50,40]).r(12,24,40,40,[236,224,190],0,0,30);T.r(14,26,36,22,[70,98,140],0,0,30);for(let y=0;y<16;y++)for(let x=-14;x<15;x++)if(Math.abs(x)<4+y*.75)T.p(32+x,31+y,y<3?[250,240,210]:[186,64,54],0,0,30);T.r(16,51,32,3,[60,50,46]).r(20,56,24,2,[130,116,96]).r(24,60,16,2,[130,116,96]);});
+  // les murs de l'escalier : des carreaux unis, et des bandes droites
+  add('escalier',T=>{T.f((x,y)=>{const l=y>>2,X=(x+(l&1)*4)&7,j=X===7||(y&3)===3,c=hache(l,(x+(l&1)*4)>>3,35)%5;return [j?[164,172,166]:[222+c*4,230+c*3,224+c*3],255,0,j?40:170];});T.r(0,8,64,4,[70,104,112],0,0,120).r(0,14,64,1,[70,104,112],0,0,120);});
   // le rideau de fer du métro : mailles en losange, et le noir derrière ; l'avis scotché dessus
   add('mgrille',T=>T.f((x,y)=>{const a=Math.abs((x&15)+.5-8)/8,b=Math.abs(y%10+.5-5)/5,d=Math.abs(a+b-1);return [d<.17?[156,164,163]:d<.3?[84,92,94]:[13,15,18],0,0,d<.17?170:10];}));
   // la plaque de palier d'un escalator : aluminium strié dans le sens de la marche, cadre et vis ; et le peigne jaune

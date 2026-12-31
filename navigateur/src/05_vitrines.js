@@ -6,12 +6,13 @@ Object.assign(Decor.prototype,{
     const N=this.nm,lm=this.lm,[x0,y0,x1,y1]=VITRINE,Y=v=>HE*(1-v/80);
     for(let c=0;c<2;c++){const w=m(c);for(let i=0;i<N;i++){
       const t=this.metier(s,c,i);if(t<0)continue;const X=x=>(i+x/64)*lm,k=i+c*N;
+      B.mat(this.tx.blanc,K_NAPPE,[[150,176,196],[255,220,160],[176,206,150],[214,170,210],[236,220,150],[255,200,190],[255,206,130],[255,214,150]][t]);w.libre([[X(x0-5),.03,TROT+.007],[X(x1+5),.03,TROT+.007],[X(x1+9),1.42,TROT+.007],[X(x0-9),1.42,TROT+.007]],'h',[[k+.002,0],[k+.998,0],[k+.998,1],[k+.002,1]]);
       if(plein){this.boutique(B,w,t,X(x0),X(x1),Y(y1),Y(y0),k,i===N-1);continue;}
       B.mat(this.tx['vit'+t],K_VIT,[255,255,255]);w.face(X(x0),X(x1),Y(y1),Y(y0),-.12,[[k+x0/64,-1+y1/80],[k+x1/64,-1+y1/80],[k+x1/64,-1+y0/80],[k+x0/64,-1+y0/80]]);}}
   },
   // l'enseigne, sur le bandeau : une planche peinte à la couleur de la devanture
   enseignes(B,m,s,l){
-    for(let c=0;c<2;c++){const w=m(c);for(let i=0;i<this.nm;i++){const t=this.metier(s,c,i);if(t<0)continue;const u0=(i+.06)*this.lm,u1=(i+.94)*this.lm,h0=HE+.42,h1=h0+(u1-u0)*10/64*1.12,q=c?[1,0]:[0,1];
+    for(let c=0;c<2;c++){const w=m(c);for(let i=0;i<this.nm;i++){const t=this.metier(s,c,i);if(t<0)continue;const u0=(i+.06)*this.lm,u1=(i+.94)*this.lm,h0=HE+.55,h1=h0+(u1-u0)*10/64*1.12,q=c?[1,0]:[0,1];
       B.mat(this.tx.blanc,K_UNI,DEVANT[t].map(v=>v*.6|0));w.boite(u0-.04,u1+.04,0,.07,h0-.04,h1+.04,undefined,'b');B.mat(this.tx['ens'+l],K_ENSEIGNE);w.face(u0,u1,h0,h1,.075,[[q[0],(t+1)/8],[q[1],(t+1)/8],[q[1],t/8],[q[0],t/8]]);}}
   },
   // a, b : la vitre le long du mur ; h0, h1 : son bas et son haut ; g : de quoi varier ; coin : dernière boutique avant l'angle de la rue

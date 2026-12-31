@@ -20,3 +20,16 @@ Vous pouvez jouer au jeu et le partager gratuitement, sans le modifier. Pour ré
 | Police STIX Two Text | SIL Open Font License 1.1 | `navigateur/licences/stix-two-text.txt` |
 | Police Special Elite | Apache 2.0 | `navigateur/licences/special-elite.txt` |
 | KaTeX | MIT | `navigateur/licences/katex.txt` |
+
+## Objets modelés, dans le domaine public (CC0 1.0)
+Ces modèles ont été simplifiés et recolorés pour le jeu (`navigateur/src/04_vobjets.js`, `navigateur/src/04_varbres.js`). Leur licence n'impose aucune mention ; la voici par reconnaissance.
+
+| Objets | Auteur | Collection |
+|---|---|---|
+| Pains, gâteaux, fruits, légumes, bouteilles, pot de miel, tasse | Kenney (kenney.nl) | Food Kit |
+| Fleurs, petit pot | Kenney | Nature Kit |
+| Train, soldat casse-noisette, paquets | Kenney | Holiday Kit |
+| Petites plantes en pot | Kenney | Furniture Kit |
+| Chaise, bocaux | Kay Lousberg (kaylousberg.com) | KayKit Restaurant Bits |
+| Horloge comtoise, vase | Poly Haven (polyhaven.com) | Vintage Grandfather Clock 01, Ceramic Vase 01 |
+| Arbres | Quaternius (quaternius.com) | Stylized Nature MegaKit |

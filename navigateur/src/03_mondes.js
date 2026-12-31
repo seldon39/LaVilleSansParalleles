@@ -64,13 +64,13 @@ class Monde{
   }
   // repère du mur de la rue e, côté sigma (+1 : à droite en sortant), posé sur le bord de la tuile et tourné vers le carrefour
   // les obstacles d'un atrium, dans le repère du coin : [point, rayon en mètres] ; le poteau, la table basse, puis un fauteuil (0, 1) ou une plante (2)
-  atrium(g){const K=this.atr||(this.atr=[]);if(K[g])return K[g];const k=this.k,U=this.U,C=[0,0,1],l=[[this.P0,.17],[this.V0,.52]];l.push(g===2?[col3(mul3(vise(k,this.P0,this.V0),avance(k,1.15*U)),2),.3]:[col3(this.siege(),2),.46]);return K[g]=l;}
+  atrium(g){const K=this.atr||(this.atr=[]);if(K[g])return K[g];const k=this.k,U=this.U,C=[0,0,1],l=[[this.P0,.38],[this.V0,.52]];l.push(g===2?[col3(mul3(vise(k,this.P0,this.V0),avance(k,1.15*U)),2),.3]:[col3(this.siege(),2),.46]);return K[g]=l;}
   // Un square, dans le repère d'un de ses coins. Grand : cinq mètres de dalles autour du milieu, une pelouse (six points), ses deux arbres, un banc ; petit : une placette dallée. null : le pâté est trop petit, ou infini.
   square(){if(this.sq!==undefined)return this.sq;const k=this.k,U=this.U,V=this.V0,O=[0,0,1],P=this.P;if(!V||!['ville','envers'].includes(this.style)||P.b<7*U)return this.sq=null;const d=dist(k,V,this.P0)/U;if(d<7.4)return this.sq=null;
     const E=[0,1].map(i=>col3(mul3(P.rot[i],avance(k,P.a)),2)),q=[0,1].map(i=>col3(this.repMur(this.s,i,i?-1:1),2)),lp=(a,b,t)=>pointK(k,[0,1,2].map(i=>a[i]*(1-t)+b[i]*t)),F=E.map(e=>vise(k,V,e)),D=vise(k,V,O),r=3*U,c=[F[0],D,F[1]].map(m=>col3(mul3(m,avance(k,r)),2));
     if(d<11.5||P.b<9.6*U)return this.sq={c,ob:[]};
     const cote=(i,t)=>{const l=[-1,1].map(s=>col3(mul3(mul3(F[i],avance(k,t*U)),droite(k,s*1.15*U)),2));return dist(k,l[0],O)<dist(k,l[1],O)?l[0]:l[1];},L=[0,1].map(i=>dist(k,V,q[i])/U-2.3),A=col3(mul3(D,avance(k,(d-2.4)*U)),2),r0=Math.max(3.1,Math.min(6,L[0]-1.8)),C=col3(mul3(D,avance(k,r0*U)),2),B=[0,1].map(i=>cote(i,L[i])),G=[0,1].map(i=>cote(i,r0)),
-      ar=[lp(lp(A,B[0],.5),lp(C,G[0],.5),.34),lp(lp(A,B[1],.5),lp(C,G[1],.5),.62)],ba=mul3(mul3(D,avance(k,(r0-1.1)*U)),tourne(Math.PI));
+      ar=[lp(A,C,.42),lp(A,C,.42)],ba=mul3(mul3(D,avance(k,(r0-1.1)*U)),tourne(Math.PI));
     return this.sq={c,kiosque:r0>=5,l:[A,B[0],G[0],C,G[1],B[1]],ar,ba,ob:[[ar[0],.3],[ar[1],.3],[col3(ba,2),.62]]};}
   siege(){return mul3(mul3(vise(this.k,this.V0,[0,0,1]),avance(this.k,1.95*this.U)),tourne(Math.PI));}      // un fauteuil, tourné vers la table
   boite(j,c,l,p){const K=this.boites||(this.boites={}),n=[j,c,l,p].join();if(K[n])return K[n];const k=this.k,U=this.U,g=c?-1:1,W=mul3(this.P.rot[j],this.repMur(this.s,c,g)),u=this.panL/2,d=(v,m)=>formeDe(k,v,mul3(W,m));   // trois formes positives à l'intérieur d'un meuble : sa façade, ses deux flancs
