@@ -386,6 +386,8 @@ class Jeu{
   // ce qu'est une salle : une section (celle où l'on est, ou celle qui attend au bout du sas), un sas, ou rien
   secDe(c){return this.quai&&this.sections().find(s=>s.cle===c.cle)||null;}
   sasDe(c){const q=this.quai;if(!q||q.cle===c.cle)return null;const d=q.dans&&q[q.dans].cle===c.cle?q[q.dans]:q.A.cle===c.cle?q.A:q.B.cle===c.cle?q.B:null;if(d&&!(q.dans&&q.nx[q.dans]&&q.nx[q.dans].cle===c.cle))return d;if(this.secDe(c))return null;for(const s of this.sections())for(const x of [s.A,s.B])if(x.cle===c.cle)return x;return null;}
+  // L'escalator au bout du bras e de c : d'arrivée, ou de sortie. Un bras est commun à deux salles, et sur une petite sphère on les voit toutes les deux : l'escalator n'appartient qu'à celle d'où l'on y entre.
+  escalDe(c,e){const q=this.quai,t=q&&this.passages.get(this.cleBord(c,e));if(t==='entree')return !!q.entree&&q.entree.cle===c.cle;const s=t==='verte'&&this.secDe(c);return !!s&&!!s.fin;}
   versQuai(avance){const q=this.quai,c=this.ici,s=c.cle===q.cle?null:this.sasDe(c);return this.bordDe(c,s?s.k1:avance?q.kf:q.kb);}      // par quel bord sortir d'ici
   // Le voyageur fait partie du décor : il passe dans chaque section, qu'un détail y cloche ou non. S'il manquait, ce serait une anomalie.
   tireSection(n){                                                                          // une section : normale, ou avec un seul détail changé ; jamais deux fois le même avant de les avoir tous vus
