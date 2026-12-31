@@ -263,11 +263,11 @@ class Jeu{
       else if(enten){this.repere_(h);if(h.et==='erre'){h.et='ecoute';h.t=.7;h.halte=h.guet=0;this.ev('entendu');}}}
     // Dans le métro, il ne lâche pas : un seul couloir, il entend nos pas et nous suit dans le coude, jusqu'à ce qu'on passe à la section suivante.
     // « il t'a vu tourner » : pendant une seconde et des poussières après t'avoir perdu de vue, il sait encore où tu vas
-    if(h.et==='suit'||h.et==='fixe'){if(vu||enten||h.nv<(ville?.8:1.2)||!h.tr||this.o.t==='deplie'||this.quai){this.repere_(h);h.sans=0;h.guet=0;}else h.sans=(h.sans||0)+dt;}
+    if(h.et==='suit'||h.et==='fixe'){if(vu||enten||h.nv<(ville?.8:1.2)||!h.tr||this.fige||this.quai){this.repere_(h);h.sans=0;h.guet=0;}else h.sans=(h.sans||0)+dt;}
     if(h.et==='fixe'){h.t-=dt;versToi();if(h.t>0&&h.d>4)return;h.et='suit';h.t=0;}
     if(h.et==='suit'){vit=cour?3.4:R?5.2*Math.max(.7,1-.06*this.mort):6.2;
       if(vu&&h.d<13&&(h.d<2.2||this.large(h.c,col3(h.P,2),toi)))this.marche(h,vit,null,dt,toi);
-      else if(this.versTrace(h,vit,dt)&&(!this.devine(h)||h.sans>(cour?4.5:ville?5:8))&&this.scrute(h,dt,1.3)){h.et='erre';h.att=1;h.repos=cour?14:ville?REPIT:18;h.but=null;this.ev('perdu');if(ville&&!this.message){this.dis(this.semeDit?'seme':'semeC',this.semeDit?3:6);this.semeDit=1;}}}
+      else if(this.versTrace(h,vit,dt)&&(!this.devine(h)||h.sans>(cour?4.5:ville?5:8))&&this.scrute(h,dt,1.3)){h.et='erre';h.att=this.depli&&this.o.t==='deplie'?6:1;h.repos=cour?14:ville?REPIT:18;h.but=null;this.ev('perdu');if(ville&&!this.message){this.dis(this.semeDit?'seme':'semeC',this.semeDit?3:6);this.semeDit=1;}}}
     else if(h.et==='ecoute'){if(h.t>0){h.t-=dt;versToi();}else if(this.versTrace(h,cour?2.8:ville?5.6:4.4,dt)&&this.scrute(h,dt,1.6)){h.et='erre';h.but=null;}}
     else if(h.vient){if(h.d<13&&this.voit(h,20))this.marche(h,vit,null,dt,toi);else this.marche(h,vit,this.chem,dt,h.c===this.ici?col3(this.P,2):null);}
     else{if(!h.but||h.arr){if(h.arr&&h.but){h.halte=cour?.3+this.al()*.7:.5+this.al()*1.6;}h.but=this.rode(h);h.plC=null;h.arr=false;}
@@ -347,7 +347,7 @@ class Jeu{
     if(g==='plie')this.dis('planM',10);
     if(g==='tour'&&this.nom==='envers'){this.dis('roles',6);}
     if(g==='dernier'){this.homme=null;this.absent=0;this.guette();this.buts=[{etre:this.attend,genre:'destin'}];this.dis('dernier',6);this.suite(['grand',6]);}
-    if(g==='deplie'){this.message=null;this.plis=this.effort=0;this.coup=-9;this.pliT=.6;this.ev('lettre');this.poseHomme(3);const h=this.homme;if(h){h.rouge=1;h.et='fixe';h.t=1.6;h.att=0;}}   // il est là : les six carrés du plan sont à déplier un par un
+    if(g==='deplie'){this.message=null;this.ev('lettre');this.poseHomme(3);this.nouveauPlan();const h=this.homme;if(h){h.rouge=1;h.et='fixe';h.t=this.depli.vu;h.att=0;}}   // il est là, il vous fixe : le temps de lire la combinaison
     if(g==='rencontre'){this.dis('leve',7);this.double={ph:0,arret:0,et:'miroir',vu:0};}
     this.ev('etape',o);}
   // le métro sans ses quais : le bruit de l'escalator, un fondu au noir, et l'on est ailleurs. Le noir tient jusqu'au monde suivant, ou jusqu'à la lettre de fin.
@@ -541,7 +541,7 @@ class Jeu{
   // --- capture --------------------------------------------------------------------------------
   attrape(){
     const c=!!this.passages,o=this.o;this.ev('pris');this.mort++;this.fondu=1.6;
-    if(o.rouge||o.inv){this.raison='place';this.fini='rate';this.ev('rate');return;}                 // dans l'envers, il ne veut pas d'une lettre : il veut rentrer
+    if(o.rouge||o.inv){this.raison=this.fige?'placeP':'place';this.fige=0;this.fini='rate';this.ev('rate');return;}                 // dans l'envers, il ne veut pas d'une lettre : il veut rentrer
     if(this.vies==='joker'&&this.jokers<=0){this.raison='vide';this.fini='rate';this.ev('rate');return;}if(this.vies==='joker')this.jokers--;
     if(this.trouvees&&!this.trouvees.length&&(o.t==='trouve'||o.t==='sortie')&&!this.sansPiege){this.raison='piege';this.fini='rate';this.ev('rate');return;}   // rien à lui donner : on reste dans les couloirs, comme le facteur d'avant
                    // une lettre de rechange remplace celle qu'il a prise ; sans rechange, la nuit est perdue
@@ -553,13 +553,13 @@ class Jeu{
     else{let b=this.buts.indexOf(this.but);if(b<0||this.but.genre!=='boite')b=this.buts.findIndex(b=>b.genre==='boite');if(b>=0){const sauf=new Set(this.buts.map(x=>x.cle));this.ramene_();const n=this.tireBalcons(1,o.d,sauf)[0]||this.tireBalcons(1,o.d)[0];this.buts[b]=n;this.dis('pris',5);}else if(o.t==='lampes'){this.ramene_();const l=[...this.allumes].pop();if(l!==undefined){this.allumes.delete(l);const c=this.tire(1,o.d,1,new Set([l,...this.allumes,...this.buts.map(x=>x.cle)]))[0];this.buts.push({a:c.a,cle:c.cle,H:this.Hde(c),p:[0,0,1],genre:'lampe'});}this.dis(l!==undefined?'prisL':this.M.gare?'prisRM':'prisR',5);}else{this.dis(this.vies==='joker'?'fouille':this.M.gare?'prisRM':'prisR',5);this.ramene_();}}
     if(c){this.homme=null;this.absent=9+Math.min(3,this.mort-1)*5;}else{this.poseHomme(4);if(this.homme)this.homme.att=9+Math.min(5,this.mort-1)*4;}}
   releve(){                                                                                // « Réessayer », dans l'envers : la poursuite reprend, les lettres livrées le restent
-    this.fini=null;this.raison='';this.message=null;this.fondu=1;this.course=1;this.ess=false;this.ramene_();if(this.quai&&this.passages){const r=this.rg;this.entreQuai(this.o,1);this.rg=r;this.homme=null;return;}this.plis=this.effort=0;this.pliT=.6;this.poseHomme(4);if(this.homme)this.homme.att=9+Math.min(9,1.5*this.mort);}      // chaque essai lui laisse un peu plus d'avance, et le facteur rouge court un peu moins vite
+    this.fini=null;this.raison='';this.message=null;this.fondu=1;this.course=1;this.ess=false;this.ramene_();if(this.quai&&this.passages){const r=this.rg;this.entreQuai(this.o,1);this.rg=r;this.homme=null;return;}this.poseHomme(4);if(this.o.t==='deplie')this.nouveauPlan();if(this.homme)this.homme.att=9+Math.min(9,1.5*this.mort);}      // chaque essai lui laisse un peu plus d'avance, et le facteur rouge court un peu moins vite
   // --- une image de jeu -----------------------------------------------------------------------
   vis(E,dt){
     this.t+=dt;if(this.sombre&&this.fini)this.fondu=1;else if(this.fondu>0)this.fondu=Math.max(0,this.fondu-dt*1.1);else if(!this.sors)this.sombre=0;if(this.message&&(this.message.t-=dt)<=0)this.message=null;if(!this.message&&this.file&&this.file.length)this.dis(...this.file.shift());if(this.fini)return;this.duree+=dt;if(this.pliage){this.fPliage(dt,E.action);return;}if(this.sors){this.sors+=dt;this.fondu=Math.min(1,this.sors/1.3);if(this.sors>2){this.sors=0;this.suivant();}return;}if(this.roule&&!this.quai)this.roule=null;      // la sortie du métro : fondu au noir sur le bruit de l'escalator
     if(this.roule){this.V=this.visibles(false);this.fRoule(dt);return;}
     if(this.leve>0){if(E.leve||this.pliage)this.leve=0;else{this.leve-=dt;const b=this.leve>1.2?.5:0;this.regard+=(b-this.regard)*Math.min(1,dt*2.6);}}      // lever les yeux vers l'homme, puis rendre la main
-    this.bouge(E,dt);{const h=this.hauteur(this.ici,col3(this.P,2));this.marcheH=(this.marcheH||0)+(h-(this.marcheH||0))*Math.min(1,dt*14);}this.V=this.visibles(this.ballon>.05||this.sansMur);this.nomR=this.rueIci();if(this.i==='libre')return;
+    if(this.fige||this.enCombo())E={...E,avant:0,cote:0,court:0};this.bouge(E,dt);{const h=this.hauteur(this.ici,col3(this.P,2));this.marcheH=(this.marcheH||0)+(h-(this.marcheH||0))*Math.min(1,dt*14);}this.V=this.visibles(this.ballon>.05||this.sansMur);this.nomR=this.rueIci();if(this.i==='libre')return;
     if(this.delai){this.delai-=dt;if(this.delai<=0){this.fini='rate';this.ev('rate');return;}}
     this.vaTrajet();if(this.quai)this.vaQuai(dt);this.hommeVit(dt);if(this.fini)return;const o=this.o,M=this.M,k=M.k,A=E.action;this.invite=null;const p=col3(this.P,2);
     let best=null,bd=1e9;for(const b of this.buts){if(b.etre){if(!this.situe(b.etre)){b.d=999;b.r=null;continue;}b.pt=col3(b.etre.m,2);}else b.pt=this.point(b);b.d=b.pt?this.loin(b.pt):999;if(b.d<bd){bd=b.d;best=b;}}const av=this.but;if(av&&av!==best&&this.buts.includes(av)&&av.genre===(best&&best.genre)&&bd>6&&av.d<bd+4){best=av;bd=av.d;}this.but=best;      // la flèche ne change de lettre que pour une nettement plus proche
@@ -573,8 +573,7 @@ class Jeu{
     if(o.t==='rencontre')this.fRencontre(dt,agit);
     this.fRare(dt);
     if(o.t==='plie')agit('aPlier',()=>{this.pliage=1e-3;this.plVite=0;this.ev('papier');this.dis('pli1',PLIAGE.ferme);});
-    // déplier : marteler la touche. Chaque appui avance d'une fraction de carré, qui se referme peu à peu ; un carré entier est acquis. Un peu plus facile après chaque échec.
-    if(o.t==='deplie'){this.pliT-=dt;this.effort=Math.max(this.plis,this.effort-.15*dt);if(this.pliT>0)this.invite='aDeplier';else agit('aDeplier',()=>{this.effort+=.4+Math.min(.4,.1*this.mort);this.coup=this.t;const n=Math.min(6,Math.floor(this.effort+1e-6));this.ev(n>this.plis?'papier':'froisse');this.plis=n;if(n>=6){this.homme=null;this.plSens=-1;this.pliage=PLIAGE.fin-.01;this.ev('vient');}});}
+    if(this.enPlan())this.fDeplie(E,dt,agit);if(this.fini||this.pliage)return;
     if(this.attend){const g=this.attend;if(!this.situe(g)||o.t==='tour'&&g.d<9||o.t!=='tour'&&o.t!=='dernier'&&o.t!=='deplie')this.attend=null;}   // de près, il n'y a plus personne
     if(best&&o.t!=='longe'){const g=best.genre;
       if(g==='boite'&&bd<2.6)agit('aGlisser',()=>{this.buts.splice(this.buts.indexOf(best),1);this.poches++;this.oteRepere();this.ev('livre');this.dis('livree',2.5);if(!this.buts.length)this.suivant();});
@@ -609,6 +608,22 @@ class Jeu{
     if(b&&b.genre==='page'&&bd<3.2)agit('aPrendre',()=>{this.ev('livre');this.dis('p'+L.pages,8);L.pages++;this.poches++;if(L.pages<L.coins.length)this.placePage();else{const j=[...Array(M.p).keys()].find(j=>P.cleBloc(b.a,j)===L.b);this.buts=[{...b,genre:'passage',j,c:0,p:col3(this.devant(j,0,.6),2)}];const n=L.coins[4];L.rue=Math.round(2*n*M.a*M.R);L.trav=Math.round(dist(M.k,[0,0,1],col3(b.H,2))*M.R);this.apres=8;}});
     if(b&&b.genre==='passage'){if(this.apres>0){this.apres-=PAS;if(this.apres<=0)this.dis(T.passage[this.langue].replace('%a',L.trav).replace('%b',L.rue),7);}if(bd<2.8)agit('aPassage',()=>{this.ev('porte');this.suivant();});}}
   // --- la fin, comme sur la console : le plan se plie en cube puis se referme en globe ; de l'autre côté, le facteur chasse et l'homme attend
+  // Le dépliage du plan : six symboles, un par carré. On les voit une seule fois, au début, pendant que le facteur vous fixe ; ensuite, il court. On les refait de mémoire, immobile, quand on veut : tout de suite, ou après l'avoir semé.
+  // Une seule faute, et le plan se déchire : on ne peut plus bouger, et il arrive. Rester sans rien faire replie le plan, sans que cela compte.
+  // Signes : 0 haut, 1 droite, 2 bas, 3 gauche, 4 agir au clavier et au doigt ; à la manette (faces : son genre), 5 croix, 6 rond, 7 carré, 8 L1. La combinaison est tirée pour l'appareil qu'on a en main ; si on en change, on en voit une autre au moment de déplier.
+  // depli : l la suite, f l'appareil, av le temps avant qu'elle apparaisse, vu ce qu'il reste de temps pour la lire, i le rang attendu (-1 : plan plié), t le temps sans rien faire, rouge l'instant d'une faute
+  nouveauPlan(){const l=[],f=this.faces||'',b=f?5:0,m=f?4:5,vu=5+Math.min(3,this.mort);while(l.length<6){const x=b+Math.floor(this.al()*m),k=l.length;if(k>1&&l[k-1]===x&&l[k-2]===x)continue;l.push(x);}this.plis=this.fige=0;this.depli={l,f,vu,tot:vu,i:-1,t:0,rouge:0};this.dis('plan0',vu);}
+  enPlan(){return !!this.depli&&!!this.o&&this.o.t==='deplie'&&!this.pliage&&!this.fini;}
+  enCombo(){return this.enPlan()&&this.depli.i>=0;}
+  replie(){this.depli.i=-1;this.plis=0;}
+  frappe(x){const q=this.depli;if((x>4)!==!!q.f)return false;q.t=0;
+    if(x!==q.l[q.i]){q.rouge=1.6;q.rate=q.i;this.replie();this.fige=1e-3;this.ev('faux');this.dis('planR',9);return true;}
+    this.plis=++q.i;this.ev('papier');if(q.i<q.l.length)return false;this.homme=null;this.message=null;this.plSens=-1;this.pliage=PLIAGE.fin-.01;this.ev('vient');return true;}
+  fDeplie(E,dt,agit){const q=this.depli;q.rouge=Math.max(0,q.rouge-dt);
+    if(this.fige){this.fige+=dt;let h=this.homme;if(!h||!h.c){if(!h||this.fige>3)this.poseHomme(1);h=this.homme;if(h)h.rouge=1;}if(h&&h.c){h.att=h.repos=h.halte=0;h.et='suit';}if(this.fige>14)this.attrape();return;}      // il vient, d'où qu'il soit
+    if(q.av>0){if((q.av-=dt)<=0)this.dis('plan0',q.vu);return;}if(q.vu>0){q.vu-=dt;return;}
+    if(q.i<0){agit('aDeplier',()=>{if(!!q.f!==!!this.faces){this.nouveauPlan();return;}q.i=q.t=0;this.ev('papier');});return;}
+    q.t+=dt;for(const x of E.combo||[])if(this.frappe(x))return;if(q.t>4){this.replie();this.ev('papier');}}
   fPliage(dt,A){const a=this.pliage;
     if(this.plSens<0){this.pliage=Math.max(.6,a-dt*(A||this.plVite?4:1.35));if(A)this.plVite=5;for(const t of [PLIAGE.globe,PLIAGE.plie+1.1,PLIAGE.plie])if(a>=t&&this.pliage<t)this.ev('papier');if(this.pliage<=.6){this.pliage=this.plVite=0;this.plSens=1;this.suivant();}return;}   // à l'envers : le globe redevient un cube, puis une croix, à plat
     if(A&&a>1)this.plVite=5;this.pliage=Math.min(PLIAGE.fin,a+dt*(this.plVite||1));for(const [t,e] of [[PLIAGE.plie,'papier'],[PLIAGE.plie+1.1,'papier'],[PLIAGE.ferme,'vient']])if(a<t&&this.pliage>=t)this.ev(e);
