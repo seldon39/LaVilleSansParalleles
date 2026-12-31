@@ -15,7 +15,8 @@ function ligneTrajet(J,R){
   return B.n?{maille:B,m:I3(),sansReflet:1,lignes:1,voile:.62}:null;}
 function scene(J,R,opt){
   const M=J.M,k=M.k,U=M.U,C=M.style==='couloirs',l=R.tm.n.blanc,S={P:J.P,vis:J.V||[],oeil:1.62+(J.marcheH||0)+Math.abs(Math.sin(J.mv))*.035*Math.min(1,J.va/3)+(J.ballon||0),regard:J.regard,cielA:J.cielA,t:J.t,fov:opt.fov||68,noir:J.noir,fenetres:M.jour?.03:M.neige?.5:.45,
-    mouille:M.TB&&M.pluie?[1,.08,.95]:[0,0,0],pluie:M.pluie,reflets:opt.reflets,palette:opt.palette,lod:opt.lod*U,main:M.jour?[0,0,0,1]:C?[.55,.5,.36,7]:M.style==='envers'?[.35,.4,.6,8]:[.92,.68,.42,10],feux:[],poses:[],dyn:[],portee:J.ballon>1?Math.max(M.portee*2.2,900):0,peur:0,fondu:Math.min(1,J.fondu||0),fonduC:M.brume.map(v=>v*.35)};
+    mouille:M.TB&&M.pluie?[1,.08,.95]:[0,0,0],pluie:M.pluie,reflets:opt.reflets,palette:opt.palette,lod:opt.lod*U,vitrines:Math.min(opt.lod,opt.vitrines||30)*U,langue:J.langue?1:0,      // en deçà, les boutiques sont de vraies pièces
+    main:M.jour?[0,0,0,1]:C?[.55,.5,.36,7]:M.style==='envers'?[.35,.4,.6,8]:[.92,.68,.42,10],feux:[],poses:[],dyn:[],portee:J.ballon>1?Math.max(M.portee*2.2,900):0,peur:0,fondu:Math.min(1,J.fondu||0),fonduC:M.brume.map(v=>v*.35)};
   if(R.w&&R.h){const a=R.w/R.h;J.champ=Math.atan(Math.tan((opt.fov||68)*Math.PI/360)*(a<1?Math.min(1.35,1/Math.sqrt(a)):1)*a);}      // ce que l'image montre à gauche et à droite : l'homme-lettre s'en sert
   if(J.rallume!=null&&J.t-J.rallume>.5)S.noir=false;                    // les quatre réverbères rallumés, la lumière gagne toute la ville, de proche en proche
   S.lampe=c=>M.jour?0:J.noir?(J.allumes.has(c.cle)||J.rallume!=null&&c.dv*M.R<(J.t-J.rallume)*34?1:0):J.rare&&J.rare.off&&J.rare.g==='lampe'&&J.rare.cle===c.cle?.03:(v=>v===0?.1:C?.95:1)(J.vacille(c));
@@ -32,7 +33,7 @@ function scene(J,R,opt){
   const o=col3(J.H,2);S.lune=k<=0&&!C&&!M.neige&&!M.pluie&&!M.jour;const dl=dist(k,col3(J.P,2),o)*M.R;S.luneA=direction(k,J.P,o);S.luneH=.36+.5*Math.exp(-dl/26);S.clarte=J.nom==='ville'||J.sousLune&&J.sousLune()?1.6:0;
   const maison=J.vus_.carte.get(J.cles.maison);
   if(maison&&!C&&!M.gare&&S.vis.includes(maison)){const f=M.P.calage(J.home.a,maison.a),m=mul3(maison.rel,M.P.rot[f]),s=R.plaque(J.langue?'POST OFFICE':'POSTE',1),ja=M.style==='jardin';const co=J.decor(maison).coins[f%M.p];S.poses.push({lot:ja||co&&co.s%3?'poste':'posteb',m,t:[s.x,s.y,0,.5],on:1});
-    if(!M.jour)S.feux.push({p:col3(mul3(m,J.devant(0,0,1.3)),2),h:ja?3.3:4,c:[2.1,.13,.07],r:9});
+    if(!M.jour)S.feux.push({p:col3(mul3(m,J.devant(0,0,1.3)),2),h:ja?3.3:3.75,c:[2.1,.13,.07],r:9});
     if(!M.jour)(S.halos||(S.halos=[])).push({p:col3(mul3(m,J.devant(0,0,1)),2),h:ja?2.64:4.04,c:[.85,.07,.04],r:1.5});
     }
   for(const g of C?[]:J.metros||[]){const met=J.vus_.carte.get(g.cle),R0=met&&J.rel(g);if(!R0||!S.vis.includes(met))continue;bouche(g.F?mul3(R0,g.F):met.rel,!!g.F);}
