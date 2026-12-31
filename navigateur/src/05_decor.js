@@ -379,11 +379,18 @@ class Decor{
       });
     this.lot('atrm',(B,m)=>{      // la structure : piliers et linteaux
       // le poteau d'angle
-      const R=mul3(vise(k,M.P0,V),tourne(Math.PI/4));const E1_=[186,164,104],E2_=[166,146,92],Cl=[222,204,150],z=[[0,0],[1,0],[1,1],[0,1]],pil=(h0,h1,r_,c)=>{B.mat(G,K_PORTE,c);this.tour(B,R,4,h0,h1,r_,r_);};
-      // un gros pilier carré, enduit, avec un bandeau clair en haut et en bas ; il porte les linteaux, de même enduit, qui franchissent chaque couloir
-      pil(.2,H2-.22,.43,E1_);pil(0,.2,.46,Cl);B.mat(G,K_PORTE,Cl);this.tour(B,R,4,.2,.205,.46,.43,undefined,1);pil(H2-.22,H2,.47,Cl);
-      for(let c=0;c<2;c++){const w=m(c),u1=this.L-.1,l=.18,pa=(n,h0,h1,d,co)=>{B.mat(G,K_PORTE,co);w.libre([[0,n,h0],[u1,n,h0],[u1,n,h1],[0,n,h1]],d,z);};      // plein, du passage au plafond, et sans papier peint
-        pa(-l,HM-.22,H2-.22,'-n',E1_);pa(-l-.03,H2-.22,H2,'-n',Cl);pa(l,HM-.22,HM+.05,'n',E2_);B.mat(G,K_PORTE,[132,114,70]);w.libre([[0,-l,HM-.22],[u1,-l,HM-.22],[u1,l,HM-.22],[0,l,HM-.22]],'-h',z);w.libre([[0,-l-.03,H2-.22],[u1,-l-.03,H2-.22],[u1,-l,H2-.22],[0,-l,H2-.22]],'-h',z);}
+      const R=mul3(vise(k,M.P0,V),tourne(Math.PI/4));const E1_=[186,164,104],E2_=[166,146,92],Cl=[222,204,150],z=[[0,0],[1,0],[1,1],[0,1]],X=T.enduit,f_=(c,m)=>c.map(v=>v*m|0),
+        pil=(h0,h1,r_,c,m0=1,m1=1,t=X)=>{B.mat(t,K_PORTE);const co=Math.SQRT1_2*2*r_/1.6;for(let i=0;i<4;i++){const P=[i,i+1].map(q=>col3(mul3(mul3(R,tourne(q*Math.PI/2)),avance(k,r_*U)),2)),n=plat(col3(mul3(R,tourne((i+.5)*Math.PI/2)),1).map(v=>-v)),u=i*.37,a=f_(c,m0),b=f_(c,m1);B.quad([leve(k,P[0],h0*U),leve(k,P[1],h0*U),leve(k,P[1],h1*U),leve(k,P[0],h1*U)],n,[[u,-h0/2],[u+co,-h0/2],[u+co,-h1/2],[u,-h1/2]],[a,a,b,b]);}};
+      // un gros pilier carré, en vieux plâtre : plinthe et chapiteau clairs, sali au pied par les frottements, plus sombre sous le plafond ; il porte les linteaux, de même enduit, qui franchissent chaque couloir
+      pil(.2,.75,.43,E1_,.66,.94);pil(.75,HM-.3,.43,E1_,.94,1);pil(HM-.3,H2-.6,.43,E1_,1,.97);pil(H2-.6,H2-.22,.43,E1_,.97,.7);pil(0,.2,.46,Cl,.72,.9);B.mat(X,K_PORTE,Cl);this.tour(B,R,4,.2,.205,.46,.43,undefined,1);pil(H2-.22,H2,.47,Cl,.92,1);pil(H2-.245,H2-.22,.445,E1_,.5,.5);
+      for(let c=0;c<2;c++){const w=m(c),u1=this.L-.1,l=.18,nb=Math.max(1,Math.round((u1-.45)/1.7)),U_=[...Array(nb+1).keys()].map(i=>(u1-.45)*i/nb).concat(u1),om=u=>u>u1-.01?.74:1,
+          pa=(n,h0,h1,d,co,m0=1,m1=1,t=X)=>{B.mat(t,K_PORTE);for(let i=0;i<=nb;i++){const a=U_[i],b=U_[i+1],q=(u,m)=>f_(co,m*om(u)),v=h=>-h/2+c*.31;w.libre([[a,n,h0],[b,n,h0],[b,n,h1],[a,n,h1]],d,[[a/1.6,v(h0)],[b/1.6,v(h0)],[b/1.6,v(h1)],[a/1.6,v(h1)]],[q(a,m0),q(b,m0),q(b,m1),q(a,m1)]);}},
+          sous=(n0,n1,h,co)=>{B.mat(X,K_PORTE,co);w.libre([[0,n0,h],[u1,n0,h],[u1,n1,h],[0,n1,h]],'-h',[[0,0],[u1/1.6,0],[u1/1.6,(n1-n0)/2],[0,(n1-n0)/2]]);};      // plein, du passage au plafond, et sans papier peint
+        const b0=HM-.22,b1=b0+.13,e=.035;pa(-l,b1,HM+.45,'-n',E1_,.8,1);pa(-l,HM+.45,H2-.62,'-n',E1_);pa(-l,H2-.62,H2-.22,'-n',E1_,1,.66);pa(-l-.05,H2-.22,H2,'-n',Cl,.9,1);sous(-l-.05,-l,H2-.22,f_(E2_,.55));
+        pa(-l-e,b0,b1,'-n',Cl,.86,.98);B.mat(X,K_PORTE,Cl);w.libre([[0,-l-e,b1],[u1,-l-e,b1],[u1,-l,b1],[0,-l,b1]],'h',z);sous(-l-e,l,b0,[132,114,70]);pa(l,b0,HM+.05,'n',E2_,.95,.72);      // l'arête du bas, en légère saillie
+        for(let i=1;i<=nb;i++){const u=U_[i];B.mat(X,K_PORTE,f_(E1_,.52));w.libre([[u-.012,-l-.004,b1],[u+.012,-l-.004,b1],[u+.012,-l-.004,H2-.22],[u-.012,-l-.004,H2-.22]],'-n',z);B.mat(X,K_PORTE,f_(E1_,1.1));w.libre([[u+.012,-l-.004,b1],[u+.03,-l-.004,b1],[u+.03,-l-.004,H2-.22],[u+.012,-l-.004,H2-.22]],'-n',z);}      // les joints, d'une travée à l'autre
+        // les coulures : l'eau a suivi la corniche
+        for(let i=0;i<7;i++){const h=q=>hache(i,q,c,241)%1000/1000,u=.2+h(1)*(u1-.8),la=.04+h(2)*.1,ht=.25+h(3)*.6,y=H2-.22,a=f_(E1_,.62),b=f_(E1_,.93);B.mat(X,K_PORTE);w.libre([[u+la*.3,-l-.006,y-ht],[u+la*.7,-l-.006,y-ht],[u+la,-l-.006,y],[u,-l-.006,y]],'-n',[[u,ht/2],[u+la*.4,ht/2],[u+la*.4,0],[u,0]],[b,b,a,a]);}}
       });
     this.lot('dalle',B=>{      // la dalle lumineuse du milieu, un cinquième de pentagone
       const pa=[V,vers(V,E1,1.0),vers(V,O,1.0/Math.cos(Math.PI/M.q)),vers(V,E0,1.0)];B.mat(G,K_LAMPE,[255,250,220]);B.quad(pa.map(p=>leve(k,p,(H2-.03)*U)),pa.map(p=>up(p,-1)),[[0,0],[1,0],[1,1],[0,1]]);});
