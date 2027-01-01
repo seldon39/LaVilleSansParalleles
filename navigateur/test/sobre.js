@@ -1,6 +1,6 @@
 // Qualité baissée au minimum (téléphone qui peine, batterie en économie), avec les plus gros pixels : tout près du joueur, rien ne manque. Le sol d'un carrefour a un trou rond en son centre, que bouche un dôme ou un îlot : il doit toujours être dessiné.
 [{n:'sobre',m:1,d:2,w:390,h:740,ls:{langue:0,v:9,nuit:16,carte:1,crayon:5,halo:1,fin:160},f:async(p,ph,a)=>{const r=await p.evaluate(()=>{const u=jeu,out=[];u.boucle=()=>{};let ko=0,n=0;
-  for(const nom of Object.keys(MONDES)){if(MONDES[nom].style==='couloirs')continue;u.J.i='libre';u.J.monde(nom);const J=u.J,M=J.M;J.ballon=0;J.vis({avant:0,cote:0,tourne:0,court:0,action:0,leve:0},1/60);if(u.neuf)u.charge();
+  for(const nom of Object.keys(MONDES)){if(MONDES[nom].style==='couloirs')continue;u.J.i='libre';u.J.monde(nom);u.J.D=u.J.decorDe();u.neuf=true;const J=u.J,M=J.M;J.ballon=0;J.vis({avant:0,cote:0,tourne:0,court:0,action:0,leve:0},1/60);if(u.neuf)u.charge();
    for(const fin of [160,320])for(const q of [0,1,2,3]){n++;u.o.fin=fin;u.q=q;const d=u.detail(),S=scene(J,u.R,{fov:68,lod:d,vitrines:10,asp:.6}),L=u.R.lots,vu={};for(const l of ['dome','ilot']){const x=L[l];if(x)Object.defineProperty(L,l,{configurable:true,get(){vu[l]=1;return x;}});}u.R.dessine(S);for(const l of ['dome','ilot'])if(L[l]){const x=L[l];delete L[l];L[l]=x;}
     const rond=J.decor(J.ici).rond;if(!(d>=16)||rond&&!vu.dome&&!vu.ilot){ko++;out.push('ECHEC '+[nom,fin,q,d.toFixed(1),JSON.stringify(vu)].join(' '));}}}
   out.push(n+' cas',ko?ko+' ÉCHECS':'OK');return out;});console.log(r.join('\n'));}}]
