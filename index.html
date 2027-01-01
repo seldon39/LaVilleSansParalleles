@@ -488,9 +488,10 @@ function peintMurs(){
   add('escalier',T=>{T.f((x,y)=>{const l=y>>2,X=(x+(l&1)*4)&7,j=X===7||(y&3)===3,c=hache(l,(x+(l&1)*4)>>3,35)%5;return [j?[164,172,166]:[222+c*4,230+c*3,224+c*3],255,0,j?40:170];});T.r(0,8,64,4,[70,104,112],0,0,120).r(0,14,64,1,[70,104,112],0,0,120);});
   // le rideau de fer du métro : mailles en losange, et le noir derrière ; l'avis scotché dessus
   add('mgrille',T=>T.f((x,y)=>{const a=Math.abs((x&15)+.5-8)/8,b=Math.abs(y%10+.5-5)/5,d=Math.abs(a+b-1);return [d<.17?[156,164,163]:d<.3?[84,92,94]:[13,15,18],0,0,d<.17?170:10];}));
-  // la plaque de palier d'un escalator : aluminium strié dans le sens de la marche, cadre et vis ; et le peigne jaune
-  add('mpalier',T=>{T.f((x,y)=>{const e=Math.min(x,63-x,y,79-y);return e<1?[[58,64,66],0,0,60]:e<4?[ton([176,182,180],.95+rnd()*.08),0,0,170]:e===4?[[86,92,94],0,0,60]:[(x&1)?ton([112,120,120],.92+rnd()*.12):ton([158,165,163],.92+rnd()*.12),0,0,(x&1)?60:180];});for(const [X,Y] of [[2,2],[61,2],[2,77],[61,77],[2,39],[61,39]])T.p(X,Y,[70,76,78]).p(X-1,Y,[204,208,204]);T.r(20,34,24,12,[150,157,155],0,0,150).r(20,34,24,1,[98,104,106]).r(20,45,24,1,[98,104,106]).r(20,34,1,12,[98,104,106]).r(43,34,1,12,[98,104,106]);});
-  add('mpeigne',T=>T.f((x,y)=>y<30&&(x&3)<2?[[30,33,36],0,0,20]:[ton([206,170,58],.92+rnd()*.12),0,0,60]));
+  // les marches du métro, cinq fois dix rangs de giron et six de contremarche : pierre noircie, plus claire là où l'on passe ; peinture écaillée ; un nez de métal
+  add('mmarche',T=>{T.f((x,y)=>{const e=y>>4,r=y&15,g=hache(x>>1,y>>1,e,61)%100/100;if(r===9)return [ton([158,162,166],.88+g*.2),0,0,190];if(r<9){const u=.8+.16*g+(r>5?.07:0);return [ton([92,90,90],r===0?u*.72:u),0,0,60];}
+      if(r===10)return [ton([150,154,160],.72+g*.16),0,0,150];if(r===11)return [[24,26,32],0,0,20];return [ton([48,52,62],.86+g*.22),0,0,70];});
+    for(let e=0;e<5;e++)for(let i=0,n=4+e*3%5;i<n;i++){const X=rnd()*60|0,l=1+(rnd()*rnd()*9|0),Y=e*16+12+(rnd()*3|0),c=.62+rnd()*.4;for(let d=0;d<l;d++){const h=1+(rnd()*(l>3?2.4:1)|0);for(let q=0;q<h;q++)if(Y+q<e*16+16&&rnd()<.86)T.p((X+d)&63,Y+q,ton([146,142,128],c*(.85+rnd()*.25)),0,0,40);}}});
   add('mavis',T=>{T.f((x,y)=>[[226,226,218],0,0,20]);T.r(0,0,64,2,[170,170,164]).r(4,4,56,12,[58,96,152]).r(8,8,30,4,[220,228,236]).r(4,18,56,4,[206,168,60]);for(let i=0;i<9;i++)T.r(6,27+i*5,34+hache(i,3)%18,2,[104,108,116]);T.r(6,73,20,3,[58,96,152]);});
   add('mtache',T=>{carr(T);T.r(8,8,48,72,[70,56,44]).f((x,y)=>{if(x<10||x>53||y<10||y>78)return 0;const d=(x-10)*.8+(y-10)*.5+5*Math.sin(x*.5)+4*Math.sin(y*.7);return d<34?[[214,196,150],0,0,20]:d<37?[[250,240,210],0,0,20]:[[40,52,58],0,0,90];});T.r(14,14,20,3,[150,60,50]).r(14,20,12,2,[120,100,80]);});
   // --- la nuit du métro : porte jaune, petites plaques, affiches (normales, puis changées), portraits de l'appartement
@@ -627,8 +628,8 @@ const DOME=.13;                                                                 
 const TROT=.18,PLACE=.35;                                                                   // hauteur du trottoir ; le bord de la place, juste après la barrière
 const PORTAIL=[10,3,54,80];                                                                 // l'ouverture du portail de la Poste, sur un module de 64 x 80
 const TREMIE={a:1,l:1.7};                                                                    // bouche de métro : demi-largeur et demi-longueur de l'ouverture dans la chaussée
-// l'escalator double du métro : pied à 1,3 m du bord, 30 degrés, avec un arrondi au départ ; hauteur des marches à la distance t du bord
-const ESC={t0:1.3,T:12,x:1.05,l:.5,v:.75},montee=t=>{const s=t-ESC.t0;return s<0?0:s<.8?.577*s*s/1.6:.577*(s-.4);};
+// l'escalier du métro : la première marche à 1,3 m du bord, des marches de 32 cm sur 18,5 ; hauteur de la pente à la distance t du bord
+const ESC={t0:1.3,T:12,g:.32,p:.577},montee=t=>Math.max(0,ESC.p*(t-ESC.t0));
 const VO=1.62,VB=[...Array(10).keys()].map(i=>Math.sin(i*Math.PI/18)),voute=b=>VO*Math.sqrt(Math.max(0,1-b*b));                  // la voûte du métro : flèche au-dessus du haut des murs, et son profil presque en plein cintre, qui quitte le mur à la verticale ; de l'axe (0) au mur (1), à angles égaux
 const HL=2.8*26/80;                                                                         // hauteur du lambris des couloirs
 const HE=3.2,HM=2.8,MZ=1.5;                                                                // hauteur d'un étage, d'un couloir, du bandeau qui porte les enseignes entre le rez-de-chaussée et le premier
@@ -920,11 +921,6 @@ class Decor{
     this.lot('plat',(B,m)=>this.pave(B));
   }
   pave(B){const k=this.k,U=this.M.U,s=this.M.s,b=Math.min(this.M.P.b,3.2),n=6,up=[0,1,0,0],A=i=>col3(mul3(this.W[0],droite(k,-(b-s)*i/n)),2),C=i=>col3(mul3(this.W[1],droite(k,(b-s)*i/n)),2),e=p=>leve(k,p,.14*U),t=[[0,0],[1,0],[1,1],[0,1]];B.mat(this.tx.blanc,K_FEUILLE,[235,235,235]);B.quad([e(this.M.P0),e(A(0)),e(C(0)),e(this.M.P0)],up,t);for(let i=0;i<n;i++)B.quad([e(A(i)),e(A(i+1)),e(C(i+1)),e(C(i))],up,t);}
-  // les marches de l'escalator à l'instant t : la volée de droite monte, celle de gauche descend
-  marches(t){const B=new Maille(this.M),k=this.k,M=this.M,U=M.U,G=this.tx.blanc,pas=.4,Z=[[0,0],[1,0],[1,1],[0,1]],P=(X,t,h)=>leve(k,col3(mul3(avance(k,M.a+t*U),droite(k,X*U)),2),h*U),O=avance(k,M.a+2*U),H=hautVec(k,col3(O,2),0),F=plat(col3(O,1));
-    for(const g of [-1,1]){const ph=((g*t*ESC.v/pas)%1+1)%1,x0=g*ESC.x-ESC.l,x1=g*ESC.x+ESC.l;for(let i=-1;i<27;i++){const a=Math.max(1.05,ESC.t0-.4+(i+ph)*pas),b=Math.max(1.05,ESC.t0-.4+(i+1+ph)*pas);if(b-a<.01||b>ESC.T)continue;const h=montee(a+.2),h1=montee(b+.2);
-      B.mat(G,K_UNI,i&1?[50,55,58]:[46,51,54]);B.quad([P(x0,a,h),P(x1,a,h),P(x1,b,h),P(x0,b,h)],H,Z);B.mat(G,K_UNI,[104,112,112]);B.quad([P(x0,a,h+.006),P(x1,a,h+.006),P(x1,a+.045,h+.006),P(x0,a+.045,h+.006)],H,Z);if(h1-h>.004){B.mat(G,K_UNI,[30,33,36]);B.quad([P(x0,b,h),P(x1,b,h),P(x1,b,h1),P(x0,b,h1)],F,Z);}}}
-    return B;}
   // Le square : un pâté sans maisons. Des allées dallées comme les trottoirs partent du milieu de chaque rue vers un kiosque, ou une bouche de métro ; entre elles, des pelouses, des arbres et des bancs
   square(){const M=this.M,k=this.k,U=M.U,T=this.tx,G=T.blanc,V=M.V0,Q=M.square(),lp=(a,b,t)=>pointK(k,[0,1,2].map(i=>a[i]*(1-t)+b[i]*t)),up=b=>hautVec(k,b,0),z=[[0,0],[1,0],[1,1],[0,1]],uv=p=>[p[0]/U/5.12,p[1]/U/5.12],q1=col3(M.repMur(M.s,0,1),2),q2=col3(M.repMur(M.s,1,-1),2);
     for(const l of [0,1])this.lot('squ'+(l||''),B=>{const N=l?2:4,plan=(P,t,h,g=K_SOL,c)=>{B.mat(t+SOLS,g,c);B.quad(P.map(p=>leve(k,p,h*U)),P.map(up),P.map(uv));};
@@ -1048,31 +1044,30 @@ class Decor{
         q(R2,-s,-o,0,HM,pa);q(R2,o,s,0,HM,pa);q(R2,-o,o,2.25,HM,pa);q(R,-o-.14,-o,0,2.39,T.blanc,bl);q(R,o,o+.14,0,2.39,T.blanc,bl);q(R,-o,o,2.25,2.39,T.blanc,bl);
         for(const g of [-1,1]){const c=plat(col3(R,0).map(t=>-t*g));B.mat(T.blanc,K_UNI,bl.map(v=>v*.86|0));B.quad([pt(R,g*o,0),pt(R2,g*o,0),pt(R2,g*o,2.25),pt(R,g*o,2.25)],c,[[0,0],[1,0],[1,1],[0,1]]);}});}
     if(me){const G=T.blanc,cf=[58,98,82];
-      // un escalator double au bout du bras : la gaine carrelée, trois balustrades, deux mains courantes par volée ; les marches, qui bougent, sont faites à part (marches)
+      // l'escalier au bout du bras : des marches de pierre sombre, usées, d'un mur à l'autre ; des carreaux blancs à l'horizontale, la frise du couloir qui suit le plafond ; en bas, une plinthe et un rang de carreaux verts en biais ; deux mains courantes
       this.lot('escal',B=>{const s=M.s/U,Z=[[0,0],[1,0],[1,1],[0,1]],P=(X,t,h)=>leve(k,col3(mul3(avance(k,M.a+t*U),droite(k,X*U)),2),h*U),N=(X,t,d)=>{const m=mul3(avance(k,M.a+t*U),droite(k,X*U));return d==='x'?plat(col3(m,0)):d==='-u'?plat(col3(m,1)):d==='-x'?plat(col3(m,0).map(v=>-v)):d==='h'?hautVec(k,col3(m,2),0):hautVec(k,col3(m,2),0).map(v=>-v);},
-        ts=[0,.35,.72,1,1.3,1.7,2.1,2.6,3.4,4.4,5.4,6.6,7.8,9,10.4,ESC.T],pl=t=>HM+montee(t-.7),BA=[[-s,-ESC.x-ESC.l],[-ESC.x+ESC.l,ESC.x-ESC.l],[ESC.x+ESC.l,s]],main=(x,d)=>d==='x'?[x+.02,x-.12]:[x-.02,x+.12],q=(A,n,uv,c)=>B.quad(A.map(a=>P(...a)),n,uv||Z,c);
-        for(let i=0;i<ts.length-1;i++){const a=ts[i],b=ts[i+1],fa=montee(a),fb=montee(b);
-          for(const g of [-1,1]){const n=N(g*s,a,g>0?'-x':'x'),V=(t,h)=>1-(h-(t===a?pl(a)-HM:pl(b)-HM))/HM;B.mat(T.papier,K_FACADE);q([[g*s,a,pl(a)-HM],[g*s,b,pl(b)-HM],[g*s,b,pl(b)],[g*s,a,pl(a)]],n,[[a/this.lm*g,V(a,pl(a)-HM)],[b/this.lm*g,V(b,pl(b)-HM)],[b/this.lm*g,0],[a/this.lm*g,0]]);}
+        t0=ESC.t0,ts=[0,.65,t0,t0+.7,2.6,3.4,4.4,5.4,6.6,7.8,9,10.4,ESC.T],pl=t=>HM+montee(t-.7),q=(A,n,uv,c)=>B.quad(A.map(a=>P(...a)),n,uv||Z,c),lm=this.lm,fr=HM*16/80;
+        for(let i=0;i<ts.length-1;i++){const a=ts[i],b=ts[i+1],ba=montee(a),bb=montee(b),y=h=>1-h/HM;
+          for(const g of [-1,1]){const n=N(g*s,a,g>0?'-x':'x'),X=g*s,U_=t=>t/lm*g;
+            if(b<=t0){B.mat(T.papier,K_FACADE);q([[X,a,0],[X,b,0],[X,b,HM],[X,a,HM]],n,[[U_(a),1],[U_(b),1],[U_(b),0],[U_(a),0]]);}
+            else{B.mat(T.papier,K_FACADE);q([[X,a,pl(a)-fr],[X,b,pl(b)-fr],[X,b,pl(b)],[X,a,pl(a)]],n,[[U_(a),.2],[U_(b),.2],[U_(b),0],[U_(a),0]]);
+              B.mat(x['cvoute'+d2],K_FACADE);q([[X,a,ba-.1],[X,b,bb-.1],[X,b,pl(b)-fr],[X,a,pl(a)-fr]],n,[[U_(a),y(ba-.1)],[U_(b),y(bb-.1)],[U_(b),y(pl(b)-fr)],[U_(a),y(pl(a)-fr)]]);}}
           for(const g of [-1,1])for(let j=0,r=0;j<VB.length-1;j++){const c=VB[j],e=VB[j+1],r1=r+Math.hypot((e-c)*s,voute(e)-voute(c)),nn=z=>{const y=Math.min(.985,z),m=VO*y/Math.sqrt(1-y*y)/s,l=Math.hypot(1,m),H=N(0,a,'-h'),X=N(0,a,g>0?'-x':'x');return H.map((v,i)=>v/l+X[i]*m/l);};
-            B.mat(x['cvoute'+d2],K_UNI);q([[g*c*s,a,pl(a)+voute(c)],[g*c*s,b,pl(b)+voute(c)],[g*e*s,b,pl(b)+voute(e)],[g*e*s,a,pl(a)+voute(e)]],[nn(c),nn(c),nn(e),nn(e)],[[a/this.lm,r/HM],[b/this.lm,r/HM],[b/this.lm,r1/HM],[a/this.lm,r1/HM]],[238,238,238]);r=r1;}
-          for(const g of [-s*.516,s*.516]){const e=.15,V=voute(.516);B.mat(G,K_UNI,cf);q([[g-.15,a,pl(a)+V-e],[g+.15,a,pl(a)+V-e],[g+.15,b,pl(b)+V-e],[g-.15,b,pl(b)+V-e]],N(0,a,'-h'));B.mat(G,K_UNI,cf.map(v=>v*.62|0));for(const x of [g-.15,g+.15])q([[x,a,pl(a)+V-e],[x,b,pl(b)+V-e],[x,b,pl(b)+V],[x,a,pl(a)+V]],N(x,a,x<g?'-x':'x'));B.mat(G,K_LAMPE,[246,252,246]);q([[g-.05,a+.04,pl(a)+V-.18],[g+.05,a+.04,pl(a)+V-.18],[g+.05,b,pl(b)+V-.18],[g-.05,b,pl(b)+V-.18]],N(0,a,'-h'));}
-          if(a>=.72)for(const [x0,x1] of BA){                                                    // le corps des balustrades : tôle brossée, soubassement plus sombre, dessus plat
-            for(const [x,d] of [[x0,'-x'],[x1,'x']])if(Math.abs(x)<s-.01){B.mat(G,K_UNI,[70,78,80]);q([[x,a,fa-.14],[x,b,fb-.14],[x,b,fb+.2],[x,a,fa+.2]],N(x,a,d));B.mat(G,K_UNI,[142,150,150]);q([[x,a,fa+.2],[x,b,fb+.2],[x,b,fb+.62],[x,a,fa+.62]],N(x,a,d));B.mat(G,K_UNI,[168,176,174]);q([[x,a,fa+.62],[x,b,fb+.62],[x,b,fb+.91],[x,a,fa+.91]],N(x,a,d));
-              const [u,v]=main(x,d);B.mat(G,K_UNI,[24,25,28]);q([[u,a,fa+.88],[u,b,fb+.88],[u,b,fb+.98],[u,a,fa+.98]],N(u,a,d));q([[v,a,fa+.9],[v,b,fb+.9],[v,b,fb+.98],[v,a,fa+.98]],N(v,a,d==='x'?'-x':'x'));B.mat(G,K_UNI,[44,46,50]);q([[u,a,fa+.98],[v,a,fa+.98],[v,b,fb+.98],[u,b,fb+.98]],N(u,a,'h'));}
-            B.mat(G,K_UNI,[136,146,146]);q([[x0,a,fa+.91],[x1,a,fa+.91],[x1,b,fb+.91],[x0,b,fb+.91]],N(0,a,'h'));}}
-        // les têtes : un tambour d'acier, et la main courante noire qui en fait le tour avant de rentrer dessous
-        const n=8,arc=(r,i)=>{const w=Math.PI*(.5-i/n);return [.72-r*Math.cos(w),.62+r*Math.sin(w)];},nz=i=>{const w=Math.PI*(.5-i/n),A=N(0,.5,'-u'),H=N(0,.5,'h');return A.map((v,q)=>v*Math.cos(w)+H[q]*Math.sin(w));},ac=[1.2,1.32,1.14,.98,.9,.84,.74,.6];
-        for(const [x0,x1] of BA){for(let i=0;i<n;i++){const [a,h]=arc(.29,i),[b,g]=arc(.29,i+1),A=nz(i),C=nz(i+1);B.mat(G,K_UNI,[138,146,146].map(v=>Math.min(255,v*ac[i])|0));q([[x0,a,h],[x1,a,h],[x1,b,g],[x0,b,g]],[A,A,C,C]);
-            for(const [x,d] of [[x0,'-x'],[x1,'x']])if(Math.abs(x)<s-.01){B.mat(G,K_UNI,[150,158,157]);q([[x,.72,.62],[x,a,h],[x,b,g],[x,.72,.62]],N(x,.6,d));
-              const [u,v]=main(x,d),[a1,h1]=arc(.36,i),[b1,g1]=arc(.36,i+1);B.mat(G,K_UNI,[34,35,39].map(v=>v*(i<3?1.35:1)|0));q([[u,a1,h1],[v,a1,h1],[v,b1,g1],[u,b1,g1]],[A,A,C,C]);B.mat(G,K_UNI,[22,23,26]);q([[u,a,h],[u,a1,h1],[u,b1,g1],[u,b,g]],N(u,.6,d));q([[v,a,h],[v,a1,h1],[v,b1,g1],[v,b,g]],N(v,.6,d==='x'?'-x':'x'));}}
-          B.mat(G,K_UNI,[98,106,107]);q([[x0,.56,0],[x1,.56,0],[x1,.56,.36],[x0,.56,.36]],N(0,.5,'-u'));for(const [x,d] of [[x0,'-x'],[x1,'x']])if(Math.abs(x)<s-.01){B.mat(G,K_UNI,[84,92,93]);q([[x,.56,0],[x,.72,0],[x,.72,.4],[x,.56,.4]],N(x,.6,d));}}
-        // voyants : arrêts d'urgence rouges sur le tambour du milieu, veilleuses orange au pied, vert pour la volée qui monte, rouge pour l'autre
-        const vo=(x,h,l,e,co)=>{B.mat(G,K_FEU,co);q([[x-l,.553,h],[x+l,.553,h],[x+l,.553,h+e],[x-l,.553,h+e]],N(0,.5,'-u'));};for(const g of [-1,1]){vo(g*(ESC.x-ESC.l)*.5,.2,.035,.06,[176,44,36]);vo(g*(ESC.x+ESC.l+.42),.12,.1,.035,[236,146,52]);
-          const x=g*(ESC.x+ESC.l)-g*.004,d=g>0?'-x':'x';B.mat(G,K_UNI,[18,20,22]);q([[x,.86,.42],[x,1.1,.42],[x,1.1,.68],[x,.86,.68]],N(x,1,d));B.mat(G,K_FEU,g>0?[70,214,110]:[206,52,42]);q([[x-g*.004,.92,g>0?.5:.53],[x-g*.004,1.04,g>0?.5:.53],[x-g*.004,1.04,g>0?.6:.57],[x-g*.004,.92,g>0?.6:.57]],N(x,1,d));}
-        // le palier : une plaque vissée par volée, qui déborde un peu dans le couloir, et le peigne où les marches rentrent
-        B.mat(G,K_UNI,[70,77,79]);q([[-s,-.06,.006],[s,-.06,.006],[s,1.02,.006],[-s,1.02,.006]],N(0,0,'h'));
-        for(const g of [-1,1]){const a=g*ESC.x-ESC.l-.12,b=g*ESC.x+ESC.l+.12;B.mat(x.mpalier,K_UNI);q([[a,-.55,.012],[b,-.55,.012],[b,.98,.012],[a,.98,.012]],N(0,0,'h'),[[0,1],[1,1],[1,0],[0,0]]);
-          B.mat(x.mpeigne,K_UNI);q([[g*ESC.x-ESC.l,.94,.016],[g*ESC.x+ESC.l,.94,.016],[g*ESC.x+ESC.l,1.08,.016],[g*ESC.x-ESC.l,1.08,.016]],N(0,0,'h'),[[0,1],[1,1],[1,0],[0,0]]);}
+            B.mat(x['cvoute'+d2],K_UNI);q([[g*c*s,a,pl(a)+voute(c)],[g*c*s,b,pl(b)+voute(c)],[g*e*s,b,pl(b)+voute(e)],[g*e*s,a,pl(a)+voute(e)]],[nn(c),nn(c),nn(e),nn(e)],[[a/lm,r/HM],[b/lm,r/HM],[b/lm,r1/HM],[a/lm,r1/HM]],[238,238,238]);r=r1;}
+          for(const g of [-s*.516,s*.516]){const e=.15,V=voute(.516);B.mat(G,K_UNI,cf);q([[g-.15,a,pl(a)+V-e],[g+.15,a,pl(a)+V-e],[g+.15,b,pl(b)+V-e],[g-.15,b,pl(b)+V-e]],N(0,a,'-h'));B.mat(G,K_UNI,cf.map(v=>v*.62|0));for(const x of [g-.15,g+.15])q([[x,a,pl(a)+V-e],[x,b,pl(b)+V-e],[x,b,pl(b)+V],[x,a,pl(a)+V]],N(x,a,x<g?'-x':'x'));B.mat(G,K_LAMPE,[246,252,246]);q([[g-.05,a+.04,pl(a)+V-.18],[g+.05,a+.04,pl(a)+V-.18],[g+.05,b,pl(b)+V-.18],[g-.05,b,pl(b)+V-.18]],N(0,a,'-h'));}}
+        // devant la première marche, le dallage du couloir continue
+        B.mat(S.moquette+SOLS,K_SOL);for(const [a,b] of [[0,.65],[.65,t0]])for(let j=0;j<4;j++){const X=i=>-s+2*s*i/4,w=(x,t)=>[x/5.12,(M.a/U+t)/5.12];q([[X(j),a,0],[X(j+1),a,0],[X(j+1),b,0],[X(j),b,0]],N(0,a,'h'),[w(X(j),a),w(X(j+1),a),w(X(j+1),b),w(X(j),b)]);}
+        // les marches : la contremarche, puis le giron, avec son nez de métal poli par les pas ; cinq usures différentes, décalées d'une marche à l'autre
+        B.mat(x.mmarche,K_UNI);for(let i=0;t0+i*ESC.g<ESC.T;i++){const a=t0+i*ESC.g,b=Math.min(ESC.T,a+ESC.g),h=i*ESC.g*ESC.p,h1=h+ESC.g*ESC.p,v=(i*3%5)*16,u=hache(i,71)%64/64,n=4;for(let j=0;j<n;j++){const x0=-s+2*s*j/n,x1=-s+2*s*(j+1)/n,U0=u+x0/2.2,U1=u+x1/2.2;
+            q([[x0,a,h],[x1,a,h],[x1,a,h1],[x0,a,h1]],N(0,a,'-u'),[[U0,(v+15.9)/80],[U1,(v+15.9)/80],[U1,(v+10)/80],[U0,(v+10)/80]]);q([[x0,a,h1],[x1,a,h1],[x1,b,h1],[x0,b,h1]],N(0,a,'h'),[[U0,(v+9.9)/80],[U1,(v+9.9)/80],[U1,(v+.1)/80],[U0,(v+.1)/80]]);}}
+        // la plinthe et le rang vert suivent la pente ; ils sortent du sol un peu avant la première marche
+        const L=t=>ESC.p*(t-t0),H0=.27,H1=.42,t1=t0-H0/ESC.p,t2=t0-H1/ESC.p,m0=v=>Math.max(0,v);for(const g of [-1,1]){const X=g*(s-.05),Xv=g*(s-.035),d=g>0?'-x':'x';
+          for(let a=t1;a<ESC.T-.01;){const b=Math.min(ESC.T,a<t0?t0:a+1.6);B.mat(G,K_UNI,[92,94,98]);q([[X,a,m0(L(a)-.05)],[X,b,m0(L(b)-.05)],[X,b,L(b)+H0],[X,a,L(a)+H0]],N(X,a,d));B.mat(G,K_UNI,[126,128,130]);q([[X,a,L(a)+H0],[X,b,L(b)+H0],[g*s,b,L(b)+H0],[g*s,a,L(a)+H0]],N(0,a,'h'));a=b;}
+          let n=0;for(let a=t2;a<ESC.T-.01;n++){const b=Math.min(ESC.T,a<t1-.001?t1:a+.3),c=.9+.2*(hache(n,g,73)%5)/4;B.mat(G,K_UNI,[30,112,78].map(v=>v*c|0));q([[Xv,a,m0(L(a)+H0)],[Xv,b-.018,m0(L(b-.018)+H0)],[Xv,b-.018,L(b-.018)+H1],[Xv,a,L(a)+H1]],N(Xv,a,d));B.mat(G,K_UNI,[18,70,50]);q([[Xv,b-.018,m0(L(b-.018)+H0)],[Xv,b,m0(L(b)+H0)],[Xv,b,L(b)+H1],[Xv,b-.018,L(b-.018)+H1]],N(Xv,b,d));B.mat(G,K_UNI,[70,160,120]);q([[Xv,a,L(a)+H1],[Xv,b,L(b)+H1],[g*s,b,L(b)+H1],[g*s,a,L(a)+H1]],N(0,a,'h'));a=b;}
+          // la main courante : un tube bleu nuit tenu par des pattes, qui se recourbe vers le mur en bas
+          const mc=g*(s-.13),r=.032,nb=6,K=[[t0-.34,.74],[t0-.3,.86],[t0-.16,.93]];for(let t=t0+.2;t<ESC.T;t+=1.9)K.push([t,L(t)+.95]);K.push([ESC.T,L(ESC.T)+.95]);const an=(i,w)=>{const [t,h]=K[i],A=K[Math.max(0,i-1)],C=K[Math.min(K.length-1,i+1)],dt=C[0]-A[0],dh=C[1]-A[1],l=Math.hypot(dt,dh),c=Math.cos(w),e=Math.sin(w);return [[mc+c*r,t-dh/l*e*r,h+dt/l*e*r],N(mc,t,'x').map((v,z)=>v*c+(N(mc,t,'h')[z]*dt/l-N(mc,t,'-u')[z]*-dh/l)*e)];};
+          B.mat(G,K_UNI,[50,64,92]);for(let i=0;i<K.length-1;i++)for(let w=0;w<nb;w++){const Q=[an(i,w*2*Math.PI/nb),an(i+1,w*2*Math.PI/nb),an(i+1,(w+1)*2*Math.PI/nb),an(i,(w+1)*2*Math.PI/nb)];B.quad(Q.map(z=>P(...z[0])),Q.map(z=>z[1]),Z);}
+          for(let t=t0+.5;t<ESC.T;t+=2){const h=L(t)+.95;B.mat(G,K_UNI,[38,46,64]);q([[mc,t-.02,h-.05],[g*s,t-.02,h-.1],[g*s,t-.02,h-.05],[mc,t-.02,h-.015]],N(mc,t,'-u'));q([[mc,t-.02,h-.05],[g*s,t-.02,h-.1],[g*s,t+.02,h-.1],[mc,t+.02,h-.05]],N(mc,t,'-h'));B.mat(G,K_UNI,[44,54,76]);q([[g*(s-.012),t-.05,h-.16],[g*(s-.012),t+.05,h-.16],[g*(s-.012),t+.05,h-.02],[g*(s-.012),t-.05,h-.02]],N(g*s,t,d));}}
         const e=ESC.T;B.mat(G,K_FEU,[255,252,238]);q([[-s,e,montee(e)-.3],[s,e,montee(e)-.3],[s,e,pl(e)+VO],[-s,e,pl(e)+VO]],N(0,e,'-u'));});
       this.lot('escalP',B=>{const P=(X,h)=>leve(k,col3(mul3(avance(k,M.a-.06*U),droite(k,X*U)),2),h*U),n=plat(col3(avance(k,M.a),1));B.mat(0,K_PLAQUE);B.quad([P(-.8,2.3),P(.8,2.3),P(.8,2.62),P(-.8,2.62)],n,[[0,1],[1,1],[1,0],[0,0]]);B.mat(G,K_UNI,[16,16,20]);for(const x of [-.6,.6])B.quad([P(x-.012,2.62),P(x+.012,2.62),P(x+.012,HM+voute(.25)),P(x-.012,HM+voute(.25))],n,[[0,0],[1,0],[1,1],[0,1]]);});
       // la plaque émaillée « direction », vissée au mur à l'entrée d'un sas, un peu plus loin de la dernière affiche que deux affiches ne le sont l'une de l'autre ; sa texture occupe trois lignes de la planche des plaques
@@ -1614,7 +1609,7 @@ class Rendu{
       if(st==='couloirs'){const ty=S.type?S.type(c):'';for(let j=0;j<M.p;j++){const m=mul4(t,rot[j]),vi=S.vide&&S.vide(c,j);if(vi)aj('atr',m,[M.P.rot[j][0],M.P.rot[j][1],1,x.g],L);if(vi)aj('atrm',m,[1,1,1,.3],L);else if(!S.nu)aj('mai'+ty,m,[1,1,1,.3],L);aj(vi?'solv':'sol'+ty,m,[M.P.rot[j][0],M.P.rot[j][1],1,x.g],L);const f=S.ferme(c,j);if(f){const r=f==='tache'&&!M.habit?1-.2*Math.pow(Math.max(0,Math.sin(S.t*2.1+j)),2):1;aj(f+ty,m,[r,r,r,.4],L);}}continue;}
       const pres=d<S.lod;if(!PL&&!x.centre)aj('lanterne',t,[1,1,1,x.g],L);if(x.centre==='metro')aj('portique',t,[1,1,1,.5],[0,0,1,0]);if(x.centre)aj(x.centre==='metro'?'bouche':'horloge',t,[1,1,1,.5],x.centre==='horloge'&&PL?L:[0,0,1,0]);
       for(let j=0;j<M.p;j++){const m=mul4(t,rot[j]),q=x.coins[j];if(PL&&!S.nu&&d<S.lod*2)aj(x.rond?'lanterner':'lanterne',m,[1,1,1,x.g],L);if(S.nu){aj('sol',m,[1,1,1,.5],L);aj('plat',m,[...q.teinte,q.g],L);continue;}const vi=S.vide&&S.vide(c,j);if(vi){aj(pres?'squ':'squ1',m,[1,1,1,.3],L);if(d<S.lod*2&&S.banc(c,j))aj('squm',m,[1,1,1,.3],L);}else {aj(`mai${q.s}${q.e}${pres?0:1}`,m,[...q.teinte,q.g],L);if(pres){let bo=d<S.vitrines;if(bo&&az<3&&!S.roulis){const p=app3(mul3(c.rel,M.P.rot[j]),M.P0),e=dist(k,p,col3(S.P,2)),r=M.panL*1.05;if(e>r&&Math.abs(direction(k,S.P,p))>az+Math.asin(Math.min(1,Sk(k,r)/Sk(k,e))))bo=0;}      // une pièce hors du champ ne se dessine pas
-        aj((bo?'bou':'bop')+q.s,m,[...q.teinte,q.g],L);aj('ens'+q.s+S.langue,m,[...q.teinte,q.g],L);}}{const R=M.P.rot[j],e=1/(TREMIE.a*U);if(x.rond&&d<S.lod*1.4)aj(x.centre?'ilot':'dome',m,[1,1,1,.5],L);if(x.centre==='metro'){const pl=PL;if(pl&&d<S.lod*1.6)aj('barrieres',m,[1,1,1,.5],L);aj(pl?'place':pres?'sol':'sol1',m,[R[0]*e,R[1]*e,1,.5],[on,0,porteeL,1]);}else aj(x.rond?pres?'solr':'solr1':pres?'sol':'sol1',m,[1,1,1,x.g],L);}if(pres&&!vi){if(q.obj>=0)aj('objet'+q.obj+q.s,m,[...(M.feuilles?[1.5,.9,.4]:[1,1,1]),q.g],L);}}}
+        aj((bo?'bou':'bop')+q.s,m,[...q.teinte,q.g],L);aj('ens'+q.s+S.langue,m,[...q.teinte,q.g],L);}}{const R=M.P.rot[j],e=1/(TREMIE.a*U);if(x.rond&&d<Math.max(S.lod*1.4,45*U))aj(x.centre?'ilot':'dome',m,[1,1,1,.5],L);if(x.centre==='metro'){const pl=PL;if(pl&&d<S.lod*1.6)aj('barrieres',m,[1,1,1,.5],L);aj(pl?'place':pres?'sol':'sol1',m,[R[0]*e,R[1]*e,1,.5],[on,0,porteeL,1]);}else aj(x.rond?pres?'solr':'solr1':pres?'sol':'sol1',m,[1,1,1,x.g],L);}if(pres&&!vi){if(q.obj>=0)aj('objet'+q.obj+q.s,m,[...(M.feuilles?[1.5,.9,.4]:[1,1,1]),q.g],L);}}}
     prx=true;for(const o of S.nu?[]:S.poses)aj(o.lot,mul4(lift(o.m),lift(M.P.rot[o.j||0])),o.t||[1,1,1,.5],[S.noir&&!o.on||o.nuit?0:o.sc?S.lampe(o.sc):1,o.ly||0,porteeL,0]);
     // tampon d'instances : tout pour la vue droite, puis tout pour la vue miroir
     let n=0;for(const g of G.values())n+=g.length;const dyn=S.dyn&&S.dyn.length?S.dyn:[];const om=this.ombres(S,G,dyn,PL,V);let no=0;for(const x of om)no+=x.m.length;const F=new Float32Array(((n+dyn.length)*2+no)*24);let i=0;const met=(m,t,l,V)=>{const q=mul4(V,m);for(let a=0;a<4;a++)for(let b=0;b<4;b++)F[i+a*4+b]=q[b*4+a];for(let a=0;a<4;a++){F[i+16+a]=t[a];F[i+20+a]=l[a];}i+=24;};
@@ -2256,8 +2251,8 @@ class Jeu{
     else if(g==='deplie'){this.message=null;this.ev('lettre');this.poseHomme(3);this.nouveauPlan();const h=this.homme;if(h){h.rouge=1;h.et='fixe';h.t=this.depli.vu;h.att=0;}}   // il est là, il vous fixe : le temps de lire la combinaison
     if(g==='rencontre'){this.dis('leve',7);this.double={ph:0,arret:0,et:'miroir',vu:0};}
     this.ev('etape',o);}
-  // le métro sans ses quais : le bruit de l'escalator, un fondu au noir, et l'on est ailleurs. Le noir tient jusqu'au monde suivant, ou jusqu'à la lettre de fin.
-  escalator(){this.invite=null;this.message=null;this.sors=1e-3;this.sombre=1;this.ev('escal',{D:3.2});}
+  // le métro sans ses quais : des pas dans un escalier, un fondu au noir, et l'on est ailleurs. Le noir tient jusqu'au monde suivant, ou jusqu'à la lettre de fin.
+  escalier(){this.invite=null;this.message=null;this.sors=1e-3;this.sombre=1;this.ev('escal',{D:3.2});}
   // la dernière lettre : il apparaît au bout de la rue que l'on a sous les yeux, trois carrefours plus loin, sous un réverbère, et la remonte
   deFace(){const M=this.M,k=M.k,p=col3(mul3(this.P,avance(k,6*M.a)),2);let c=null,m=1e9;for(const x of this.chem.values()){if(x.n<2||x.n>3)continue;const d=dist(k,p,col3(x.c.rel,2));if(d<m){m=d;c=x.c;}}if(!c||!this.homme)return;
     const h=this.homme=this.etre(c,'homme');h.vient=1;h.att=3;this.situe(h);h.P=mul3(h.P,tourne(direction(k,h.m,col3(this.P,2))));this.situe(h);this.remise=0;}
@@ -2267,17 +2262,17 @@ class Jeu{
   // --- les quais : une suite de sections, séparées par des sas vides (quatre sièges, pas une affiche). Rien d'étrange : on avance. Un détail cloche : on fait demi-tour. Dans l'envers (o.inv), c'est le contraire.
   // Une section et un sas sont chacun un coude de couloir. On ne voit jamais au-delà du coude suivant : la section d'après est tirée quand on entre dans le sas, et la réponse compte quand on y entre.
   // Les bords sont repérés par leur clé, qui ne change pas quand la tuile est abordée d'un autre côté. sas : {cle, k0 (vers la section), k1 (de l'autre côté)}.
-  // à l'arrivée, l'escalator nous descend. La position dépasse le bord de la tuile, sans changer de tuile : rien d'autre ne bouge pendant ce temps.
-  fRoule(dt){const r=this.roule,M=this.M,k=M.k,U=M.U,a=M.a/U;r.t+=dt;let t,X,c;
-    t=Math.max(-.9,3.6-ESC.v*1.25*r.t);X=-ESC.x*Math.min(1,Math.max(0,(t+.9)/1.2));c=Math.PI;if(t<=-.9){this.roule=null;this.quai.vs.push(this.passant(this.quai));}
-    this.P=mul3(mul3(mul3(M.P.rot[r.e],avance(k,(a+t)*U)),droite(k,X*U)),tourne(c));this.marcheH=montee(t+.2);this.vit=this.lat=0;this.va=0;}
+  // à l'arrivée, on descend les dernières marches, du même pas que d'habitude. La position dépasse le bord de la tuile, sans changer de tuile : rien d'autre ne bouge pendant ce temps.
+  fRoule(dt){const r=this.roule,M=this.M,k=M.k,U=M.U,a=M.a/U;r.t+=dt;if(r.x==null)r.x=3.6;
+    const v=r.x>ESC.t0?.82:1.7,d=Math.min(v*dt,r.x+.9),t=r.x-=d;this.mv+=d*(r.x>ESC.t0?7.5:3.6);{const pp=Math.floor(this.mv/Math.PI);if(pp!==this.pp){this.pp=pp;if(d>0)this.ev('pas',{court:false,c:true});}}if(t<=-.9+1e-9){this.roule=null;this.quai.vs.push(this.passant(this.quai));}
+    this.P=mul3(mul3(M.P.rot[r.e],avance(k,(a+t)*U)),tourne(Math.PI));this.marcheH=montee(t);this.vit=this.lat=0;this.va=this.roule?1.6:0;}
   entreQuai(o,reprise){const n0=reprise&&this.quai&&this.quai.o===o?Math.max(0,this.quai.n-RECUL):0;
     this.passages=new Map();if(this.sel)this.rg=(this.rg^Math.imul(this.sel,2654435761))>>>0||7;
     // la sortie d'une section est toujours du même côté quand on y entre : à droite à l'aller, à gauche au retour. Du mauvais côté, c'est une anomalie.
     const p=this.M.p,tour=this.nom==='retour'||this.nom==='sousA'?1:p-1,c=this.ici,eb=(p-tour)%p;
     const q=this.quai={n:n0,N:o.n,o,tour,cle:c.cle,kb:this.cleBord(c,eb),premier:true,sec:{an:null,v:'voyageur',ref:0},vus:[],vs:[],suite:0,dans:null,nx:{}};q.A=this.sasVers(c,eb,p-tour);q.A.fl={k:q.A.k1,av:true,i:tour===1?1:0};this.ouvre(q,c);
-    // on arrive par l'escalator, au bout du troisième bras ; dès qu'on s'en éloigne et qu'on ne le voit plus, il n'a jamais été là
-    const e=3-q.eb-q.ef;q.entree={cle:c.cle,k:this.cleBord(c,e)};this.portesQuai();if(reprise)this.P=mul3(mul3(this.M.P.rot[e],avance(this.M.k,this.M.a-1.1*this.M.U)),tourne(Math.PI)),q.vs.push(this.passant(q));else{this.roule={e,t:0};this.fRoule(0);this.ev('escal',{D:4});}this.reseau=null;this.jaune=null;
+    // on arrive par l'escalier, au bout du troisième bras ; dès qu'on s'en éloigne et qu'on ne le voit plus, il n'a jamais été là
+    const e=3-q.eb-q.ef;q.entree={cle:c.cle,k:this.cleBord(c,e)};this.portesQuai();if(reprise)this.P=mul3(mul3(this.M.P.rot[e],avance(this.M.k,this.M.a-1.1*this.M.U)),tourne(Math.PI)),q.vs.push(this.passant(q));else{this.roule={e,t:0};this.fRoule(0);}this.reseau=null;this.jaune=null;
     // à l'aller, l'homme-lettre est au rendez-vous une fois et une seule, dans une section tirée au hasard ; le rendez-vous survit à une capture
     if(!this.rdv||this.rdv.o!==o)this.rdv=(this.nom==='metro'||o.inv)&&o.an.includes('lettre')?{o,k:1+Math.floor(this.al()*(o.n-1)),vu:0}:null;
     if(o!==this.dernQ)this.message=null;this.dernQ=o;if(o.calme)this.dis('quaiC',7);if(o.mot)this.dis(o.mot,5);if(o.regle)this.suite(['quaiI',7]);}      // tout l'envers suit la règle retournée, vers Demain comme vers Hier
@@ -2292,7 +2287,7 @@ class Jeu{
   // ce qu'est une salle : une section (celle où l'on est, ou celle qui attend au bout du sas), un sas, ou rien
   secDe(c){return this.quai&&this.sections().find(s=>s.cle===c.cle)||null;}
   sasDe(c){const q=this.quai;if(!q||q.cle===c.cle)return null;const d=q.dans&&q[q.dans].cle===c.cle?q[q.dans]:q.A.cle===c.cle?q.A:q.B.cle===c.cle?q.B:null;if(d&&!(q.dans&&q.nx[q.dans]&&q.nx[q.dans].cle===c.cle))return d;if(this.secDe(c))return null;for(const s of this.sections())for(const x of [s.A,s.B])if(x.cle===c.cle)return x;return null;}
-  // L'escalator au bout du bras e de c : d'arrivée, ou de sortie. Un bras est commun à deux salles, et sur une petite sphère on les voit toutes les deux : l'escalator n'appartient qu'à celle d'où l'on y entre.
+  // L'escalier au bout du bras e de c : d'arrivée, ou de sortie. Un bras est commun à deux salles, et sur une petite sphère on les voit toutes les deux : l'escalier n'appartient qu'à celle d'où l'on y entre.
   escalDe(c,e){const q=this.quai,t=q&&this.passages.get(this.cleBord(c,e));if(t==='entree')return !!q.entree&&q.entree.cle===c.cle;const s=t==='verte'&&this.secDe(c);return !!s&&!!s.fin;}
   versQuai(avance){const q=this.quai,c=this.ici,s=c.cle===q.cle?null:this.sasDe(c);return this.bordDe(c,s?s.k1:avance?q.kf:q.kb);}      // par quel bord sortir d'ici
   // Le voyageur fait partie du décor : il passe dans chaque section, qu'un détail y cloche ou non. S'il manquait, ce serait une anomalie.
@@ -2490,7 +2485,7 @@ class Jeu{
     if(this.attend){const g=this.attend;if(!this.situe(g)||o.t==='tour'&&g.d<9||o.t!=='tour'&&o.t!=='dernier'&&o.t!=='deplie')this.attend=null;}   // de près, il n'y a plus personne
     if(best&&o.t!=='longe'){const g=best.genre;
       if(g==='boite'&&bd<2.6)agit('aGlisser',()=>{this.buts.splice(this.buts.indexOf(best),1);this.poches++;this.oteRepere();this.ev('livre');this.dis('livree',2.5);if(!this.buts.length)this.suivant();});
-      if(g==='metro'&&bd<3.3)agit('aDescendre',()=>{const n=this.N.o[this.etape+1];if(n&&n.t==='quai'){this.ev('porte');this.suivant();}else this.escalator();});      // vers les quais, on descend pour de bon ; ailleurs, le trajet tient dans un fondu au noir
+      if(g==='metro'&&bd<3.3)agit('aDescendre',()=>{const n=this.N.o[this.etape+1];if(n&&n.t==='quai'){this.ev('porte');this.suivant();}else this.escalier();});      // vers les quais, on descend pour de bon ; ailleurs, le trajet tient dans un fondu au noir
       if(g==='immeuble'&&bd<2.6)agit('aMonter',()=>{this.ev('porte');this.suivant();});
       if(g==='table'&&bd<1.9)agit('aPoser',()=>{this.posee=1;this.ev('livre');this.suivant();});
       if(g==='destin'&&bd<3)agit('aRecevoir',()=>{this.ev('livre');this.suivant();});
@@ -2498,11 +2493,11 @@ class Jeu{
       if(g==='poste'&&bd<3.2)agit('aPointer',()=>this.suivant());
       if(g==='lampe'&&bd<5.6)agit('aAllumer',()=>{this.allumes.add(best.cle);this.buts.splice(this.buts.indexOf(best),1);this.oteRepere();this.ev('lampe');if(!this.buts.length){this.rallume=this.t;this.suivant();this.dis('rallume',5);}});
       if(g==='lettre'&&bd<1.7){this.buts.splice(this.buts.indexOf(best),1);if(this.passages)this.trouvees.push(best);this.poches++;this.ev('livre');if(!this.buts.length)this.suivant();}
-      if(g==='verte'&&this.quai){const s=()=>this.escalator();if(bd<.75)s();else if(bd<2.4)agit('aSortir',s);}
+      if(g==='verte'&&this.quai){const s=()=>this.escalier();if(bd<.75)s();else if(bd<2.4)agit('aSortir',s);}
       else if(g==='verte'&&bd<1.9)agit('aSortir',()=>this.suivant());
       if(g==='facteur'&&bd<2.4)agit('aParler',()=>{this.guide.attend=0;this.dis('dial3',6);this.ev('livre');this.suivant();});
       if(g==='jaune'&&bd<2.6&&(o.t!=='suis'||this.chat.arrive))agit('aEntrer',()=>{this.ev('porte');this.suivant();});}
-    if(o.t==='station'&&!this.invite&&this.buts.some(b=>b.genre==='metro')&&this.metroIci(o.arret&&M.gare?M.P.cleBloc(this.home.a,this.metros[0].j):null))agit('aDescendre',()=>{const n=this.N.o[this.etape+1];if(n&&n.t==='quai'){this.ev('porte');this.suivant();}else this.escalator();});      // n'importe quelle bouche convient
+    if(o.t==='station'&&!this.invite&&this.buts.some(b=>b.genre==='metro')&&this.metroIci(o.arret&&M.gare?M.P.cleBloc(this.home.a,this.metros[0].j):null))agit('aDescendre',()=>{const n=this.N.o[this.etape+1];if(n&&n.t==='quai'){this.ev('porte');this.suivant();}else this.escalier();});      // n'importe quelle bouche convient
     if(this.M!==M)return;                                                                   // on vient de changer de monde
     if(this.passages&&!this.papierDit)for(let e=0;e<M.p;e++)if(this.passages.get(this.cleBord(this.ici,e))==='tache'&&asinK(k,forme(M.bords[e],p))*M.R>-1.2){this.papierDit=1;this.dis('papier',5);}
     this.fGuides(dt);}
@@ -2812,7 +2807,7 @@ function habille(J,R,S){
     const an=q?q.sec.an:null,eb=q?J.bordDe(c,q.kb):0,ef=q?J.bordDe(c,q.kf):0;
     for(let j=0;j<M.p;j++)for(let i=0;i<2;i++){let s=((j-eb+M.p)%M.p)*2+i,v='';if(an==='tous')s=q.sec.r;if(an===`affx${s}`)v='x';if(an==='vide')continue;S.poses.push({lot:`aff${v}${s}_${i}`,m:mul3(rel,M.P.rot[j]),on:1,sc:c});}
     if(!q){if(M.p===3){const s=R.plaque(L?'EXIT':'SORTIE',2,M.encre);S.poses.push({lot:'panneau',m:rel,t:[s.x,s.y,0,.5],on:1});}fin();continue;}const o=Q.o;
-    for(let e=0;e<M.p;e++){const t=J.passages.get(J.cleBord(c,e));if(!J.escalDe(c,e))continue;const m=mul3(rel,M.P.rot[e]);for(const [t,h,p,r] of [[ESC.T-1,2.4,10,9],[ESC.T-4.6,2.6,3.4,6]])S.feux.push({p:col3(mul3(m,avance(k,M.a+t*U)),2),h:montee(t)+h,c:[p,p*.97,p*.88],r});S.dyn.push({maille:J.D.marches(J.t),m,l:[1,7,99,0],sansReflet:1});if(t==='verte'){const s=R.plaque(L?'EXIT':'SORTIE',2,M.encre);S.poses.push({lot:'escalP',m,t:[s.x,s.y,0,.5],on:1});}}
+    for(let e=0;e<M.p;e++){const t=J.passages.get(J.cleBord(c,e));if(!J.escalDe(c,e))continue;const m=mul3(rel,M.P.rot[e]);for(const [t,h,p,r] of [[ESC.T-1,2.4,10,9],[ESC.T-4.6,2.6,3.4,6]])S.feux.push({p:col3(mul3(m,avance(k,M.a+t*U)),2),h:montee(t)+h,c:[p,p*.97,p*.88],r});if(t==='verte'){const s=R.plaque(L?'EXIT':'SORTIE',2,M.encre);S.poses.push({lot:'escalP',m,t:[s.x,s.y,0,.5],on:1});}}
     const s=R.plaque(o.calme?(L?'EXIT':'SORTIE'):an==='signe'?(L?'EXIT ∞':'SORTIE ∞'):`${L?'EXIT':'SORTIE'} ${q.n}`,2,M.encre);S.poses.push({lot:'panneau',m:rel,t:[s.x,s.y,0,.5],on:1});
     if(an==='porte')S.feux.push({p:col3(mul3(rel,mul3(M.P.rot[3-eb-ef],avance(k,M.a-1.3*U))),2),h:2.3,c:[1.5,1.15,.4],r:6});fin();}
   // les anomalies de lumière : ce que devient l'éclairage de la section ; le rendu les fond dans les sas voisins
@@ -3080,7 +3075,6 @@ class Pli{
 // ---------------------------------------------------------------------------------------------
 // Musique et bruitages, synthétisés. La mesure a autant de temps que le pâté de maisons a de coins ;
 // là où le pâté n'a pas de fin, trois boucles de longueurs premières entre elles ne retombent jamais ensemble.
-// La musique est celle de la Gamebuino, jouée par la même puce (gamebuino/Ville/Synth.h).
 // Les pas de l'homme sont placés dans l'espace ; leur force suit 1/S(d)², la loi de la géométrie du lieu.
 // ---------------------------------------------------------------------------------------------
 // Un miaulement : des cordes vocales (toutes les harmoniques d'une note qui monte puis retombe), une gueule qui s'ouvre et se referme
@@ -3116,19 +3110,8 @@ function froisse(sr,ouvre){const D=ouvre?.85:.42,N=sr*D|0,o=new Float32Array(N),
     for(let i=0;i<d*6&&i0+i<N;i++){b+=((Math.random()*2-1)-b)*.6;o[i0+i]+=a*Math.exp(-i/d)*(.6*b+.55*Math.sin(f*i+p));}}
   let l=0,m=0;for(let i=0;i<N;i++){const w=Math.random()*2-1;l+=(w-l)*.35;o[i]+=(w-l)*.045*env(i/sr);o[i]*=Math.min(1,i/(sr*.004),(N-i)/(sr*.03));m=Math.max(m,Math.abs(o[i]));}
   for(let i=0;i<N;i++)o[i]/=m;return o;}
-// La puce de la console, recopiée au nombre près : 12 000 échantillons par seconde, 75 tics, trois voix (un triangle qui chante, un créneau qui accompagne, un triangle grave),
-// chacune n'a qu'une note à la fois ; une frappe coupe la précédente. Le tout est ramené à la fréquence de l'appareil.
-class Puce{
-  constructor(){this.v=[0,1,2].map(()=>({ph:0,inc:0,vol:0,dec:0}));this.att=[];this.cnt=1;this.p=1;this.a=this.b=0;this.reste=0;}
-  static inc(n){const N=[2247346494,2380980670,2522561148,2672560440,2831479154,2999847666,3178227890,3367215155,3567440188,3779571220,4004316221,4242425254],v=N[n%12]>>>(10-(n/12|0));return v+Math.floor(v/3);}
-  frappe(...f){this.att.push(f);}                                        // jouée au tic qui vient, une fois les voix un peu éteintes
-  tic(){for(const q of this.v){q.vol-=(q.vol*q.dec)>>12;q.vol-=2;if(q.vol<0)q.vol=0;}for(const [i,n,vol,dec] of this.att.splice(0)){const q=this.v[i];q.inc=Puce.inc(n);q.vol=vol<<6;q.dec=dec;}}
-  echant(){if(--this.cnt<=0){this.cnt=160;this.tic();}let o=0;for(let i=0;i<3;i++){const q=this.v[i];if(!q.vol)continue;q.ph=(q.ph+q.inc)>>>0;if(i===1){let a=q.vol>>1;if(q.ph>>>30)a=-(a>>1);o+=a;}else{const t=q.ph&0x80000000?~q.ph:q.ph;o+=(((t>>>23)-128)*q.vol)>>7;}}return o>>5;}
-  // n tics de musique, à sr échantillons par seconde ; ce qui dépasse d'un échantillon entier est reporté sur la suite
-  rend(n,sr){this.reste+=n*sr/75;const N=Math.floor(this.reste),d=new Float32Array(N),h=12000/sr;this.reste-=N;for(let i=0;i<N;i++){while(this.p>=1){this.p--;this.a=this.b;this.b=this.echant()/512;}d[i]=this.a+(this.b-this.a)*this.p;this.p+=h;}return d;}
-}
 class Son{
-  constructor(){this.ac=null;this.vol=.8;this.mus=.7;this.mode=null;this.temps=0;this.peur=0;this.efface=0;this.puce=new Puce();this.chasse=0;}
+  constructor(){this.ac=null;this.vol=.8;this.mus=.7;this.mode=null;this.temps=0;this.peur=0;this.efface=0;}
   // En arrière-plan, le moteur de son est fermé (sinon le vent et la pluie continuent sans le jeu). Au retour, il est rouvert ;
   // sur iPhone un contexte interrompu ne se relance pas toujours, ou se dit en marche sans rien émettre : le premier appui en ouvre donc un neuf.
   endort(){if(!this.ac)return;const a=this.ac;this.ac=this.gz=null;this.coeur=0;this.peur=0;this.efface=0;this.dort=1;try{a.close().catch(()=>{});}catch(e){}}
@@ -3139,7 +3122,7 @@ class Son{
     this.dort=0;this.relance=0;
     try{const A=window.AudioContext||window.webkitAudioContext;const a=this.ac=new A();const cp=a.createDynamicsCompressor();cp.threshold.value=-16;cp.ratio.value=5;this.sortie=a.createGain();this.sortie.gain.value=this.vol;this.voile=a.createBiquadFilter();this.voile.type='lowpass';this.voile.frequency.value=20000;this.voile.Q.value=.3;this.sourd=a.createGain();this.sortie.connect(this.voile);this.voile.connect(this.sourd);this.sourd.connect(cp);this.net=a.createGain();this.net.gain.value=this.vol;this.net.connect(cp);this.etouf=0;cp.connect(a.destination);
       const n=a.sampleRate*2.6|0,b=a.createBuffer(2,n,a.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2);}const cv=a.createConvolver();cv.buffer=b;this.rev=a.createGain();this.rev.gain.value=.5;this.rev.connect(cv);cv.connect(this.sortie);
-      this.gm=a.createGain();this.gm.gain.value=this.mus;this.gm.connect(this.sortie);this.gmr=a.createGain();this.gmr.gain.value=.1;this.gm.connect(this.gmr);this.gmr.connect(this.rev);this.gp=a.createGain();this.gp.gain.value=.7;this.gp.connect(this.gm);
+      this.gm=a.createGain();this.gm.gain.value=this.mus;this.gm.connect(this.sortie);this.gmr=a.createGain();this.gmr.gain.value=.55;this.gm.connect(this.gmr);this.gmr.connect(this.rev);
       const m=a.sampleRate*2,w=a.createBuffer(1,m,a.sampleRate),d=w.getChannelData(0);for(let i=0;i<m;i++)d[i]=Math.random()*2-1;this.blanc=w;
       const s=a.createBufferSource();s.buffer=w;s.loop=true;this.vf=a.createBiquadFilter();this.vf.type='bandpass';this.vf.frequency.value=320;this.vf.Q.value=.7;this.vg=a.createGain();this.vg.gain.value=0;s.connect(this.vf);this.vf.connect(this.vg);this.vg.connect(this.sortie);s.start();
       this.ng=a.createGain();this.ng.gain.value=0;const nf=a.createBiquadFilter();nf.type='lowpass';nf.frequency.value=900;for(const [f,g] of [[100,.5],[200,.25],[50,.3]]){const o=a.createOscillator();o.type='sawtooth';o.frequency.value=f;const q=a.createGain();q.gain.value=g;o.connect(q);q.connect(nf);o.start();}nf.connect(this.ng);this.ng.connect(this.sortie);
@@ -3148,7 +3131,8 @@ class Son{
   etouffe(oui){if(!this.ac||!!this.etouf===!!oui)return;this.etouf=oui?1:0;const t=this.ac.currentTime;this.sourd.gain.setTargetAtTime(oui?.3:1,t,oui?.1:.22);this.voile.frequency.setTargetAtTime(oui?750:20000,t,oui?.1:.16);}
   regle(v,m){this.vol=v;this.mus=m;if(this.ac){this.sortie.gain.value=this.net.gain.value=v;this.gm.gain.value=m;}}
   note(m,t,d,v,type,out){const a=this.ac,f=440*Math.pow(2,(m-69)/12),g=a.createGain();g.connect(out||this.gm);
-    if(type==='vibra'||type==='cloche'){const o=a.createOscillator();if(type==='vibra')o.type='triangle';else{if(this.creneauA!==a){const n=12,im=new Float32Array(n),re=new Float32Array(n);for(let k=1;k<n;k++)re[k]=2/(k*Math.PI)*Math.sin(k*Math.PI/4);this.creneau=a.createPeriodicWave(re,im);this.creneauA=a;}o.setPeriodicWave(this.creneau);v*=.6;}o.frequency.value=f;o.connect(g);o.start(t);o.stop(t+d+.1);}      // les deux timbres de la console : triangle, et créneau au quart
+    if(type==='vibra'){const o=a.createOscillator(),h=a.createOscillator(),k=a.createGain();o.frequency.value=f;h.frequency.value=f*4;k.gain.value=.16;o.connect(g);h.connect(k);k.connect(g);k.gain.setValueAtTime(.2,t);k.gain.exponentialRampToValueAtTime(.001,t+.3);for(const x of [o,h]){x.start(t);x.stop(t+d+.1);}}
+    else if(type==='cloche'){const o=a.createOscillator(),h=a.createOscillator(),k=a.createGain();o.frequency.value=f;h.frequency.value=f*2.76;k.gain.setValueAtTime(f*1.4,t);k.gain.exponentialRampToValueAtTime(1,t+d);h.connect(k);k.connect(o.frequency);o.connect(g);for(const x of [o,h]){x.start(t);x.stop(t+d+.1);}}
     else{const o=a.createOscillator(),l=a.createBiquadFilter();o.type=type==='basse'?'triangle':type==='nappe'?'sawtooth':type;o.frequency.value=f;l.type='lowpass';l.frequency.value=type==='nappe'?620:type==='basse'?700:2400;o.connect(l);l.connect(g);o.start(t);o.stop(t+d+.3);if(type==='nappe'){const p=a.createOscillator();p.type='sawtooth';p.frequency.value=f*1.006;p.connect(l);p.start(t);p.stop(t+d+.3);}}
     if(type==='nappe'){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+d*.4);g.gain.linearRampToValueAtTime(0,t+d+.25);}else{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+d);}}
   bruit(t,d,v,f,q,out,type='bandpass',f2){const a=this.ac,s=a.createBufferSource(),b=a.createBiquadFilter(),g=a.createGain();s.buffer=this.blanc;b.type=type;b.frequency.setValueAtTime(f,t);if(f2)b.frequency.exponentialRampToValueAtTime(f2,t+d);b.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(b);b.connect(g);g.connect(out||this.sortie);s.start(t,Math.random());s.stop(t+d+.02);}
@@ -3157,21 +3141,17 @@ class Son{
     const a=this.ac;if(!a||a.state!=='running')return;if(this.prochain<a.currentTime-.5)this.prochain=a.currentTime+.05;
     // le cœur : seulement dehors (dans les couloirs, on n'entend que ses pas), et d'autant plus vite que l'homme est près
     const pe=this.peur;if(pe>.3&&!this.cour){if(!(this.coeur>a.currentTime-.3))this.coeur=a.currentTime+.05;while(this.coeur<a.currentTime+.2){const t=this.coeur;this.note(33,t,.16,.24*pe,'sine',this.sortie);this.note(31,t+.13,.18,.17*pe,'sine',this.sortie);this.coeur+=1.02-.52*pe;}}
-    while(this.prochain<a.currentTime+.25){const n=this.battement(this.prochain),sr=a.sampleRate;if(!n){this.prochain+=.4;continue;}
-      const t=Math.ceil(this.prochain*sr-.01)/sr,d=this.puce.rend(n,sr),b=a.createBuffer(1,d.length,sr),x=a.createBufferSource();b.getChannelData(0).set(d);x.buffer=b;x.connect(this.gp);x.start(t);this.prochain=t+d.length/sr;}}      // bout à bout, sans un échantillon d'écart
-  // un temps de musique : frappe les notes, et rend sa durée en tics (75 par seconde)
+    while(this.prochain<a.currentTime+.25){const t=this.prochain;this.battement(t);this.prochain+=this.mode===-1?.8:this.mode===7?.33:this.mode===0?.36:.43;}}
   battement(t){
     const A=[[50,57,65],[46,53,62],[53,60,69],[48,55,64],[45,52,61]],ME=[[74,0,77,76,72],[74,70,0,69,65],[72,0,69,77,76],[79,76,0,72,74],[73,0,76,81,0]],MI=[[74,0,70,72,76],[74,77,0,79,82],[76,0,79,70,72],[69,72,0,76,74],[76,0,73,69,0]];
-    const n=this.mode,pe=this.peur,P=this.puce;if(n===null)return 0;
-    // il court après vous, et il vous voit : un motif grave et serré, et deux notes qui frottent. Dans les couloirs, non : on n'y entend que ses pas.
-    if(this.chasse&&!this.cour){const c=this.ic=(this.ic??-1)+1,b=[26,0,26,27,0,26,32,0][c&7];if(b)P.frappe(2,b+12,84,120);if((c&15)===0)P.frappe(0,75,30,24);if((c&15)===8)P.frappe(1,76,26,24);return 13;}
-    this.ic=-1;const i=this.i++;
-    if(n===-1){const r=Math.random();if(r<.19)P.frappe(0,49+(Math.random()*4|0)*3,14,16);else if(r<.22)P.frappe(1,86+(Math.random()*2|0),8,60);else if(r<.26)this.bruit(t,.5,.05,300,6,this.rev);return 61;}
-    if(n===0){const g=[62,65,69,72,74,77,81];if(i%5===0)P.frappe(0,g[(i/5|0)*3%7],44,50);if(i%7===3)P.frappe(1,g[(i/7|0)*2%7]+12,22,50);if(i%11===0&&pe<.25)P.frappe(2,[38,41,36,43][(i/11|0)%4],90,24);return 28;}
-    const b=i%n,m=(i/n|0)%60,ac=A[m%5],mel=(this.miroir?MI:ME)[m%5],IDX={3:[0,2,4],4:[0,2,3,4],5:[0,1,2,3,4],6:[0,1,2,3,4,2],7:[0,1,2,3,4,3,1],8:[0,1,2,3,4,3,2,1]}[n]||[0,1,2,3,4],tr=m/5|0,h=n>>1;
-    if(b===0)P.frappe(2,ac[0]-12,90,30);else if(b===h||b===h+1)P.frappe(1,ac[b-h+1],26,70);
-    const v=mel[(IDX[b]+(n===5?tr:0))%5];if(v&&pe<.55&&(tr%3!==2||!(b&1)))P.frappe(0,v+(tr%4===3?12:0),46,90);
-    return n===7?26:34;}
+    const n=this.mode,i=this.i++;if(n===null)return;const pe=this.peur;
+    if(n===-1){const r=Math.random();if(r<.2)this.note(49+(Math.random()*4|0)*3,t,3,.05,'nappe');else if(r<.27)this.note(86+(Math.random()*2|0),t,2.4,.05,'cloche');else if(r<.31)this.bruit(t,.5,.05,300,6,this.rev);return;}
+    if(n===0){const g=[62,65,69,72,74,77,81];if(i%5===0)this.note(g[(i/5|0)*3%7],t,2.6,.12,'vibra');if(i%7===3)this.note(g[(i/7|0)*2%7]+12,t,2.2,.06,'cloche');if(i%11===0&&pe<.25)this.note([38,41,36,43][(i/11|0)%4],t,3.6,.26,'basse');if(i%13===0)this.note([50,53,57,48][(i/13|0)%4],t,5,.035,'nappe');return;}
+    const b=i%n,m=(i/n|0),ac=A[m%5],env=this.miroir,mel=(env?MI:ME)[m%5],IDX={3:[0,2,4],4:[0,2,3,4],5:[0,1,2,3,4],6:[0,1,2,3,4,2],7:[0,1,2,3,4,3,1],8:[0,1,2,3,4,3,2,1]}[n]||[0,1,2,3,4],tr=(m/5|0);
+    if(b===0){this.note(ac[0]-12,t,1.2,.3,'basse');if(m%2===0)for(const x of ac)this.note(x,t,.43*n*1.7,.022,'nappe');}
+    if(b===(n>>1)||b===(n>>1)+1)this.note(ac[b-(n>>1)+1],t,.8,.07,'vibra');
+    const v=mel[(IDX[b]+(n===5?tr:0))%5];if(v&&pe<.55&&(tr%3!==2||!(b&1)))this.note(v+(tr%4===3?12:0),t,1.5,.15,env?'cloche':'vibra');
+    if(tr%2&&b===n-1)this.note(ac[2]+12,t,1,.05,'cloche');}
   lieu(M,nom){this.mode=M.mus===Infinity?0:M.mus;this.miroir=M.style==='envers';this.i=0;this.cour=M.style==='couloirs';this.ou=M;if(this.ac)this.ambiance();}
   ambiance(){const M=this.ou,c=this.cour,t=this.ac.currentTime;for(const p of [this.ng.gain,this.vg.gain,this.vf.frequency])p.setValueAtTime(p.value,t);this.ng.gain.linearRampToValueAtTime(c?.035:0,t+1);this.vg.gain.linearRampToValueAtTime(c?0:M.pluie?.09:.035,t+1);this.vf.frequency.linearRampToValueAtTime(M.pluie?2600:M.neige?700:320,t+1);this.vf.Q.value=M.pluie?.3:.7;}
   // Deux oreilles : la plus éloignée reçoit moins fort, un peu plus tard et plus sourd ; dans le dos, tout s'assourdit.
@@ -3207,8 +3187,7 @@ class Son{
     else if(e==='vu'){this.note(51,t,1.4,.09,'nappe',s);this.note(57,t,1.4,.09,'nappe',s);this.note(63,t,1.6,.08,'nappe',s);this.bruit(t,.9,.12,400,2,this.rev,'bandpass',1800);}
     else if(e==='entendu'){this.note(45,t,1.1,.13,'nappe',s);this.note(46,t+.05,1.1,.09,'nappe',s);this.bruit(t,.5,.07,240,3,this.rev);}                                    // il a tourné la tête : un frottement sourd
     else if(e==='perdu'){[57,52,45].forEach((n,i)=>this.note(n,t+i*.34,1.9,.05,'nappe',s));this.bruit(t+.2,1.6,.05,900,.7,this.rev,'bandpass',220);}                       // il renonce : trois notes qui descendent, un souffle
-    else if(e==='escal'){                                                                    // un escalator : le ronflement du moteur, et les marches qui claquent en passant le peigne
-      const D=d.D||2.6,n=Math.round(D/.36);for(let i=0;i<n;i++){const x=t+i*.36,v=Math.min(1,(i+1)/2,(n-i)/3);this.bruit(x,.62,.3*v,92,1.1,s,'bandpass',84);this.bruit(x,.5,.05*v,310,2.4,s);this.bruit(x+.02,.03,.13*v,1500+Math.random()*500,2.6,s);this.bruit(x+.14,.05,.1*v,560,4,s);this.bruit(x+.2,.02,.05*v,2900,3,this.rev);if(i%4===2)this.bruit(x+.08,.2,.03*v,2500,16,s,'bandpass',2250);}}
+    else if(e==='escal'){const D=d.D||2.6,n=Math.round(D/.42);for(let i=0;i<n;i++){const x=t+.05+i*.42+.03*Math.random(),v=Math.pow(1-i/n,.8);this.bruit(x,.08,.17*v,300+90*(i&1),1.2,s);this.bruit(x,.03,.1*v,1500+Math.random()*300,1.3,s);this.bruit(x+.03,.22,.07*v,900,.7,this.rev);}}      // ses propres pas dans un escalier de pierre, qui s'éloignent
     else if(e==='pris'){this.note(33,t,1.4,.4,'basse',s);this.bruit(t,.8,.3,2600,.6,s,'lowpass',90);}
     else if(e==='gagne'){[62,69,74,77,81,86].forEach((n,i)=>this.note(n,t+i*.11,2,.11,'vibra',s));}
     else if(e==='rate'){[62,58,53].forEach((n,i)=>this.note(n,t+i*.22,1.2,.12,'vibra',s));}
@@ -3651,6 +3630,8 @@ class UI{
     const im=new Image();im.src=SPRITES.src;await im.decode();try{await Promise.all(['26px Limelight','600 21px "STIX Two Text"','16px "Jersey 15"','16px "Special Elite"'].map(f=>document.fonts.load(f)));}catch(e){}
     try{this.R=new Rendu($('vue'),im);}catch(e){$('ecran').innerHTML=`<div class="carte-ui"><p>${this.u('webgl')}</p></div>`;$('ecran').hidden=false;return;}
     Jeu.tx=this.R.tm.n;Jeu.ts=this.R.tsol.n;this.tc=lisTable(TOUCHES,this.o.tc);this.tb=lisTable(BOUTONS,this.o.tb);if(navigator.keyboard&&navigator.keyboard.getLayoutMap)navigator.keyboard.getLayoutMap().then(m=>{this.planT=m;},()=>{});this.C=new Carte($('carte'));this.outils=new Outils(this.J);this.commandes();this.titre();addEventListener('resize',()=>this.taille());addEventListener('hashchange',()=>{if(this.lisDefi()&&this.etat==='titre')this.titre();});this.taille();this.t0=performance.now();this.acc=0;const b=t=>{this.boucle(t);requestAnimationFrame(b);};requestAnimationFrame(b);}
+  // jusqu'où les rues sont détaillées, en mètres ; jamais en deçà de seize, sinon il manque des morceaux aux pieds du joueur
+  detail(){const M=this.J.M;return Math.max(16,Math.min(M.k<0?2.2*M.R:60,this.o.fin<200?34:60)-Math.min(2,this.q)*(M.R<25?10:18));}
   taille(){let W=innerWidth,H=innerHeight;if(this.panneau){const r=$('panneau').getBoundingClientRect();if(r.width<W*.9)W-=r.width;else H-=r.height;}const d=devicePixelRatio||1,m=Math.min(innerWidth,innerHeight),f=this.q>2?Math.min(256,this.o.fin):this.o.fin,s0=Math.max(1,Math.floor(m*d/f)),s=m*d/s0>f*1.28?s0+1:s0;let w=Math.ceil(W*d/s),h=Math.ceil(H*d/s);const c=this.R.cv;this.R.taille(Math.max(64,w),Math.max(64,h));c.style.width=w*s/d+'px';c.style.height=h*s/d+'px';const p=Math.round(Math.min(W<700?Math.min(W*.34,H*.34):Math.min(230,H*.34),260));document.documentElement.style.setProperty('--carte',p+'px');}
   // --- boucle -------------------------------------------------------------------------------------
   boucle(t){
@@ -3664,10 +3645,10 @@ class UI{
     if(!J.V)J.V=J.visibles(false);if(this.neuf)this.charge();
     if(this.balV!==undefined&&J.i==='libre'){J.ballon+=(this.balV-J.ballon)*Math.min(1,dt*3);if(J.ballon<.05&&!this.balV)J.ballon=0;}
     if(J.i==='libre'&&this.outils){const m=this.outils.met(this.R.tm.n.blanc,this.R.D,!this.o.langue);if((this.tm=(this.tm||0)+1)%9===0&&this.onglet==='instr'&&$('mesure')){const h=m?maths(m):'';if(m&&h!==this.dm){this.dm=h;$('mesure').innerHTML=h;this.serre($('mesure'));}}}
-    const S=scene(J,this.R,{fov:this.fov||68,reflets:this.o.reflets&&this.q<2,palette:this.o.palette,ombres:Math.min([0,2,3][this.o.ombres],[3,2,0][Math.min(2,this.q)]),lueurs:this.o.lueurs&&this.q<3,vitrines:(this.o.fin<200?20:30)-5*Math.min(2,this.q),lod:Math.min(J.M.k<0?2.2*J.M.R:60,this.o.fin<200?34:60)-Math.min(2,this.q)*(J.M.R<25?10:18),sobre:this.q>1,doux:!this.o.yeux,asp:this.R.w/this.R.h});
+    const S=scene(J,this.R,{fov:this.fov||68,reflets:this.o.reflets&&this.q<2,palette:this.o.palette,ombres:Math.min([0,2,3][this.o.ombres],[3,2,0][Math.min(2,this.q)]),lueurs:this.o.lueurs&&this.q<3,vitrines:(this.o.fin<200?20:30)-5*Math.min(2,this.q),lod:this.detail(),sobre:this.q>1,doux:!this.o.yeux,asp:this.R.w/this.R.h});
     if(this.nu&&J.i==='libre')S.nu=1;
     S.paup=this.cligne(dt);{const p=this.etat==='jeu'?J.paupiere():0;if(p){if(this.o.yeux)S.paup=p;else{S.fondu=Math.max(S.fondu,p);S.fonduC=[0,0,0];}}}   // dehors aussi, quand le chat disparaît
-    this.derS=S;this.R.dessine(S);this.hud(dt);this.son.peur+=(S.peur-this.son.peur)*Math.min(1,dt*2);{const h=J.homme;this.son.chasse=this.etat==='jeu'&&h&&h.et==='suit'&&!h.vient&&h.nv<1.5?1:0;}{const p=J.pliage||0,e=$('pli');if(p){if(!this.pl){this.pl=new Pli(e);}if(!this.plOn){this.plOn=1;this.pl.noms=J.nomsPli();this.pl.dos=J.nomsVerso();this.pl.pates=J.patesPlan();this.grande(0);e.hidden=false;e.classList.remove('part');document.body.classList.add('pliage');}this.pl.dessine(p,e.clientWidth||16,e.clientHeight||9,J.plSens<0?J.plVerso||0:null);}else if(this.plOn){this.plOn=0;document.body.classList.remove('pliage');if(this.etat==='jeu'){e.classList.add('part');setTimeout(()=>{if(!this.plOn)e.hidden=true;},650);}else e.hidden=true;}}
+    this.derS=S;this.R.dessine(S);this.hud(dt);this.son.peur+=(S.peur-this.son.peur)*Math.min(1,dt*2);{const p=J.pliage||0,e=$('pli');if(p){if(!this.pl){this.pl=new Pli(e);}if(!this.plOn){this.plOn=1;this.pl.noms=J.nomsPli();this.pl.dos=J.nomsVerso();this.pl.pates=J.patesPlan();this.grande(0);e.hidden=false;e.classList.remove('part');document.body.classList.add('pliage');}this.pl.dessine(p,e.clientWidth||16,e.clientHeight||9,J.plSens<0?J.plVerso||0:null);}else if(this.plOn){this.plOn=0;document.body.classList.remove('pliage');if(this.etat==='jeu'){e.classList.add('part');setTimeout(()=>{if(!this.plOn)e.hidden=true;},650);}else e.hidden=true;}}
     this.son.gresille(this.etat==='jeu'&&!J.panne()?J.grille():null);this.son.joue();}
   // À l'intérieur (couloirs, appartement, métro), on cligne des yeux : toutes les 8 s environ, et de plus en plus souvent quand l'homme approche à moins de 16 m, comme sur la console.
   cligne(dt){const J=this.J,h=J.homme;if(!this.o.yeux||J.M.style!=='couloirs'||this.etat!=='jeu'||J.rare&&J.rare.off){this.clT=2+Math.random()*4;this.cl=-1;return 0;}

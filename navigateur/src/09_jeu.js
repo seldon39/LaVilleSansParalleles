@@ -372,8 +372,8 @@ class Jeu{
     else if(g==='deplie'){this.message=null;this.ev('lettre');this.poseHomme(3);this.nouveauPlan();const h=this.homme;if(h){h.rouge=1;h.et='fixe';h.t=this.depli.vu;h.att=0;}}   // il est là, il vous fixe : le temps de lire la combinaison
     if(g==='rencontre'){this.dis('leve',7);this.double={ph:0,arret:0,et:'miroir',vu:0};}
     this.ev('etape',o);}
-  // le métro sans ses quais : le bruit de l'escalator, un fondu au noir, et l'on est ailleurs. Le noir tient jusqu'au monde suivant, ou jusqu'à la lettre de fin.
-  escalator(){this.invite=null;this.message=null;this.sors=1e-3;this.sombre=1;this.ev('escal',{D:3.2});}
+  // le métro sans ses quais : des pas dans un escalier, un fondu au noir, et l'on est ailleurs. Le noir tient jusqu'au monde suivant, ou jusqu'à la lettre de fin.
+  escalier(){this.invite=null;this.message=null;this.sors=1e-3;this.sombre=1;this.ev('escal',{D:3.2});}
   // la dernière lettre : il apparaît au bout de la rue que l'on a sous les yeux, trois carrefours plus loin, sous un réverbère, et la remonte
   deFace(){const M=this.M,k=M.k,p=col3(mul3(this.P,avance(k,6*M.a)),2);let c=null,m=1e9;for(const x of this.chem.values()){if(x.n<2||x.n>3)continue;const d=dist(k,p,col3(x.c.rel,2));if(d<m){m=d;c=x.c;}}if(!c||!this.homme)return;
     const h=this.homme=this.etre(c,'homme');h.vient=1;h.att=3;this.situe(h);h.P=mul3(h.P,tourne(direction(k,h.m,col3(this.P,2))));this.situe(h);this.remise=0;}
@@ -383,17 +383,17 @@ class Jeu{
   // --- les quais : une suite de sections, séparées par des sas vides (quatre sièges, pas une affiche). Rien d'étrange : on avance. Un détail cloche : on fait demi-tour. Dans l'envers (o.inv), c'est le contraire.
   // Une section et un sas sont chacun un coude de couloir. On ne voit jamais au-delà du coude suivant : la section d'après est tirée quand on entre dans le sas, et la réponse compte quand on y entre.
   // Les bords sont repérés par leur clé, qui ne change pas quand la tuile est abordée d'un autre côté. sas : {cle, k0 (vers la section), k1 (de l'autre côté)}.
-  // à l'arrivée, l'escalator nous descend. La position dépasse le bord de la tuile, sans changer de tuile : rien d'autre ne bouge pendant ce temps.
-  fRoule(dt){const r=this.roule,M=this.M,k=M.k,U=M.U,a=M.a/U;r.t+=dt;let t,X,c;
-    t=Math.max(-.9,3.6-ESC.v*1.25*r.t);X=-ESC.x*Math.min(1,Math.max(0,(t+.9)/1.2));c=Math.PI;if(t<=-.9){this.roule=null;this.quai.vs.push(this.passant(this.quai));}
-    this.P=mul3(mul3(mul3(M.P.rot[r.e],avance(k,(a+t)*U)),droite(k,X*U)),tourne(c));this.marcheH=montee(t+.2);this.vit=this.lat=0;this.va=0;}
+  // à l'arrivée, on descend les dernières marches, du même pas que d'habitude. La position dépasse le bord de la tuile, sans changer de tuile : rien d'autre ne bouge pendant ce temps.
+  fRoule(dt){const r=this.roule,M=this.M,k=M.k,U=M.U,a=M.a/U;r.t+=dt;if(r.x==null)r.x=3.6;
+    const v=r.x>ESC.t0?.82:1.7,d=Math.min(v*dt,r.x+.9),t=r.x-=d;this.mv+=d*(r.x>ESC.t0?7.5:3.6);{const pp=Math.floor(this.mv/Math.PI);if(pp!==this.pp){this.pp=pp;if(d>0)this.ev('pas',{court:false,c:true});}}if(t<=-.9+1e-9){this.roule=null;this.quai.vs.push(this.passant(this.quai));}
+    this.P=mul3(mul3(M.P.rot[r.e],avance(k,(a+t)*U)),tourne(Math.PI));this.marcheH=montee(t);this.vit=this.lat=0;this.va=this.roule?1.6:0;}
   entreQuai(o,reprise){const n0=reprise&&this.quai&&this.quai.o===o?Math.max(0,this.quai.n-RECUL):0;
     this.passages=new Map();if(this.sel)this.rg=(this.rg^Math.imul(this.sel,2654435761))>>>0||7;
     // la sortie d'une section est toujours du même côté quand on y entre : à droite à l'aller, à gauche au retour. Du mauvais côté, c'est une anomalie.
     const p=this.M.p,tour=this.nom==='retour'||this.nom==='sousA'?1:p-1,c=this.ici,eb=(p-tour)%p;
     const q=this.quai={n:n0,N:o.n,o,tour,cle:c.cle,kb:this.cleBord(c,eb),premier:true,sec:{an:null,v:'voyageur',ref:0},vus:[],vs:[],suite:0,dans:null,nx:{}};q.A=this.sasVers(c,eb,p-tour);q.A.fl={k:q.A.k1,av:true,i:tour===1?1:0};this.ouvre(q,c);
-    // on arrive par l'escalator, au bout du troisième bras ; dès qu'on s'en éloigne et qu'on ne le voit plus, il n'a jamais été là
-    const e=3-q.eb-q.ef;q.entree={cle:c.cle,k:this.cleBord(c,e)};this.portesQuai();if(reprise)this.P=mul3(mul3(this.M.P.rot[e],avance(this.M.k,this.M.a-1.1*this.M.U)),tourne(Math.PI)),q.vs.push(this.passant(q));else{this.roule={e,t:0};this.fRoule(0);this.ev('escal',{D:4});}this.reseau=null;this.jaune=null;
+    // on arrive par l'escalier, au bout du troisième bras ; dès qu'on s'en éloigne et qu'on ne le voit plus, il n'a jamais été là
+    const e=3-q.eb-q.ef;q.entree={cle:c.cle,k:this.cleBord(c,e)};this.portesQuai();if(reprise)this.P=mul3(mul3(this.M.P.rot[e],avance(this.M.k,this.M.a-1.1*this.M.U)),tourne(Math.PI)),q.vs.push(this.passant(q));else{this.roule={e,t:0};this.fRoule(0);}this.reseau=null;this.jaune=null;
     // à l'aller, l'homme-lettre est au rendez-vous une fois et une seule, dans une section tirée au hasard ; le rendez-vous survit à une capture
     if(!this.rdv||this.rdv.o!==o)this.rdv=(this.nom==='metro'||o.inv)&&o.an.includes('lettre')?{o,k:1+Math.floor(this.al()*(o.n-1)),vu:0}:null;
     if(o!==this.dernQ)this.message=null;this.dernQ=o;if(o.calme)this.dis('quaiC',7);if(o.mot)this.dis(o.mot,5);if(o.regle)this.suite(['quaiI',7]);}      // tout l'envers suit la règle retournée, vers Demain comme vers Hier
@@ -408,7 +408,7 @@ class Jeu{
   // ce qu'est une salle : une section (celle où l'on est, ou celle qui attend au bout du sas), un sas, ou rien
   secDe(c){return this.quai&&this.sections().find(s=>s.cle===c.cle)||null;}
   sasDe(c){const q=this.quai;if(!q||q.cle===c.cle)return null;const d=q.dans&&q[q.dans].cle===c.cle?q[q.dans]:q.A.cle===c.cle?q.A:q.B.cle===c.cle?q.B:null;if(d&&!(q.dans&&q.nx[q.dans]&&q.nx[q.dans].cle===c.cle))return d;if(this.secDe(c))return null;for(const s of this.sections())for(const x of [s.A,s.B])if(x.cle===c.cle)return x;return null;}
-  // L'escalator au bout du bras e de c : d'arrivée, ou de sortie. Un bras est commun à deux salles, et sur une petite sphère on les voit toutes les deux : l'escalator n'appartient qu'à celle d'où l'on y entre.
+  // L'escalier au bout du bras e de c : d'arrivée, ou de sortie. Un bras est commun à deux salles, et sur une petite sphère on les voit toutes les deux : l'escalier n'appartient qu'à celle d'où l'on y entre.
   escalDe(c,e){const q=this.quai,t=q&&this.passages.get(this.cleBord(c,e));if(t==='entree')return !!q.entree&&q.entree.cle===c.cle;const s=t==='verte'&&this.secDe(c);return !!s&&!!s.fin;}
   versQuai(avance){const q=this.quai,c=this.ici,s=c.cle===q.cle?null:this.sasDe(c);return this.bordDe(c,s?s.k1:avance?q.kf:q.kb);}      // par quel bord sortir d'ici
   // Le voyageur fait partie du décor : il passe dans chaque section, qu'un détail y cloche ou non. S'il manquait, ce serait une anomalie.
@@ -606,7 +606,7 @@ class Jeu{
     if(this.attend){const g=this.attend;if(!this.situe(g)||o.t==='tour'&&g.d<9||o.t!=='tour'&&o.t!=='dernier'&&o.t!=='deplie')this.attend=null;}   // de près, il n'y a plus personne
     if(best&&o.t!=='longe'){const g=best.genre;
       if(g==='boite'&&bd<2.6)agit('aGlisser',()=>{this.buts.splice(this.buts.indexOf(best),1);this.poches++;this.oteRepere();this.ev('livre');this.dis('livree',2.5);if(!this.buts.length)this.suivant();});
-      if(g==='metro'&&bd<3.3)agit('aDescendre',()=>{const n=this.N.o[this.etape+1];if(n&&n.t==='quai'){this.ev('porte');this.suivant();}else this.escalator();});      // vers les quais, on descend pour de bon ; ailleurs, le trajet tient dans un fondu au noir
+      if(g==='metro'&&bd<3.3)agit('aDescendre',()=>{const n=this.N.o[this.etape+1];if(n&&n.t==='quai'){this.ev('porte');this.suivant();}else this.escalier();});      // vers les quais, on descend pour de bon ; ailleurs, le trajet tient dans un fondu au noir
       if(g==='immeuble'&&bd<2.6)agit('aMonter',()=>{this.ev('porte');this.suivant();});
       if(g==='table'&&bd<1.9)agit('aPoser',()=>{this.posee=1;this.ev('livre');this.suivant();});
       if(g==='destin'&&bd<3)agit('aRecevoir',()=>{this.ev('livre');this.suivant();});
@@ -614,11 +614,11 @@ class Jeu{
       if(g==='poste'&&bd<3.2)agit('aPointer',()=>this.suivant());
       if(g==='lampe'&&bd<5.6)agit('aAllumer',()=>{this.allumes.add(best.cle);this.buts.splice(this.buts.indexOf(best),1);this.oteRepere();this.ev('lampe');if(!this.buts.length){this.rallume=this.t;this.suivant();this.dis('rallume',5);}});
       if(g==='lettre'&&bd<1.7){this.buts.splice(this.buts.indexOf(best),1);if(this.passages)this.trouvees.push(best);this.poches++;this.ev('livre');if(!this.buts.length)this.suivant();}
-      if(g==='verte'&&this.quai){const s=()=>this.escalator();if(bd<.75)s();else if(bd<2.4)agit('aSortir',s);}
+      if(g==='verte'&&this.quai){const s=()=>this.escalier();if(bd<.75)s();else if(bd<2.4)agit('aSortir',s);}
       else if(g==='verte'&&bd<1.9)agit('aSortir',()=>this.suivant());
       if(g==='facteur'&&bd<2.4)agit('aParler',()=>{this.guide.attend=0;this.dis('dial3',6);this.ev('livre');this.suivant();});
       if(g==='jaune'&&bd<2.6&&(o.t!=='suis'||this.chat.arrive))agit('aEntrer',()=>{this.ev('porte');this.suivant();});}
-    if(o.t==='station'&&!this.invite&&this.buts.some(b=>b.genre==='metro')&&this.metroIci(o.arret&&M.gare?M.P.cleBloc(this.home.a,this.metros[0].j):null))agit('aDescendre',()=>{const n=this.N.o[this.etape+1];if(n&&n.t==='quai'){this.ev('porte');this.suivant();}else this.escalator();});      // n'importe quelle bouche convient
+    if(o.t==='station'&&!this.invite&&this.buts.some(b=>b.genre==='metro')&&this.metroIci(o.arret&&M.gare?M.P.cleBloc(this.home.a,this.metros[0].j):null))agit('aDescendre',()=>{const n=this.N.o[this.etape+1];if(n&&n.t==='quai'){this.ev('porte');this.suivant();}else this.escalier();});      // n'importe quelle bouche convient
     if(this.M!==M)return;                                                                   // on vient de changer de monde
     if(this.passages&&!this.papierDit)for(let e=0;e<M.p;e++)if(this.passages.get(this.cleBord(this.ici,e))==='tache'&&asinK(k,forme(M.bords[e],p))*M.R>-1.2){this.papierDit=1;this.dis('papier',5);}
     this.fGuides(dt);}

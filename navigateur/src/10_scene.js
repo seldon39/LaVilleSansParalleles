@@ -95,7 +95,7 @@ function habille(J,R,S){
     const an=q?q.sec.an:null,eb=q?J.bordDe(c,q.kb):0,ef=q?J.bordDe(c,q.kf):0;
     for(let j=0;j<M.p;j++)for(let i=0;i<2;i++){let s=((j-eb+M.p)%M.p)*2+i,v='';if(an==='tous')s=q.sec.r;if(an===`affx${s}`)v='x';if(an==='vide')continue;S.poses.push({lot:`aff${v}${s}_${i}`,m:mul3(rel,M.P.rot[j]),on:1,sc:c});}
     if(!q){if(M.p===3){const s=R.plaque(L?'EXIT':'SORTIE',2,M.encre);S.poses.push({lot:'panneau',m:rel,t:[s.x,s.y,0,.5],on:1});}fin();continue;}const o=Q.o;
-    for(let e=0;e<M.p;e++){const t=J.passages.get(J.cleBord(c,e));if(!J.escalDe(c,e))continue;const m=mul3(rel,M.P.rot[e]);for(const [t,h,p,r] of [[ESC.T-1,2.4,10,9],[ESC.T-4.6,2.6,3.4,6]])S.feux.push({p:col3(mul3(m,avance(k,M.a+t*U)),2),h:montee(t)+h,c:[p,p*.97,p*.88],r});S.dyn.push({maille:J.D.marches(J.t),m,l:[1,7,99,0],sansReflet:1});if(t==='verte'){const s=R.plaque(L?'EXIT':'SORTIE',2,M.encre);S.poses.push({lot:'escalP',m,t:[s.x,s.y,0,.5],on:1});}}
+    for(let e=0;e<M.p;e++){const t=J.passages.get(J.cleBord(c,e));if(!J.escalDe(c,e))continue;const m=mul3(rel,M.P.rot[e]);for(const [t,h,p,r] of [[ESC.T-1,2.4,10,9],[ESC.T-4.6,2.6,3.4,6]])S.feux.push({p:col3(mul3(m,avance(k,M.a+t*U)),2),h:montee(t)+h,c:[p,p*.97,p*.88],r});if(t==='verte'){const s=R.plaque(L?'EXIT':'SORTIE',2,M.encre);S.poses.push({lot:'escalP',m,t:[s.x,s.y,0,.5],on:1});}}
     const s=R.plaque(o.calme?(L?'EXIT':'SORTIE'):an==='signe'?(L?'EXIT ∞':'SORTIE ∞'):`${L?'EXIT':'SORTIE'} ${q.n}`,2,M.encre);S.poses.push({lot:'panneau',m:rel,t:[s.x,s.y,0,.5],on:1});
     if(an==='porte')S.feux.push({p:col3(mul3(rel,mul3(M.P.rot[3-eb-ef],avance(k,M.a-1.3*U))),2),h:2.3,c:[1.5,1.15,.4],r:6});fin();}
   // les anomalies de lumière : ce que devient l'éclairage de la section ; le rendu les fond dans les sas voisins

@@ -1,4 +1,4 @@
-// Rien n'apparaît ni ne disparaît sous les yeux du joueur : au moment où la section suivante est préparée, où la précédente est oubliée, et où l'escalator de l'arrivée s'efface, l'image ne doit pas changer.
+// Rien n'apparaît ni ne disparaît sous les yeux du joueur : au moment où la section suivante est préparée, où la précédente est oubliée, et où l'escalier de l'arrivée s'efface, l'image ne doit pas changer.
 [{n:'x',w:1280,h:720,ls:{langue:0,nuit:14,v:5,carte:0},f:async(p,ph,a)=>{const r=await p.evaluate(async()=>{const out=[],u=jeu;u.boucle=()=>{};const W=u.R.w,H=u.R.h,gl=u.R.gl;
  const photo=()=>{const S=scene(u.J,u.R,{fov:68,reflets:0,palette:1,lod:52,main:1,sobre:1});S.fondu=0;S.peur=0;S.halo=null;u.R.dessine(S);const b=new Uint8Array(W*H*4);gl.readPixels(0,0,W,H,gl.RGBA,gl.UNSIGNED_BYTE,b);return b;};
  const ecart=(a,b)=>{let n=0;for(let i=0;i<a.length;i+=4){if(Math.max(Math.abs(a[i]-b[i]),Math.abs(a[i+1]-b[i+1]),Math.abs(a[i+2]-b[i+2]))>26)n++;}return 100*n/(W*H);};
@@ -11,6 +11,6 @@
     if(!tot){s.sec.an=null;essai('au seuil, '+nom,e,.05,f,g);f();continue;}
     essai('autre bras, '+nom,d==='A'?ef:eb,M.a/U-3.3,f,g,0,1);essai('autre bras, au bout, '+nom,d==='A'?ef:eb,.4,f,g,0,1);for(const l of [.3,1.5,4])essai('dos tourné à '+l+' m, '+nom,e,l,f,g,Math.atan2(M.s/U,l)+1.03);f();
     if(d==='A'){const an={cle:s.cle,n:1,sec:s.sec,kb:s.kf,kf:s.kb,A:s.B,B:s.A};for(const l of [.3,1.5,4])essai('oubliée à '+l+' m',eb,l,()=>{q.anc=an;J.portesQuai();},()=>{q.anc=null;J.portesQuai();},Math.atan2(M.s/U,l)+1.03);}}
-  const e3=3-eb-ef,R={cle:q.cle,k:J.cleBord(J.ici,e3)};essai('escalator',e3,8.1,()=>{q.entree=R;J.portesQuai();},()=>{q.entree=null;J.portesQuai();},1.55);
+  const e3=3-eb-ef,R={cle:q.cle,k:J.cleBord(J.ici,e3)};essai('escalier',e3,8.1,()=>{q.entree=R;J.portesQuai();},()=>{q.entree=null;J.portesQuai();},1.55);
  }
  return out;});console.log(r.join('\n'));}}]

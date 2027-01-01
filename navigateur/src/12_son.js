@@ -1,7 +1,6 @@
 // ---------------------------------------------------------------------------------------------
 // Musique et bruitages, synthétisés. La mesure a autant de temps que le pâté de maisons a de coins ;
 // là où le pâté n'a pas de fin, trois boucles de longueurs premières entre elles ne retombent jamais ensemble.
-// La musique est celle de la Gamebuino, jouée par la même puce (gamebuino/Ville/Synth.h), puis mixée comme aujourd'hui : chaque voix a sa place, sa douceur et son espace.
 // Les pas de l'homme sont placés dans l'espace ; leur force suit 1/S(d)², la loi de la géométrie du lieu.
 // ---------------------------------------------------------------------------------------------
 // Un miaulement : des cordes vocales (toutes les harmoniques d'une note qui monte puis retombe), une gueule qui s'ouvre et se referme
@@ -37,20 +36,8 @@ function froisse(sr,ouvre){const D=ouvre?.85:.42,N=sr*D|0,o=new Float32Array(N),
     for(let i=0;i<d*6&&i0+i<N;i++){b+=((Math.random()*2-1)-b)*.6;o[i0+i]+=a*Math.exp(-i/d)*(.6*b+.55*Math.sin(f*i+p));}}
   let l=0,m=0;for(let i=0;i<N;i++){const w=Math.random()*2-1;l+=(w-l)*.35;o[i]+=(w-l)*.045*env(i/sr);o[i]*=Math.min(1,i/(sr*.004),(N-i)/(sr*.03));m=Math.max(m,Math.abs(o[i]));}
   for(let i=0;i<N;i++)o[i]/=m;return o;}
-// La puce de la console, recopiée au nombre près : 12 000 échantillons par seconde, 75 tics, trois voix (un triangle qui chante, un créneau qui accompagne, un triangle grave),
-// chacune n'a qu'une note à la fois ; une frappe coupe la précédente. Chaque voix est ramenée à la fréquence de l'appareil, à part des autres.
-class Puce{
-  constructor(){this.v=[0,1,2].map(()=>({ph:0,inc:0,vol:0,dec:0}));this.att=[];this.cnt=1;this.p=1;this.a=[0,0,0];this.b=[0,0,0];this.reste=0;}
-  static inc(n){const N=[2247346494,2380980670,2522561148,2672560440,2831479154,2999847666,3178227890,3367215155,3567440188,3779571220,4004316221,4242425254],v=N[n%12]>>>(10-(n/12|0));return v+Math.floor(v/3);}
-  frappe(...f){this.att.push(f);}                                        // jouée au tic qui vient, une fois les voix un peu éteintes
-  tic(){for(const q of this.v){q.vol-=(q.vol*q.dec)>>12;q.vol-=2;if(q.vol<0)q.vol=0;}for(const [i,n,vol,dec] of this.att.splice(0)){const q=this.v[i];q.inc=Puce.inc(n);q.vol=vol<<6;q.dec=dec;}}
-  voix(o){if(--this.cnt<=0){this.cnt=160;this.tic();}for(let i=0;i<3;i++){const q=this.v[i];o[i]=0;if(!q.vol)continue;q.ph=(q.ph+q.inc)>>>0;if(i===1){const a=q.vol>>1;o[i]=q.ph>>>30?-(a>>1):a;}else{const t=q.ph&0x80000000?~q.ph:q.ph;o[i]=(((t>>>23)-128)*q.vol)>>7;}}return o;}
-  echant(){const o=this.voix(this.a);return (o[0]+o[1]+o[2])>>5;}                          // ce que la console envoie à son haut-parleur
-  // n tics de musique, à sr échantillons par seconde ; ce qui dépasse d'un échantillon entier est reporté sur la suite
-  rend(n,sr){this.reste+=n*sr/75;const N=Math.floor(this.reste),d=[0,1,2].map(()=>new Float32Array(N)),h=12000/sr;this.reste-=N;for(let i=0;i<N;i++){while(this.p>=1){this.p--;const x=this.a;this.a=this.b;this.b=this.voix(x);}for(let j=0;j<3;j++)d[j][i]=(this.a[j]+(this.b[j]-this.a[j])*this.p)/16384;this.p+=h;}return d;}
-}
 class Son{
-  constructor(){this.ac=null;this.vol=.8;this.mus=.7;this.mode=null;this.temps=0;this.peur=0;this.efface=0;this.puce=new Puce();this.chasse=0;}
+  constructor(){this.ac=null;this.vol=.8;this.mus=.7;this.mode=null;this.temps=0;this.peur=0;this.efface=0;}
   // En arrière-plan, le moteur de son est fermé (sinon le vent et la pluie continuent sans le jeu). Au retour, il est rouvert ;
   // sur iPhone un contexte interrompu ne se relance pas toujours, ou se dit en marche sans rien émettre : le premier appui en ouvre donc un neuf.
   endort(){if(!this.ac)return;const a=this.ac;this.ac=this.gz=null;this.coeur=0;this.peur=0;this.efface=0;this.dort=1;try{a.close().catch(()=>{});}catch(e){}}
@@ -61,7 +48,7 @@ class Son{
     this.dort=0;this.relance=0;
     try{const A=window.AudioContext||window.webkitAudioContext;const a=this.ac=new A();const cp=a.createDynamicsCompressor();cp.threshold.value=-16;cp.ratio.value=5;this.sortie=a.createGain();this.sortie.gain.value=this.vol;this.voile=a.createBiquadFilter();this.voile.type='lowpass';this.voile.frequency.value=20000;this.voile.Q.value=.3;this.sourd=a.createGain();this.sortie.connect(this.voile);this.voile.connect(this.sourd);this.sourd.connect(cp);this.net=a.createGain();this.net.gain.value=this.vol;this.net.connect(cp);this.etouf=0;cp.connect(a.destination);
       const n=a.sampleRate*2.6|0,b=a.createBuffer(2,n,a.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2);}const cv=a.createConvolver();cv.buffer=b;this.rev=a.createGain();this.rev.gain.value=.5;this.rev.connect(cv);cv.connect(this.sortie);
-      this.gm=a.createGain();this.gm.gain.value=this.mus;this.gm.connect(this.sortie);this.gmr=a.createGain();this.gmr.gain.value=.3;this.gm.connect(this.gmr);this.gmr.connect(this.rev);this.mixe();
+      this.gm=a.createGain();this.gm.gain.value=this.mus;this.gm.connect(this.sortie);this.gmr=a.createGain();this.gmr.gain.value=.55;this.gm.connect(this.gmr);this.gmr.connect(this.rev);
       const m=a.sampleRate*2,w=a.createBuffer(1,m,a.sampleRate),d=w.getChannelData(0);for(let i=0;i<m;i++)d[i]=Math.random()*2-1;this.blanc=w;
       const s=a.createBufferSource();s.buffer=w;s.loop=true;this.vf=a.createBiquadFilter();this.vf.type='bandpass';this.vf.frequency.value=320;this.vf.Q.value=.7;this.vg=a.createGain();this.vg.gain.value=0;s.connect(this.vf);this.vf.connect(this.vg);this.vg.connect(this.sortie);s.start();
       this.ng=a.createGain();this.ng.gain.value=0;const nf=a.createBiquadFilter();nf.type='lowpass';nf.frequency.value=900;for(const [f,g] of [[100,.5],[200,.25],[50,.3]]){const o=a.createOscillator();o.type='sawtooth';o.frequency.value=f;const q=a.createGain();q.gain.value=g;o.connect(q);q.connect(nf);o.start();}nf.connect(this.ng);this.ng.connect(this.sortie);
@@ -70,8 +57,8 @@ class Son{
   etouffe(oui){if(!this.ac||!!this.etouf===!!oui)return;this.etouf=oui?1:0;const t=this.ac.currentTime;this.sourd.gain.setTargetAtTime(oui?.3:1,t,oui?.1:.22);this.voile.frequency.setTargetAtTime(oui?750:20000,t,oui?.1:.16);}
   regle(v,m){this.vol=v;this.mus=m;if(this.ac){this.sortie.gain.value=this.net.gain.value=v;this.gm.gain.value=m;}}
   note(m,t,d,v,type,out){const a=this.ac,f=440*Math.pow(2,(m-69)/12),g=a.createGain();g.connect(out||this.gm);
-    if(type==='vibra'||type==='cloche'){const o=a.createOscillator();if(type==='vibra')o.type='triangle';else{if(this.creneauA!==a){const n=12,im=new Float32Array(n),re=new Float32Array(n);for(let k=1;k<n;k++)re[k]=2/(k*Math.PI)*Math.sin(k*Math.PI/4);this.creneau=a.createPeriodicWave(re,im);this.creneauA=a;}o.setPeriodicWave(this.creneau);v*=.6;}o.frequency.value=f;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3600;o.connect(lp);lp.connect(g);o.start(t);o.stop(t+d+.1);
-      const h=a.createOscillator(),q=a.createGain();h.frequency.value=f*4;q.gain.setValueAtTime(.1,t);q.gain.exponentialRampToValueAtTime(.001,t+.25);h.connect(q);q.connect(g);h.start(t);h.stop(t+.3);if(out===this.sortie){const r=a.createGain();r.gain.value=.25;g.connect(r);r.connect(this.rev);}}      // les deux timbres de la console, triangle et créneau au quart, avec l'attaque claire d'un vibraphone
+    if(type==='vibra'){const o=a.createOscillator(),h=a.createOscillator(),k=a.createGain();o.frequency.value=f;h.frequency.value=f*4;k.gain.value=.16;o.connect(g);h.connect(k);k.connect(g);k.gain.setValueAtTime(.2,t);k.gain.exponentialRampToValueAtTime(.001,t+.3);for(const x of [o,h]){x.start(t);x.stop(t+d+.1);}}
+    else if(type==='cloche'){const o=a.createOscillator(),h=a.createOscillator(),k=a.createGain();o.frequency.value=f;h.frequency.value=f*2.76;k.gain.setValueAtTime(f*1.4,t);k.gain.exponentialRampToValueAtTime(1,t+d);h.connect(k);k.connect(o.frequency);o.connect(g);for(const x of [o,h]){x.start(t);x.stop(t+d+.1);}}
     else{const o=a.createOscillator(),l=a.createBiquadFilter();o.type=type==='basse'?'triangle':type==='nappe'?'sawtooth':type;o.frequency.value=f;l.type='lowpass';l.frequency.value=type==='nappe'?620:type==='basse'?700:2400;o.connect(l);l.connect(g);o.start(t);o.stop(t+d+.3);if(type==='nappe'){const p=a.createOscillator();p.type='sawtooth';p.frequency.value=f*1.006;p.connect(l);p.start(t);p.stop(t+d+.3);}}
     if(type==='nappe'){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+d*.4);g.gain.linearRampToValueAtTime(0,t+d+.25);}else{g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+d);}}
   bruit(t,d,v,f,q,out,type='bandpass',f2){const a=this.ac,s=a.createBufferSource(),b=a.createBiquadFilter(),g=a.createGain();s.buffer=this.blanc;b.type=type;b.frequency.setValueAtTime(f,t);if(f2)b.frequency.exponentialRampToValueAtTime(f2,t+d);b.Q.value=q;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(b);b.connect(g);g.connect(out||this.sortie);s.start(t,Math.random());s.stop(t+d+.02);}
@@ -80,30 +67,17 @@ class Son{
     const a=this.ac;if(!a||a.state!=='running')return;if(this.prochain<a.currentTime-.5)this.prochain=a.currentTime+.05;
     // le cœur : seulement dehors (dans les couloirs, on n'entend que ses pas), et d'autant plus vite que l'homme est près
     const pe=this.peur;if(pe>.3&&!this.cour){if(!(this.coeur>a.currentTime-.3))this.coeur=a.currentTime+.05;while(this.coeur<a.currentTime+.2){const t=this.coeur;this.note(33,t,.16,.24*pe,'sine',this.sortie);this.note(31,t+.13,.18,.17*pe,'sine',this.sortie);this.coeur+=1.02-.52*pe;}}
-    while(this.prochain<a.currentTime+.25){const n=this.battement(this.prochain),sr=a.sampleRate;if(!n){this.prochain+=.4;continue;}
-      const t=Math.ceil(this.prochain*sr-.01)/sr,D=this.puce.rend(n,sr);D.forEach((d,j)=>{const b=a.createBuffer(1,d.length,sr),x=a.createBufferSource();b.getChannelData(0).set(d);x.buffer=b;x.connect(this.pistes[j]);x.start(t);});this.prochain=t+D[0].length/sr;}}      // bout à bout, sans un échantillon d'écart
-  // La table de mixage : une piste par voix de la console. Le chant est adouci, doublé par deux copies qui ondulent à gauche et à droite (une bande un peu usée), et répété un temps et demi plus tard, d'une oreille à l'autre ;
-  // le créneau, plus sourd, se tient à droite ; la basse est arrondie, et reste au centre.
-  mixe(){const a=this.ac,G=(v,...o)=>{const g=a.createGain();g.gain.value=v;for(const x of o)g.connect(x);return g;},F=(f,q,o,type='lowpass')=>{const b=a.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;b.connect(o);return b;},
-      cote=(x,o)=>{const m=a.createChannelMerger(2),g=G(1);for(const [i,v] of [[0,Math.cos((x+1)*Math.PI/4)],[1,Math.sin((x+1)*Math.PI/4)]]){const q=G(v*1.414);g.connect(q);q.connect(m,0,i);}m.connect(o);return g;},S=this.gm;
-    const ondule=G(1);for(const [x,d,f] of [[-.85,.013,.31],[.85,.019,.23]]){const r=a.createDelay(.05),l=a.createOscillator(),q=G(.0024);r.delayTime.value=d;l.frequency.value=f;l.connect(q);q.connect(r.delayTime);l.start();ondule.connect(r);r.connect(cote(x,S));}
-    const T=34/75*1.5,e1=a.createDelay(2),e2=a.createDelay(2),sombre=F(1700,.4,e1),grave=F(260,.5,sombre,'highpass');e1.delayTime.value=e2.delayTime.value=T;e1.connect(cote(-.6,S));e1.connect(e2);e2.connect(cote(.6,S));e2.connect(G(.34,sombre));
-    const chant=F(3400,.6,G(.66,S,G(.42,ondule),G(.3,grave))),creneau=F(1500,.5,G(.95,cote(.4,S),G(.5,ondule),G(.25,grave))),basse=F(700,.5,G(.54,S));
-    this.pistes=[chant,creneau,basse];}
-  // un temps de musique : frappe les notes, et rend sa durée en tics (75 par seconde)
+    while(this.prochain<a.currentTime+.25){const t=this.prochain;this.battement(t);this.prochain+=this.mode===-1?.8:this.mode===7?.33:this.mode===0?.36:.43;}}
   battement(t){
     const A=[[50,57,65],[46,53,62],[53,60,69],[48,55,64],[45,52,61]],ME=[[74,0,77,76,72],[74,70,0,69,65],[72,0,69,77,76],[79,76,0,72,74],[73,0,76,81,0]],MI=[[74,0,70,72,76],[74,77,0,79,82],[76,0,79,70,72],[69,72,0,76,74],[76,0,73,69,0]];
-    const n=this.mode,pe=this.peur,P=this.puce;if(n===null)return 0;
-    // il court après vous, et il vous voit : un motif grave et serré, et deux notes qui frottent. Dans les couloirs, non : on n'y entend que ses pas.
-    if(this.chasse&&!this.cour){const c=this.ic=(this.ic??-1)+1,b=[26,0,26,27,0,26,32,0][c&7];if(b)P.frappe(2,b+12,84,120);if((c&15)===0)P.frappe(0,75,30,24);if((c&15)===8)P.frappe(1,76,26,24);return 13;}
-    this.ic=-1;const i=this.i++;
-    if(n===-1){const r=Math.random();if(r<.19)P.frappe(0,49+(Math.random()*4|0)*3,14,16);else if(r<.22)P.frappe(1,86+(Math.random()*2|0),8,60);else if(r<.26)this.bruit(t,.5,.05,300,6,this.rev);return 61;}
-    if(n===0){const g=[62,65,69,72,74,77,81];if(i%5===0)P.frappe(0,g[(i/5|0)*3%7],44,50);if(i%7===3)P.frappe(1,g[(i/7|0)*2%7]+12,22,50);if(i%11===0&&pe<.25)P.frappe(2,[38,41,36,43][(i/11|0)%4],90,24);if(i%13===0)this.note([50,53,57,48][(i/13|0)%4],t,5,.026,'nappe');return 28;}
-    const b=i%n,m=(i/n|0)%60,ac=A[m%5],mel=(this.miroir?MI:ME)[m%5],IDX={3:[0,2,4],4:[0,2,3,4],5:[0,1,2,3,4],6:[0,1,2,3,4,2],7:[0,1,2,3,4,3,1],8:[0,1,2,3,4,3,2,1]}[n]||[0,1,2,3,4],tr=m/5|0,h=n>>1;
-    if(b===0&&m%2===0)for(const x of ac)this.note(x,t,34/75*n*1.8,.017,'nappe');      // une nappe, très bas, une mesure sur deux
-    if(b===0)P.frappe(2,ac[0]-12,90,30);else if(b===h||b===h+1)P.frappe(1,ac[b-h+1],26,70);
-    const v=mel[(IDX[b]+(n===5?tr:0))%5];if(v&&pe<.55&&(tr%3!==2||!(b&1)))P.frappe(0,v+(tr%4===3?12:0),46,90);
-    return n===7?26:34;}
+    const n=this.mode,i=this.i++;if(n===null)return;const pe=this.peur;
+    if(n===-1){const r=Math.random();if(r<.2)this.note(49+(Math.random()*4|0)*3,t,3,.05,'nappe');else if(r<.27)this.note(86+(Math.random()*2|0),t,2.4,.05,'cloche');else if(r<.31)this.bruit(t,.5,.05,300,6,this.rev);return;}
+    if(n===0){const g=[62,65,69,72,74,77,81];if(i%5===0)this.note(g[(i/5|0)*3%7],t,2.6,.12,'vibra');if(i%7===3)this.note(g[(i/7|0)*2%7]+12,t,2.2,.06,'cloche');if(i%11===0&&pe<.25)this.note([38,41,36,43][(i/11|0)%4],t,3.6,.26,'basse');if(i%13===0)this.note([50,53,57,48][(i/13|0)%4],t,5,.035,'nappe');return;}
+    const b=i%n,m=(i/n|0),ac=A[m%5],env=this.miroir,mel=(env?MI:ME)[m%5],IDX={3:[0,2,4],4:[0,2,3,4],5:[0,1,2,3,4],6:[0,1,2,3,4,2],7:[0,1,2,3,4,3,1],8:[0,1,2,3,4,3,2,1]}[n]||[0,1,2,3,4],tr=(m/5|0);
+    if(b===0){this.note(ac[0]-12,t,1.2,.3,'basse');if(m%2===0)for(const x of ac)this.note(x,t,.43*n*1.7,.022,'nappe');}
+    if(b===(n>>1)||b===(n>>1)+1)this.note(ac[b-(n>>1)+1],t,.8,.07,'vibra');
+    const v=mel[(IDX[b]+(n===5?tr:0))%5];if(v&&pe<.55&&(tr%3!==2||!(b&1)))this.note(v+(tr%4===3?12:0),t,1.5,.15,env?'cloche':'vibra');
+    if(tr%2&&b===n-1)this.note(ac[2]+12,t,1,.05,'cloche');}
   lieu(M,nom){this.mode=M.mus===Infinity?0:M.mus;this.miroir=M.style==='envers';this.i=0;this.cour=M.style==='couloirs';this.ou=M;if(this.ac)this.ambiance();}
   ambiance(){const M=this.ou,c=this.cour,t=this.ac.currentTime;for(const p of [this.ng.gain,this.vg.gain,this.vf.frequency])p.setValueAtTime(p.value,t);this.ng.gain.linearRampToValueAtTime(c?.035:0,t+1);this.vg.gain.linearRampToValueAtTime(c?0:M.pluie?.09:.035,t+1);this.vf.frequency.linearRampToValueAtTime(M.pluie?2600:M.neige?700:320,t+1);this.vf.Q.value=M.pluie?.3:.7;}
   // Deux oreilles : la plus éloignée reçoit moins fort, un peu plus tard et plus sourd ; dans le dos, tout s'assourdit.
@@ -139,8 +113,7 @@ class Son{
     else if(e==='vu'){this.note(51,t,1.4,.09,'nappe',s);this.note(57,t,1.4,.09,'nappe',s);this.note(63,t,1.6,.08,'nappe',s);this.bruit(t,.9,.12,400,2,this.rev,'bandpass',1800);}
     else if(e==='entendu'){this.note(45,t,1.1,.13,'nappe',s);this.note(46,t+.05,1.1,.09,'nappe',s);this.bruit(t,.5,.07,240,3,this.rev);}                                    // il a tourné la tête : un frottement sourd
     else if(e==='perdu'){[57,52,45].forEach((n,i)=>this.note(n,t+i*.34,1.9,.05,'nappe',s));this.bruit(t+.2,1.6,.05,900,.7,this.rev,'bandpass',220);}                       // il renonce : trois notes qui descendent, un souffle
-    else if(e==='escal'){                                                                    // un escalator : le ronflement du moteur, et les marches qui claquent en passant le peigne
-      const D=d.D||2.6,n=Math.round(D/.36);for(let i=0;i<n;i++){const x=t+i*.36,v=Math.min(1,(i+1)/2,(n-i)/3);this.bruit(x,.62,.3*v,92,1.1,s,'bandpass',84);this.bruit(x,.5,.05*v,310,2.4,s);this.bruit(x+.02,.03,.13*v,1500+Math.random()*500,2.6,s);this.bruit(x+.14,.05,.1*v,560,4,s);this.bruit(x+.2,.02,.05*v,2900,3,this.rev);if(i%4===2)this.bruit(x+.08,.2,.03*v,2500,16,s,'bandpass',2250);}}
+    else if(e==='escal'){const D=d.D||2.6,n=Math.round(D/.42);for(let i=0;i<n;i++){const x=t+.05+i*.42+.03*Math.random(),v=Math.pow(1-i/n,.8);this.bruit(x,.08,.17*v,300+90*(i&1),1.2,s);this.bruit(x,.03,.1*v,1500+Math.random()*300,1.3,s);this.bruit(x+.03,.22,.07*v,900,.7,this.rev);}}      // ses propres pas dans un escalier de pierre, qui s'éloignent
     else if(e==='pris'){this.note(33,t,1.4,.4,'basse',s);this.bruit(t,.8,.3,2600,.6,s,'lowpass',90);}
     else if(e==='gagne'){[62,69,74,77,81,86].forEach((n,i)=>this.note(n,t+i*.11,2,.11,'vibra',s));}
     else if(e==='rate'){[62,58,53].forEach((n,i)=>this.note(n,t+i*.22,1.2,.12,'vibra',s));}
