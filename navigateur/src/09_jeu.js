@@ -3,7 +3,7 @@
 // ---------------------------------------------------------------------------------------------
 const SQUARE=28,RECUL=2,SEUL=60,PERDU=150,REPIT=40,PAS=1/60,ABRI=.42,PLIAGE={plie:1.5,ferme:4.2,globe:5.6,fin:8.2};                    // le plan : à plat, plié, fermé en cube, gonflé en globe (secondes)
 
-const ERRE=45;                                                                             // secondes entre deux déplacements de la porte jaune
+const ERRE=30;                                                                             // secondes entre deux déplacements de la porte jaune
 // les pièces de l'appartement : huit pans de mur chacune, « meuble+ce qui est accroché au-dessus » ; et l'encombrement des meubles profonds (demi-largeur, saillie), en mètres
 const PIECES=[['canape+por','buffet+por','bib','fen','fen','por','trace','canape+gra'],['bureau+gra','bib','bib','cartonnier+por','fen','por','trace','por'],['lit+por','armoire','commode','chaise+por','fen','fen','por','trace']];
 const MEUBLES={canape:[.94,.88],buffet:[.79,.49],bureau:[.84,.74],cartonnier:[.62,.46],lit:[.99,1],armoire:[.76,.65],commode:[.58,.49],chaise:[.22,.5],banc:[.52,.62]};
@@ -278,7 +278,7 @@ class Jeu{
     if(h.et==='fixe'){h.t-=dt;versToi();if(h.t>0&&h.d>4)return;h.et='suit';h.t=0;}
     if(h.et==='suit'){vit=cour?3.4:R?5.2*Math.max(.7,1-.06*this.mort):6.2;
       if(vu&&h.d<13&&(h.d<2.2||this.large(h.c,col3(h.P,2),toi)))this.marche(h,vit,null,dt,toi);
-      else if(this.versTrace(h,vit,dt)&&(!this.devine(h)||h.sans>(cour?4.5:ville?5:8))&&this.scrute(h,dt,1.3)){h.et='erre';h.att=this.depli&&this.o.t==='deplie'?6:1;h.repos=cour?14:ville?REPIT:18;h.but=null;this.ev('perdu');if(ville&&!this.message){this.dis(this.semeDit?'seme':'semeC',this.semeDit?3:6);this.semeDit=1;}}}
+      else if(this.versTrace(h,vit,dt)&&(!this.devine(h)||h.sans>(cour?4.5:ville?5:8))&&this.scrute(h,dt,1.3)){h.et='erre';h.att=this.depli&&this.o.t==='deplie'?6:1;h.repos=cour?14:ville?REPIT:18;h.but=null;this.ev('perdu');if(ville&&!this.message)this.dis('seme',3);}}
     else if(h.et==='ecoute'){if(h.t>0){h.t-=dt;versToi();}else if(this.versTrace(h,cour?2.8:ville?5.6:4.4,dt)&&this.scrute(h,dt,1.6)){h.et='erre';h.but=null;}}
     else if(h.vient){if(h.d<13&&this.voit(h,20))this.marche(h,vit,null,dt,toi);else this.marche(h,vit,this.chem,dt,h.c===this.ici?col3(this.P,2):null);}
     else{if(!h.but||h.arr){if(h.arr&&h.but){h.halte=cour?.3+this.al()*.7:.5+this.al()*1.6;}h.but=this.rode(h);h.plC=null;h.arr=false;}

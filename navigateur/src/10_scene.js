@@ -65,7 +65,7 @@ function scene(J,R,opt){
     else if(n==='galop'||n==='trot'||n==='pas'){const [v,s]=vueDe(M,J.P,c.m);img(c.m,'chat_'+(n==='galop'?{profil:'galop',dos:'galopdos',face:'galopface'}[v]:n==='trot'&&v==='profil'?'trot':v),f,{miroir:s});}
     else img(c.m,'chat_'+n,f);}
   for(const b of J.buts||[]){const m=J.rel(b.etre||b);if(!m||b.etre)continue;const c=J.vus_.carte.get(b.cle);
-    if(b.genre==='jaune'||b.genre==='passage'){S.poses.push({lot:'jaune',m:mul3(m,M.P.rot[b.j]),on:1});S.feux.push({p:app3(m,b.p),h:2.6,c:[1.2,.9,.25],r:9,reflet:.6});}
+    if(b.genre==='jaune'||b.genre==='passage'){S.poses.push({lot:'jaune',m:mul3(m,M.P.rot[b.j]),on:1});S.feux.unshift({p:app3(m,col3(J.devant(b.j,0,1.5),2)),h:2.7,c:[5,3.5,.65],r:13,reflet:1.3});}      // la lanterne au-dessus de la porte : devant le mur, pour qu'elle éclaire la porte, le trottoir et la façade
     else if(['table','metro','nacelle','balise'].includes(b.genre)){}
     else if(b.genre!=='poste'&&b.genre!=='verte'&&b.genre!=='lampe'&&b.genre!=='passeur'&&c){const p=app3(m,b.p);img(repere(k,p),b.genre==='page'?'page':'lettre',Math.floor(J.t*7)&7,{y:(b.table?.7:1.2)+Math.sin(J.t*2.2)*(b.table?.03:.07),pied:0});S.feux.push({p,h:1.4,c:[.6,.5,.3],r:5});}
     if(b.genre==='verte'&&!Q)S.feux.push({p:app3(m,b.p),h:2.2,c:[.25,1,.5],r:6,reflet:.5});}

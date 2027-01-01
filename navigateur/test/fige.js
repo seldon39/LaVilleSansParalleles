@@ -1,5 +1,5 @@
 // Ouvrir la carte arrête tout : ni le joueur, ni l'homme, ni les délais, ni le ballon n'avancent ; les touches pour marcher déplacent le plan, mais seulement une fois relâchées puis pressées de nouveau, et tout repart quand on la range. La musique et la rue s'éloignent, le papier qu'on déplie s'entend.
-(process.env.T?[+process.env.T]:[0,1]).map(t=>({n:'fige '+t,w:t?390:1100,h:t?800:640,tact:t,m:t,d:t?2:1,ls:{langue:0,v:9,nuit:16,carte:1,crayon:4,halo:1},f:async(p,ph,a)=>{let ko=0;const ok=(b,...m)=>{if(!b){ko++;console.log('ECHEC',...m);}};
+(process.env.T?[+process.env.T]:[0,1]).map(t=>({n:'fige '+t,w:t?390:1100,h:t?800:640,tact:t,m:t,d:t?2:1,ls:{langue:0,v:9,nuit:16,carte:1,crayon:5,halo:1},f:async(p,ph,a)=>{let ko=0;const ok=(b,...m)=>{if(!b){ko++;console.log('ECHEC',...m);}};
   const etat=()=>p.evaluate(()=>{const J=jeu.J,h=J.homme;return JSON.stringify([J.anc,J.P,J.H,J.t,J.duree,J.vague,J.delai,h&&h.m,J.vol&&[J.vol.h,J.vol.tt],J.course]);}),
    touche=(c,b)=>p.evaluate(([c,b])=>dispatchEvent(new KeyboardEvent(b?'keydown':'keyup',{code:c,key:'z',bubbles:true})),[c,b]);
   for(const [n,quoi,ec] of [[3,'ville'],[4,'poursuite'],[6,'porte jaune'],[11,'ballon'],[12,'envers',3]]){
