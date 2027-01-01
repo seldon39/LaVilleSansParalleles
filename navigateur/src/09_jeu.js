@@ -667,14 +667,16 @@ class Jeu{
     if(a<PLIAGE.ferme&&this.pliage>=PLIAGE.ferme)this.dis('pli2',PLIAGE.globe-PLIAGE.ferme);if(a<PLIAGE.globe&&this.pliage>=PLIAGE.globe)this.dis('pli3',4);if(this.pliage>=PLIAGE.fin){this.pliage=this.plVite=0;this.suivant();}}
   // l'homme, au carrefour opposé : sur la sphère, au plus loin, il paraît immense
   guette(){let c=null,d=-1;for(const x of this.vus_){const e=dist(1,col3(this.P,2),col3(x.rel,2));if(e>d&&x.cle!==this.cles.maison){d=e;c=x;}}this.attend=this.etre(c,'homme',avance(this.M.k,.4*this.M.U));this.situe(this.attend);this.leve=5;}
+  // sur la sphère : de combien tourner pour regarder le long de la rue i, où que l'on soit dans sa largeur (viser son milieu ferait regarder de côté en y arrivant)
+  capRue(i){const F=mul3(inv3(1,this.M.P.rot[i]),this.P),G=mul3(avance(1,-Math.atan2(-F[5],F[8])),F),R=mul3(droite(1,-Math.atan2(G[2],G[8])),G);return Math.atan2(-R[3],R[0]);}
   fRencontre(dt,agit){const D=this.double,M=this.M;if(!D)return;
-    if(D.et==='miroir'){let a=0,md=9;for(let i=0;i<M.p;i++){const t=ecart(direction(1,this.P,col3(mul3(M.P.rot[i],avance(1,M.a)),2)));if(Math.abs(t)<md){md=Math.abs(t);a=t;}}
+    if(D.et==='miroir'){let a=0,md=9;for(let i=0;i<M.p;i++){const t=ecart(this.capRue(i));if(Math.abs(t)<md){md=Math.abs(t);a=t;}}
       D.m=mul3(mul3(this.P,tourne(a)),mul3(avance(1,Math.PI-9*M.U),tourne(Math.PI)));D.ph=this.mv/2;D.va=this.va;D.vu+=dt;if(D.vu>9&&!D.d1){D.d1=1;this.dis('memepas',5);}if(D.vu>17&&!D.d2){D.d2=1;this.dis('fuir',6);}
       if(D.vu>17&&Math.floor(D.vu/22)>(D.r||0)){D.r=Math.floor(D.vu/22);this.dis('fuir',6);}
       D.arret=this.va<.15?D.arret+dt:0;if(D.vu>12&&D.arret>3.5){D.et='tourne';D.t=1.5;D.va=0;this.message=null;}}
     else if(D.et==='tourne'){if((D.t-=dt)<=0){D.et='vient';this.dis('ilvient',4);this.ev('vient');const p=col3(D.m,2);let c=null,md=9;for(const x of this.vus_){const d=dist(1,p,col3(x.rel,2));if(d<md){md=d;c=x;}}this.guide=this.etre(c,'double',norme(1,mul3(inv3(1,c.rel),D.m)));this.guide.va=0;this.situe(this.guide);}}
     else{const g=this.guide;if(this.situe(g)&&g.d<16){                                      // de près, il n'a plus rien d'un collègue : la chasse commence, dans l'autre sens
-        this.guide=this.double=null;this.suivant();const h=this.homme=this.etre(g.c,'homme',g.P);h.rouge=1;h.et='fixe';h.t=2.4;this.situe(h);this.dis('cloche',4);this.suite(['droit',6]);this.ev('vu');}}}
+        this.guide=this.double=null;this.suivant();const h=this.homme=this.etre(g.c,'homme',g.P);h.rouge=1;h.et='fixe';h.t=2.4;this.situe(h);this.dis('cloche',3);this.suite(['livrez3',4],['droit',6]);this.ev('vu');}}}
   fGuides(dt){if(!this.o)return;const g=this.guide,c=this.chat,M=this.M;
     if(g){const la=this.situe(g);if(la&&g.genre==='double'){if(g.d>2){this.marche(g,4.6,this.chem,dt,g.d<11&&(g.c===this.ici||this.ligneDroite(g))?app3(inv3(M.k,g.c.rel),col3(this.P,2)):g.c===this.ici?col3(this.P,2):null);}else g.va=0;}
       else if(g.attend){g.va=0;if(la){const d=direction(M.k,g.P,app3(inv3(M.k,g.c.rel),col3(this.P,2)));if(g.d<14)g.P=mul3(g.P,tourne(Math.max(-2*dt,Math.min(2*dt,d))));if(g.d<9&&!g.dit&&this.o.t==='entre'){g.dit=1;this.dis(this.N.o.some(o=>o.t==='trouve')?'dial2':'dial1',6);}}}
