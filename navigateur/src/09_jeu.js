@@ -339,7 +339,7 @@ class Jeu{
     if(o.m&&o.m!==M0)this.rare=null;if(this.passages&&!this.quai&&o.m&&o.m!==M0&&typeof this.i==='number')this.rareT=this.i===8||this.rareV||!this.rareO?0:2+5*alea(this.sel||0,this.i,77);   // dedans : seulement s'il ne s'est rien passé dehors ; pas dans la livraison du chat noir, où il a déjà son rôle
     const g=o.t;this.fleche=o.fleche;this.delai=o.temps||0;
     if(g==='tour'){this.tour={b:this.M.P.cleBloc(this.home.a,0),n:0,q:this.M.q,faux:false,zone:true};this.dis('t0',6);}
-    if(g==='livre'){for(const b of this.tireBalcons(o.n,o.d))this.buts.push(b);if(this.nom==='sept')this.dis('zigzag',7);if(this.nom==='ballon')this.dis('sphere',6);if(this.i==='defi'||this.i==='fin'&&this.cp===1)this.suite(['uneAdresse',7]);}
+    if(g==='livre'){for(const b of this.tireBalcons(o.n,o.d))this.buts.push(b);if(this.nom==='sept')this.dis('zigzag',7);if(this.nom==='ballon')this.dis('sphere',6);}
     if(g==='vol')this.prepareVol(o);if(o.vide)this.entreVide();
     if(o.passeur)this.posePasseur();
     if(g==='passeur'){this.buts.push({...this.gare,p:col3(this.guide.P,2),genre:'passeur'});this.dis('passeur',7);}
@@ -359,7 +359,7 @@ class Jeu{
     if(g==='salon'){                                                                              // la table, à deux pièces au moins de l'entrée et à trois au moins de l'escalier de service ; à défaut, le plus loin possible de lui
       const d=new Map([[this.verte.cle,0]]),f=[this.verte.cle];for(const k of f)for(const v of this.reseau.get(k))if(!d.has(v)){d.set(v,d.get(k)+1);f.push(v);}
       const w=x=>this.pied.get(x.cle),L=this.salles.filter(x=>w(x)>=1&&x.cle!==this.verte.cle),P=L.filter(x=>w(x)>=2&&d.get(x.cle)>=3),m=Math.max(...L.map(x=>d.get(x.cle)+(w(x)>=2?.5:0))),l=P.length?P:L.filter(x=>d.get(x.cle)+(w(x)>=2?.5:0)===m),c=this.distribue(l,L);this.table={a:c.a,cle:c.cle,H:this.Hde(c),p:[0,0,1],genre:'table'};this.buts.push(this.table);this.dis('salon',7);this.suite([this.T('salonM').replace('%s',this.enfilade(this.route1)),8]);}
-    if(g==='immeuble'&&o.libre)this.suite(['uneAdresse',7]);else if(o.libre&&o.fixe)this.dis('deuxRues',8);
+    
     if(g==='rentre'){this.buts.push(this.M.gare?{...this.gare}:this.poste());this.dis(o.mot||(this.sousLune()&&!o.gare?this.motLune():o.gare?'nuitR':this.M.gare?'rentreM':'rentre'),o.gare||o.mot?7:4.5);
       if(o.arrive)this.dmax=8;if(o.loin){const c=[...this.chem.values()].filter(x=>x.n===o.loin).map(x=>x.c)[0],m=this.ici;this.anc=c.a;this.H=mul3(inv3(this.M.k,c.rel),this.H);this.rayon();const d=direction(this.M.k,this.M.P.rot[0],col3(this.vus_.carte.get(m.cle).rel,2));this.P=mul3(mul3(this.M.P.rot[0],tourne(d)),avance(this.M.k,-3*this.M.U));   // l'épilogue commence à deux rues de la Poste, un collègue devant la porte
         const h=this.vus_.carte.get(m.cle);this.guide=this.etre(h,'facteur',mul3(mul3(this.M.P.rot[this.M.P.calage(this.home.a,h.a)],this.devant(0,0,1.7)),mul3(droite(this.M.k,1.5*this.M.U),tourne(-Math.PI/2))));this.guide.attend=1;this.situe(this.guide);}if(o.arrive)this.arriveVol();}
