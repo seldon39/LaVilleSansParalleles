@@ -381,7 +381,7 @@ class Decor{
         const X=mul3(Rt,tourne(a)),c=(r,x)=>col3(mul3(mul3(X,avance(k,r*U)),droite(k,x*U)),2);B.mat(G,K_UNI,F);B.quad([L(c(2.8,-.035),3.27),L(c(2.8,.035),3.27),L(c(.25,.035),3.7),L(c(.25,-.035),3.7)],up(V).map(t=>-t),z);}
       B.mat(G,K_UNI,N);this.tour(B,Rt,n,3.24,3.46,2.88,2.92);B.mat(T.ardoise,K_UNI);this.tour(B,Rt,n,3.46,3.86,2.95,1.85,undefined,0,[10,0,1]);this.tour(B,Rt,n,3.86,5.02,1.85,.1,undefined,0,[8,1,3]);B.mat(G,K_UNI,F);this.tour(B,R,4,4.98,5.3,.1,.02);
       B.mat(G,K_LAMPE,[255,236,196]);this.tour(B,R,6,2.86,3.06,.1,.15);this.tour(B,R,6,3.06,3.16,.15,.05);B.mat(G,K_UNI,N);this.tour(B,R,4,3.16,3.72,.02,.02);});}
-  // L'atrium des couloirs : un bloc évidé, plafond surélevé, et un coin de repos dont personne ne se sert
+  // L'atrium des couloirs : un bloc évidé, plafond surélevé, et un espace de repos dont personne ne se sert
   atrium(T,S){const M=this.M,k=this.k,U=M.U,G=T.blanc,H2=4.35,V=M.V0,O=[0,0,1],lp=(a,b,t)=>pointK(k,[0,1,2].map(i=>a[i]*(1-t)+b[i]*t)),up=(b,s=1)=>hautVec(k,b,0).map(v=>v*s),E0=col3(avance(k,M.a),2),E1=col3(mul3(M.P.rot[1],avance(k,M.a)),2),q1=col3(mul3(avance(k,M.a),droite(k,M.s)),2),q2=col3(mul3(mul3(M.P.rot[1],avance(k,M.a)),droite(k,-M.s)),2);
     const uv=p=>[p[0]/U/2.56,p[1]/U/2.56],vers=(A,B,d)=>col3(mul3(vise(k,A,B),avance(k,d*U)),2);
     this.lot('atr',(B,m)=>{const N=5,f=(a,b)=>lp(lp(M.P0,q1,a),lp(q2,V,a),b);
