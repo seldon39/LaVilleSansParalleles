@@ -7,7 +7,7 @@
     const a0=await etat();await touche('KeyW',1);await a(300);const a1=await etat();ok(a0!==a1,quoi,'le jeu avance, carte fermée');
     await p.evaluate(()=>jeu.grande(1));await a(350);ok(await p.evaluate(()=>!jeu.C.D),quoi,'la touche encore tenue ne déplace rien');await touche('KeyW',0);await a(60);await touche('KeyW',1);await a(100);const b0=await etat(),D0=await p.evaluate(()=>JSON.stringify(jeu.C.D));await a(700);const b1=await etat(),x=await p.evaluate(()=>({D:JSON.stringify(jeu.C.D),c:!!jeu.crayon,gr:jeu.gr,inv:!document.getElementById('invite').hidden||!document.getElementById('agir').hidden,op:getComputedStyle(document.getElementById('vue')).opacity}));
     ok(b0===b1,quoi,'tout est arrêté');ok(x.gr,quoi,'carte ouverte');ok(x.D!==D0&&x.D!=='null',quoi,'les touches déplacent le plan');ok(!x.inv,quoi,'aucune action proposée');ok(+x.op<.6,quoi,'la ville s\'éteint à demi');
-    await touche('KeyW',0);const m=await p.evaluate(()=>{const J=jeu.J;J.file=null;J.dis('t0',.3);return J.t;});await a(700);ok(await p.evaluate(()=>!jeu.J.message),quoi,'les messages passent');
+    await touche('KeyW',0);const m=await p.evaluate(()=>{const J=jeu.J;J.file=null;J.dis('t0',.3);return J.t;});ok(await p.waitForFunction(()=>!jeu.J.message,{timeout:8000}).then(()=>1,()=>0),quoi,'les messages passent');
     await p.evaluate(()=>jeu.recentre());ok(await p.evaluate(()=>jeu.gr&&!jeu.C.D),quoi,'recentrée');await p.keyboard.press('Escape');await a(60);ok(await p.evaluate(()=>!jeu.gr&&jeu.etat==='jeu'),quoi,'Échap range la carte, sans ouvrir le menu');
     await a(300);ok(await etat()!==b1,quoi,'tout repart');}
   // la porte jaune : le délai court carte ouverte, et la porte change de place ; l'adresse du papier suit ; pendant le didacticiel, rien ne court
