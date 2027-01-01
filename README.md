@@ -34,7 +34,7 @@ Ou télécharger [`index.html`](index.html) et l'ouvrir : tout tient dans ce seu
 | Sur la carte : recentrer, ranger | C, M | presser un stick, B |
 | Menu | Tab | Menu |
 
-Ouvrir la carte arrête le jeu : on y trace son itinéraire, qui se retrouve au sol, et l'on pose ses repères, visibles de la rue ; recommencer au même endroit enlève. Quand la rue cherchée n'est pas écrite sur la carte, un halo bleu, au bord, dit de quel côté la déplacer ; il s'éteint quand le nom apparaît.
+Ouvrir la carte arrête le jeu, sauf les comptes à rebours : on y trace son itinéraire, qui se retrouve au sol, et l'on pose ses repères, visibles de la rue ; recommencer au même endroit enlève. Quand la rue cherchée n'est pas écrite sur la carte, un halo bleu, au bord, dit de quel côté la déplacer ; il s'éteint quand le nom apparaît.
 
 Les commandes se changent dans les réglages. Le jeu marche aussi au doigt, sur téléphone : carte ouverte, on touche les rues l'une après l'autre pour tracer son itinéraire, on glisse pour déplacer le plan, et on le fait tourner avec deux doigts. Un court didacticiel montre tout cela à la première ouverture. Un casque aide : on entend de quel côté viennent les pas.
 

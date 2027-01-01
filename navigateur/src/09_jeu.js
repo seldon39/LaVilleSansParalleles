@@ -567,7 +567,10 @@ class Jeu{
   releve(){                                                                                // « Réessayer », dans l'envers : la poursuite reprend, les lettres livrées le restent
     this.fini=null;this.raison='';this.message=null;this.fondu=1;this.course=1;this.ess=false;if(this.o.t==='deplie'&&this.vol){this.auCentre();this.nouveauPlan();return;}this.ramene_();if(this.quai&&this.passages){const r=this.rg;this.entreQuai(this.o,1);this.rg=r;this.homme=null;return;}this.poseHomme(4);if(this.o.t==='deplie'||this.vol&&this.vol.fin)this.nouveauPlan();if(this.homme)this.homme.att=9+Math.min(9,1.5*this.mort);}      // chaque essai lui laisse un peu plus d'avance, et le facteur rouge court un peu moins vite
   // --- une image de jeu -----------------------------------------------------------------------
-  // ce qui se dit, et pour combien de temps ; c'est tout ce qui passe encore quand la carte est ouverte
+  // Carte ouverte, tout s'arrête, sauf l'heure quand on joue contre elle : la porte jaune continue de changer de place, et le chrono du défi de tourner. On lit vite, ou l'on perd sa place.
+  compte(dt){if(this.fini||this.roule||this.sors)return;if(this.i==='defi')this.duree+=dt;if(this.delai){this.delai-=dt;if(this.delai<=0){this.fini='rate';this.ev('rate');return;}}
+    if(this.o&&this.o.t==='entre'&&this.jaune){this.fJaune(dt);const b=this.jaune;b.pt=this.point(b);b.d=b.pt?this.loin(b.pt):999;this.but=b;}}
+  // ce qui se dit, et pour combien de temps
   passeDits(dt){if(this.message&&(this.message.t-=dt)<=0)this.message=null;if(!this.message&&this.file&&this.file.length)this.dis(...this.file.shift());}
   vis(E,dt){
     this.t+=dt;if(this.sombre&&this.fini)this.fondu=1;else if(this.fondu>0)this.fondu=Math.max(0,this.fondu-dt*1.1);else if(!this.sors)this.sombre=0;this.passeDits(dt);if(this.fini)return;this.duree+=dt;if(this.pliage){this.fPliage(dt,E.action);return;}if(this.sors){this.sors+=dt;this.fondu=Math.min(1,this.sors/1.3);if(this.sors>2){this.sors=0;this.suivant();}return;}if(this.roule&&!this.quai)this.roule=null;      // la sortie du métro : fondu au noir sur le bruit de l'escalator
