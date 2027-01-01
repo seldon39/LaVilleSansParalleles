@@ -165,7 +165,7 @@ class UI{
   // --- évènements du jeu ----------------------------------------------------------------------------
   evt(e,d){
     if(e==='monde'){if(this.R){Jeu.tx=this.R.tm.n;}this.neuf=1;this.C&&(this.C.fM=null);this.son.lieu(d,this.J.nom);return;}
-    if(e==='etape'&&d&&d.t==='livre'&&!this.o.carte&&this.J.i!=='libre'){this.o.carte=1;this.garde();setTimeout(()=>{this.msgC=this.J.message&&this.J.message.s;},0);this.J.dis(this.pad?U_.carteM[this.tb.carte[0]===3?this.pad:'autre'][this.o.langue]:this.u(this.tact?'carteT':'carteK2').replace('%s',this.nomT(this.tc.carte[0])),7);if(d.libre)this.J.suite([d.iti?'sansFleche':'deuxRues',7]);}
+    if(e==='etape'&&d&&d.t==='livre'&&!this.o.carte&&this.J.i!=='libre'){this.o.carte=1;this.garde();setTimeout(()=>{this.msgC=this.J.message&&this.J.message.s;},0);this.J.dis(this.pad?U_.carteM[this.tb.carte[0]===3?this.pad:'autre'][this.o.langue]:this.u(this.tact?'carteT':'carteK2').replace('%s',this.nomT(this.tc.carte[0])),7);if(d.libre&&!d.iti)this.J.suite(['deuxRues',7]);}
     if(e==='rare'){this.o.rareAv=1;if(d==='dedans'){this.garde();return;}const l=this.o.vuR||(this.o.vuR=[]);l.push(d);if(l.length>2)l.length=0;this.garde();return;}
     if(e==='message'||e==='etape')return;this.son.ev(e,d,this.J.M);
     if(e==='lettre')this.lettreDeSoi();if(e==='gagne')this.fin(true);if(e==='rate')this.fin(false);}
