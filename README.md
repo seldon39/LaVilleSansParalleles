@@ -29,8 +29,10 @@ Ou télécharger [`index.html`](index.html) et l'ouvrir : tout tient dans ce seu
 | Sur la carte : la déplacer | glisser, ou les touches pour marcher | stick gauche |
 | Sur la carte : la tourner | ← et →, ou glisser avec le clic droit | stick droit |
 | Sur la carte : tracer un itinéraire, de point en point | clic | A : le crayon est au centre |
-| Sur la carte : choisir un repère | molette, 1 à 4, ou les icônes | croix directionnelle |
+| Sur la carte : choisir un repère | molette, 1 à 5, ou les icônes | croix directionnelle |
 | Sur la carte : poser le repère | clic (clic droit : le dernier choisi) | A |
+| Sur la carte : effacer un point ou un repère | clic dessus, avec ou sans la gomme | A, dessus |
+| Sur la carte : tout effacer | appui long sur la gomme, ou sur 5 | la gomme, puis A maintenu |
 | Sur la carte : recentrer, ranger | C, M | presser un stick, B |
 | Menu | Tab | Menu |
 

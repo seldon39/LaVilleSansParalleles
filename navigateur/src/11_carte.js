@@ -18,6 +18,7 @@ const REPERES={lettre:['###########','#wwwwwwwww#','#gwwwwwwwg#','#wgwwwwwgw#','
   porte:['#########','#jjjjjjj#','#jbbjbbj#','#jbbjbbj#','#jjjjjjj#','#jjjjjoj#','#jbbjbbj#','#jbbjbbj#','#jbbjbbj#','#jjjjjjj#','#########'],
   lampe:['.....#.....','....#k#....','..##kkk##..','.#kkkkkkk#.','###########','#ff#fff#ff#','#fy#yyy#yf#','#fy#yhy#yf#','.#y#yyy#y#.','.#f#fyf#f#.','..#######..','...#kkk#...','....###....'],
   rond:['..###..','.#ccc#.','#ccccc#','#ccccc#','#ccccc#','.#ccc#.','..###..'],
+  gomme:['....#####..','...#rrrrr#.','..#rrrrr#.#','.#wrrrr#.#.','#wwwrr#.#..','#wwwww#.#..','.#www##....','..###......'],
   crayon:['##........','#k#.......','.#bb#.....','.#bbb#....','..#bbb#...','...#bbb#..','....#bbb#.','.....#bw#.','......##..']},
   REPC={'#':'#1c3f8c',w:'#f6ecd0',g:'#a08a60',r:'#c8402f',j:'#e6b93c',b:'#a8781e',o:'#4a3512',f:'#ffb43c',k:'#5d7fb8',y:'#ffd06a',h:'#fff6d8',c:'#b4d0f2'};
 function dessineRepere(g,sorte,x,y,u){const l=REPERES[sorte],w=l[0].length,x0=Math.round(x-w*u/2),y0=Math.round(y-l.length*u/2),C=sorte==='crayon'?{...REPC,k:'#1c3f8c',b:'#7ea6d8'}:REPC;l.forEach((t,j)=>[...t].forEach((q,i)=>{if(C[q]){g.fillStyle=C[q];g.fillRect(x0+i*u,y0+j*u,u,u);}}));}
@@ -38,7 +39,7 @@ class Carte{
   // La faire tourner de l'angle a (vers la droite) autour du point (x, y) de l'écran, ou de son centre. Les noms se retournent d'eux-mêmes pour rester lisibles.
   pivote(J,a,x,y){if(!this.iP||!this.rz||!a)return;const k=J.M.k,O=[0,0,1],p=x===undefined?O:this.leve_(J,x,y),d=dist(k,O,p),T=d>1e-6?mul3(vise(k,O,p),avance(k,d)):I3();this.D=norme(k,mul3(mul3(mul3(T,tourne(a)),inv3(k,T)),this.D||I3()));}
   // un repère sous le doigt ? sinon, le point touché et son carrefour
-  repereA(J,x,y){const n=this.cv.width;let b=-1,m=n*.045;J.reperes.forEach((r,i)=>{const p=J.point(r),s=p&&this.P(app3(this.iP,p)),d=s?Math.hypot(s[0]-x,s[1]-y):1e9;if(d<m){m=d;b=i;}});return b;}
+  repereA(J,x,y,f=1){const n=this.cv.width;let b=-1,m=n*.045*f;J.reperes.forEach((r,i)=>{const p=J.point(r),s=p&&this.P(app3(this.iP,p)),d=s?Math.hypot(s[0]-x,s[1]-y):1e9;if(d<m){m=d;b=i;}});return b;}
   lieuA(J,x,y){const k=J.M.k,n=this.cv.width;if(!this.iP||Math.hypot(x-n/2,y-n/2)>n/2)return null;const X=app3(inv3(k,this.iP),this.leve_(J,x,y));let c=null,m=1e9;for(const q of this.L){const d=dist(k,X,col3(q.rel,2));if(d<m){m=d;c=q;}}return c&&[X,c];}
   // le milieu de la carte, dans le repère de la ville : là où est le joueur, ou là où l'on a fait glisser le plan
   milieu(J){return this.D?mul3(J.P,inv3(J.M.k,this.D)):J.P;}
@@ -61,10 +62,10 @@ class Carte{
     const cle=P.cle(c.a);if(this.lC===cle&&this.lI===J.ici)return this.lL;this.lC=cle;this.lI=J.ici;const T=J.vus_.carte;return this.lL=P.autour(c.a,k<0?4.4:J.dmax||4.6,k<0?420:260).map(q=>{const v=T.get(q.cle);return v&&!v.loin?v:{a:q.a,cle:q.cle,n:q.n,rel:mul3(c.rel,q.rel)};});}
   // où se pose un point : au milieu de la chaussée la plus proche, ou là où l'on touche si c'est dans un square
   visePoint(J,x,y){const l=this.lieuA(J,x,y);if(!l)return null;const [X,c]=l;return [J.dansSquare(c,X)?X:J.surAxe(c,X),c];}
-  pointA(J,x,y){const n=this.cv.width;let b=-1,m=n*.04;J.trajet.forEach((r,i)=>{if(!i)return;const p=J.point(r),s=p&&this.P(app3(this.iP,p)),d=s?Math.hypot(s[0]-x,s[1]-y):1e9;if(d<m){m=d;b=i;}});return b;}
-  // ce qu'un clic en (x, y) effacerait : un repère, quel que soit l'outil, ou un point de l'itinéraire, si l'on tient le crayon ; sinon null, et le clic pose
-  cible(J,x,y,outil){const q=this.repereA(J,x,y),at=o=>{const s=this.P(app3(this.iP,J.point(o)));return Math.hypot(s[0]-x,s[1]-y);};if(outil!=='rond')return q<0?null:{t:'repere',i:q,o:J.reperes[q]};
-    let i=this.pointA(J,x,y);if(q>=0&&(i<0||at(J.reperes[q])<at(J.trajet[i])))return {t:'repere',i:q,o:J.reperes[q]};if(i<0){const v=J.trajet.length&&this.visePoint(J,x,y),w=v&&this.P(app3(this.iP,v[0]));if(w)i=this.pointA(J,w[0],w[1]);}return i<0?null:{t:'point',i,o:J.trajet[i]};}      // le point se pose au milieu de la rue, à côté du curseur : recommencer au même endroit l'enlève
+  pointA(J,x,y,f=1){const n=this.cv.width;let b=-1,m=n*.04*f;J.trajet.forEach((r,i)=>{if(!i)return;const p=J.point(r),s=p&&this.P(app3(this.iP,p)),d=s?Math.hypot(s[0]-x,s[1]-y):1e9;if(d<m){m=d;b=i;}});return b;}
+  // ce qu'un clic en (x, y) effacerait : un repère, quel que soit l'outil, ou un point de l'itinéraire, si l'on tient le crayon ou la gomme (elle vise plus large) ; sinon null, et le clic pose
+  cible(J,x,y,outil){const go=outil==='gomme',f=go?1.6:1,q=this.repereA(J,x,y,f),at=o=>{const s=this.P(app3(this.iP,J.point(o)));return Math.hypot(s[0]-x,s[1]-y);};if(outil!=='rond'&&!go)return q<0?null:{t:'repere',i:q,o:J.reperes[q]};
+    let i=this.pointA(J,x,y,f);if(q>=0&&(i<0||at(J.reperes[q])<at(J.trajet[i])))return {t:'repere',i:q,o:J.reperes[q]};if(i<0){const v=J.trajet.length&&this.visePoint(J,x,y),w=v&&this.P(app3(this.iP,v[0]));if(w)i=this.pointA(J,w[0],w[1]);}return i<0?null:{t:'point',i,o:J.trajet[i]};}      // le point se pose au milieu de la rue, à côté du curseur : recommencer au même endroit l'enlève
   // un point de l'itinéraire : un petit disque plein, des mêmes bleus que les tirets et les flèches
   rond(g,x,y,n){for(const [r,co] of [[.0125,'#0b3fb4'],[.0072,'#9ccfff']]){g.beginPath();g.arc(x,y,n*r,0,7);g.fillStyle=co;g.fill();}}
   icone(J,o,n){return o.grand&&J.i!=='libre'?Math.max(1,n/125):Math.max(1,Math.round(n/84));}      // la taille d'un point d'icône
@@ -135,7 +136,10 @@ class Carte{
     let s=demi?P([0,0,1]):[c,c],cap=0;if(this.D){const D=this.D,p=col3(D,2),q=col3(mul3(D,avance(k,.02)),2);s=P(p);const t=P(q);if(s&&t)cap=Math.atan2(t[0]-s[0],s[1]-t[1]);if(!s){const l=Math.hypot(p[0],p[1])||1;s=[c+p[0]/l*9*n,c+p[1]/l*9*n];}const l=Math.hypot(s[0]-c,s[1]-c),m=r-9*u;if(l>m)s=[c+(s[0]-c)*m/l,c+(s[1]-c)*m/l];}      // sorti du plan, il reste au bord, du côté où il est
     g.save();g.translate(Math.round(s[0]),Math.round(s[1]));g.rotate(cap);g.beginPath();g.moveTo(0,-6*u);g.lineTo(4*u,5*u);g.lineTo(0,2.5*u);g.lineTo(-4*u,5*u);g.closePath();g.fillStyle='#fff';g.strokeStyle='#101430';g.lineWidth=1.5*u;g.stroke();g.fill();g.restore();
     // ce que le prochain clic effacera : un anneau rouge, barré
-    if(cib){const s=P(app3(iP,J.point(cib.o)));if(s){const R=cib.t==='point'?n*.021:n*.036,d=R*.72;for(const [e,co] of [[n*.0095,'#2a0d10'],[n*.005,'#ff5a4a']]){g.lineWidth=e;g.strokeStyle=co;g.beginPath();g.arc(s[0],s[1],R,0,7);g.moveTo(s[0]-d,s[1]-d);g.lineTo(s[0]+d,s[1]+d);g.stroke();}}if(!o.souris)ic(()=>dessineRepere(g,'crayon',4.5*u,4.5*u,u))(Math.round(o.crayon.x*n),Math.round(o.crayon.y*n));}
+    const barre=(c,R)=>{const q=J.point(c),s=q&&P(app3(iP,q));if(s){const d=R*.72;for(const [e,co] of [[n*.0095,'#2a0d10'],[n*.005,'#ff5a4a']]){g.lineWidth=e;g.strokeStyle=co;g.beginPath();g.arc(s[0],s[1],R,0,7);g.moveTo(s[0]-d,s[1]-d);g.lineTo(s[0]+d,s[1]+d);g.stroke();}}};
+    if(o.tout){for(const t of J.trajet.slice(1))barre(t,n*.021);for(const m of J.reperes)barre(m,n*.036);}else if(cib)barre(cib.o,cib.t==='point'?n*.021:n*.036);      // la gomme tenue appuyée : tout est barré
+    if(o.crayon&&o.outil==='gomme')dessineRepere(g,'gomme',o.crayon.x*n+4*u,o.crayon.y*n-4*u,u);      // son coin est sur le curseur
+    else if(cib){if(!o.souris)ic(()=>dessineRepere(g,'crayon',4.5*u,4.5*u,u))(Math.round(o.crayon.x*n),Math.round(o.crayon.y*n));}
     else if(o.crayon&&o.outil==='rond'){const v=this.visePoint(J,o.crayon.x*n,o.crayon.y*n),s=v&&P(app3(iP,v[0]));if(s){g.globalAlpha=.6;this.rond(g,s[0],s[1],n);g.globalAlpha=1;}if(!o.souris)ic(()=>dessineRepere(g,'crayon',4.5*u,4.5*u,u))(Math.round(o.crayon.x*n),Math.round(o.crayon.y*n));}else if(o.crayon&&o.outil){g.globalAlpha=.75;dessineRepere(g,o.outil,o.crayon.x*n,o.crayon.y*n,u);g.globalAlpha=1;}
     g.restore();g.beginPath();if(demi){g.moveTo(2,n-2);g.lineTo(n-2,n-2);}else g.arc(c,c,r,0,7);g.lineWidth=Math.max(1.5,n*.012);g.strokeStyle=o.bord||'#c8d2f6';g.stroke();
     if(this.hM){const [m,V]=this.hM,N=m.length;g.strokeStyle=`rgb(${V})`;const W=i=>Math.round((m[i%N]+m[(i+1)%N])*8)/16;let i0=0;while(i0<N&&W(i0)===W(i0+N-1))i0++;for(let i=i0;i<i0+N;){let j=i+1;while(j<i0+N&&W(j)===W(i))j++;if(W(i)>.02){g.globalAlpha=W(i);g.beginPath();g.arc(c,c,r,2*Math.PI*i/N,2*Math.PI*j/N);g.stroke();}i=j;}g.globalAlpha=1;}}
