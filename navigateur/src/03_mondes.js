@@ -47,6 +47,10 @@ const MONDES={
 function mondeLibre(p,q,L=15){const P=new Pavage(p,q),k=P.k,o={p,q,style:'ville',s:4,etages:P.k>0&&L/P.a<20?[2,3]:[3,4],lune:k>0?0:.45,mus:q===Infinity?0:q};
   o.R=k?L/P.a:30;Object.assign(o,k>0?{brume:[70,54,40],portee:400,ciel:MONDES.ballon.ciel,lampe:[255,206,130],amb:[116,96,78],rampe:'sepia'}:k?{brume:[20,26,52],portee:Math.min(200,6.2*o.R),ciel:MONDES.ville.ciel,lampe:[255,182,96],amb:[44,54,98],rampe:'nuit'}:{...MONDES.plaine,p,q,R:30,s:4,mus:q});
   o.p=p;o.q=q;o.L=L;o.gare=p===4&&q===5?0:1;return o;}
+// Le plan qu'on ouvre se rapproche, dans chaque ville, juste assez pour que les noms aient la place.
+const ZOOM={caillou:1.95,plaine:1.4,matin:1.4,ville:1.1,sept:1.5,ailleurs:1.22,ballon:2.4,feuillesE:2.5,globe:1.7,enversB:1.7,trois:1.8,planete:1.6,envers:1.25,enversA:1.4,ruche:1.9};
+// Jusqu'où la carte se laisse glisser, en rues. Le nombre de rues explose avec la distance (à Quintiaville, 446 à trois rues, 11 000 à six) : on s'arrête là où chacune peut encore porter un nom à elle.
+const GLISSE={ville:3,six:2.6,sept:3.5,etoile:1.7,ailleurs:1.7,infini:2.3,jardin:2,arbre:3.5};
 class Monde{
   constructor(def,nom){
     Object.assign(this,def);this.nom=nom;const P=this.P=new Pavage(def.p,def.q);this.k=P.k;if(!P.k)this.R=(def.L||15)/P.a;this.U=1/this.R;this.a=P.a;if(def===MONDES[nom]&&def.style==='ville'&&!def.jour&&P.k<=0)this.portee=Math.min(def.portee,3.4*this.R);   // la nuit, la brume cache tout au-delà de trois rayons : inutile de le dessiner
@@ -56,6 +60,8 @@ class Monde{
     if(this.PL){const x=-this.P0[1]/this.P0[2],f=P.k<0?Math.atanh(x):P.k>0?Math.atan2(-this.P0[1],this.P0[2]):x;this.TB=Math.max(f+.9*this.U,Math.min(f+3.3*this.U,P.a-3*this.U));this.LT=Math.min(1.5*this.U,.45*s);{const D=q=>dist(P.k,[0,0,1],q),r=Math.min(D(this.coin(Math.max(s-.5*this.U,s*.8))),Math.max(D(this.PL),5.4*this.U));this.PR=polaire(P.k,Math.atan2(this.P0[0],-this.P0[1]),r);}this.RE=dist(P.k,[0,0,1],this.PR)-.42*this.U;this.IL=Math.max(.9*this.U,Math.min(1.5*this.U,.28*this.RE));}else this.TB=this.LT=this.IL=this.RE=0;   // un petit rond-point : PR, le réverbère reculé contre le mur ; RE, rayon de la chaussée ; IL, rayon de l'îlot
       // TB : distance du centre aux barrières qui ferment la place d'une bouche de métro (cinq ou six mètres devant l'escalier) ; LT : largeur du trottoir
     const k=this.k;
+    // glisse : la portée de la carte ; lit : jusqu'où, de son milieu, une rue est assez large pour qu'on y écrive un nom
+    this.glisse=(GLISSE[nom]??(k<0?1.7:6))*2*P.a;this.lit=0;if(k<=0)for(const z of new Set([1,ZOOM[nom]||1]))for(let r=0;r<6;r+=.03){const m=avance(k,r),q=v=>k<0?[v[0]/(1+v[2]),v[1]/(1+v[2])]:[v[0]*.24,v[1]*.24],a=q(col3(mul3(m,droite(k,-s)),2)),b=q(col3(mul3(m,droite(k,s)),2));if(Math.hypot(a[0]-b[0],a[1]-b[1])*.35*z<.024||Math.hypot(a[0],a[1])*z>.97)break;this.lit=Math.max(this.lit,r+.15);}
     this.murs=[];for(let e=0;e<def.p;e++){const [a,b]=this.formes(s);this.murs.push([formeDe(k,a,P.rot[e]),formeDe(k,b,P.rot[e])]);}   // formes des deux murs du coin e
     this.bords=P.rot.map(r=>formeDe(k,[0,-Ck(k,P.a),-Sk(k,P.a)],r));
     this.V0=P.rv<9?polaire(k,Math.PI/def.p,P.rv):null;                                       // le sommet de la tuile, centre du bloc : c'est lui qu'un atrium met à découvert
