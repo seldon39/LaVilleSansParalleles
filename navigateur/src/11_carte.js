@@ -19,6 +19,7 @@ const REPERES={lettre:['###########','#wwwwwwwww#','#gwwwwwwwg#','#wgwwwwwgw#','
   lampe:['.....#.....','....#k#....','..##kkk##..','.#kkkkkkk#.','###########','#ff#fff#ff#','#fy#yyy#yf#','#fy#yhy#yf#','.#y#yyy#y#.','.#f#fyf#f#.','..#######..','...#kkk#...','....###....'],
   rond:['..###..','.#ccc#.','#ccccc#','#ccccc#','#ccccc#','.#ccc#.','..###..'],
   gomme:['....#####..','...#rrrrr#.','..#rrrrr#.#','.#wrrrr#.#.','#wwwrr#.#..','#wwwww#.#..','.#www##....','..###......'],
+  main:['....#.#.#...','...#w#w#w#..','...#w#w#w##.','...#w#w#w#w#','.#.#w#w#w#w#','#w##wwwwwww#','#ww#wwwwwww#','.#wwwwwwwww#','..#wwwwwwww#','...#wwwwww#.','....#wwwww#.','....######..'],
   crayon:['##........','#k#.......','.#bb#.....','.#bbb#....','..#bbb#...','...#bbb#..','....#bbb#.','.....#bw#.','......##..']},
   REPC={'#':'#1c3f8c',w:'#f6ecd0',g:'#a08a60',r:'#c8402f',j:'#e6b93c',b:'#a8781e',o:'#4a3512',f:'#ffb43c',k:'#5d7fb8',y:'#ffd06a',h:'#fff6d8',c:'#b4d0f2'};
 function dessineRepere(g,sorte,x,y,u){const l=REPERES[sorte],w=l[0].length,x0=Math.round(x-w*u/2),y0=Math.round(y-l.length*u/2),C=sorte==='crayon'?{...REPC,k:'#1c3f8c',b:'#7ea6d8'}:REPC;l.forEach((t,j)=>[...t].forEach((q,i)=>{if(C[q]){g.fillStyle=C[q];g.fillRect(x0+i*u,y0+j*u,u,u);}}));}
