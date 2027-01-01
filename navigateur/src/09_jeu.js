@@ -467,26 +467,25 @@ class Jeu{
     const max=Math.max(50,100-12*this.sauts),l=[];for(const x of this.chem.values())if(x.n>0&&x.n<3&&x.c.cle!==b.cle&&x.c.cle!==this.cles.maison)for(let j=0;j<this.M.p;j++){const p=this.point(this.porte(x.c,j,0,'jaune')),d=p?this.loin(p):999;if(d>28&&d<max)l.push([x.c,j]);}
     if(!l.length){this.vague=2;return;}if(o)this.ev('claque',o);this.poseJaune(...l[Math.floor(this.al()*l.length)]);this.vague=ERRE;this.sauts++;this.toc=1.3;this.dis('jauneB',3);}
   // --- événements rares : à peu près un toutes les deux livraisons, jamais deux dans la même, jamais un humain, et rien ne les explique.
-  // Dans les rues : un réverbère qui s'éteint quand on passe dessous, un téléphone qui sonne quelque part, un chat assis sous une lampe.
+  // Dans les rues : un réverbère qui s'éteint quand on passe dessous, un chat assis sous une lampe. De jour ou dans le noir, rien.
   // Dans les couloirs et l'appartement : le chat seulement. Toutes les lumières clignotent, on cligne des yeux, et il n'est plus là. Dans le métro, jamais : une bizarrerie y veut dire quelque chose.
   // Ils sont posés sur le chemin du joueur ; un événement passé inaperçu ne compte pas, il recommence ailleurs. Rien tant que l'homme nous cherche ou se tient tout près.
   chemin_(){const b=this.but,cl=b&&(b.etre?b.etre.a.cle:b.cle);let x=cl===undefined||cl===null?null:this.chem.get(cl);const l=[];while(x&&x.n>0){l.unshift(x.c.cle);x=this.chem.get(x.vers.cle);}return l;}
   fRare(dt){const M=this.M,o=this.o,h=this.homme,k=M.k,C=!!this.passages,danger=!!h&&!!h.c&&(h.et!=='erre'||h.vient||h.d<14);let r=this.rare;if(C?!!this.quai||M.encre||(M.habit||'').startsWith('metro'):M.style!=='ville'||this.nom==='matin'){this.rare=null;return;}
-    const seul=M.jour||this.noir;                                                          // de jour ou dans le noir, il ne reste que le téléphone
-    if(!this.rareG){const L=['lampe','tel','chat'].filter(g=>!(this.vuR||[]).includes(g)),l=L.length?L:['lampe','tel','chat'];this.rareG=l[Math.floor(alea(this.sel||0,this.i,76)*l.length)];if(this.rareG==='chat'&&!C&&!seul&&this.rareT>0)this.rareT=.001;}   // chacun son tour ; le chat, lui, est déjà assis là quand la livraison commence
+    if(!C&&(M.jour||this.noir)){this.rare=null;return;}
+    if(!this.rareG){const L=['lampe','chat'].filter(g=>!(this.vuR||[]).includes(g)),l=L.length?L:['lampe','chat'];this.rareG=l[Math.floor(alea(this.sel||0,this.i,76)*l.length)];if(this.rareG==='chat'&&!C&&this.rareT>0)this.rareT=.001;}   // chacun son tour ; le chat, lui, est déjà assis là quand la livraison commence
     if(!r){if(!(this.rareT>0)||danger||!(C?['sortie','trouve','cherche','salon']:['livre','rentre','tour','station','entre','longe','lampes','immeuble','suis']).includes(o.t))return;if((this.rareT-=dt)>0)return;
       const N=this.rareN=(this.rareN||0)+1,al=n=>alea(this.sel||0,this.i,80+n+N*10),pref=this.rareG,
-        g=C?'chat':seul?'tel':this.rareR>24?'tel':this.rareR>12&&pref!=='tel'?(N&1?'lampe':'chat'):pref==='chat'&&this.chat?'lampe':pref,R=this.chemin_(),nu=x=>x.n>0&&!this.decor(x.c).centre&&this.vacille(x.c)===null&&!(C&&this.buts.some(b=>b.cle===x.c.cle)),loin=x=>this.duree<.3||!(this.direct&&this.direct.has(x.c.cle))||!C&&this.loin(col3(x.c.rel,2))>44;
-      let l=[...this.chem.values()].filter(x=>g==='tel'?x.n>=1&&x.n<=2:nu(x)&&(g==='lampe'?x.n<=2:x.n<=3&&loin(x)));if(g!=='tel'){const m=l.filter(x=>R.includes(x.c.cle));if(m.length)l=m;else if(R.length&&this.rareR<12)l=[];}
+        g=C?'chat':this.rareR>12?(N&1?'lampe':'chat'):pref==='chat'&&this.chat?'lampe':pref,R=this.chemin_(),nu=x=>x.n>0&&!this.decor(x.c).centre&&this.vacille(x.c)===null&&!(C&&this.buts.some(b=>b.cle===x.c.cle)),loin=x=>this.duree<.3||!(this.direct&&this.direct.has(x.c.cle))||!C&&this.loin(col3(x.c.rel,2))>44;
+      let l=[...this.chem.values()].filter(x=>nu(x)&&(g==='lampe'?x.n<=2:x.n<=3&&loin(x)));{const m=l.filter(x=>R.includes(x.c.cle));if(m.length)l=m;else if(R.length&&this.rareR<12)l=[];}
       if(!l.length){this.rareT=C?.4:1;this.rareR++;return;}
       const c=l[Math.floor(al(1)*l.length)].c,j=Math.floor(al(2)*M.p);r=this.rare={g,t:0,s:0,vu:0,...this.porte(c,j,0,'rare')};if(g==='chat'){r.P=mul3(M.P.rot[j],avance(k,(C?.35:.9)*M.U));r.p=col3(r.P,2);}return;}
     r.t+=dt;const p=this.point(r),d=p?this.loin(p):999,c=this.vus_.carte.get(r.cle),relais=()=>this.ev('relais',{d,a:p?direction(k,this.P,p):0}),vue=c&&this.direct&&this.direct.has(r.cle);
     const percu=()=>{if(!r.percu){r.percu=1;this.rareV++;this.ev('rare',C?'dedans':r.g);}},fin=()=>{this.rare=null;if(r.percu)this.rareT=0;else{this.rareT=C?.4:1.5;this.rareR++;}};
-    if(!r.off&&!vue&&!r.percu&&r.g!=='tel'&&r.t>(C?6:12)){fin();return;}                     // personne n'est passé par là : il attend ailleurs
+    if(!r.off&&!vue&&!r.percu&&r.t>(C?6:12)){fin();return;}                     // personne n'est passé par là : il attend ailleurs
     if(danger&&!r.off){if(!vue||d<3.2){fin();return;}r.t-=dt;r.vu=0;}                      // poursuivi : rien ne se produit, et le chat s'en va dès qu'on ne le regarde plus
     if(d>140||r.t>90){fin();return;}
     if(r.g==='lampe'){const e=d<11;if(e!==!!r.off&&(e||d>15)&&!(danger&&e)){r.off=e;relais();if(e)percu();else fin();}}
-    else if(r.g==='tel'){if(r.t>4||d<9&&r.n){fin();return;}if((r.s-=dt)<=0&&!danger&&(r.n||0)<2){r.s=2.5;r.n=(r.n||0)+1;this.ev('tel',{d,a:direction(k,this.P,p)});percu();}}   // deux coups, pas plus : ce n'est pas pour nous
     else if(r.off){const a=r.e||0,e=r.e=a+dt,x=t=>a<=t&&e>t;if(x(.34)||x(.66))relais();if(x(.95))this.ev('cille');if(e>=1.6)fin();}
     else{const regarde=vue&&Math.abs(direction(k,this.P,p))<.6&&this.degage(this.ici,col3(this.P,2),app3(inv3(k,this.ici.rel),p));if(regarde&&d<(C?16:36))r.vu+=dt;if(!C&&r.vu>.8)percu();if(!danger&&(d<(C?3.2:12)||C&&r.vu>1.3)&&(r.vu>.25||d<3.2)){r.off=1;percu();relais();}}   // il faut l'avoir vu ; il disparaît quand les yeux sont fermés
     if(this.rare)this.rare.m=c&&r.P&&!(r.off&&r.e>1.1)?mul3(this.rel(r)||I3(),r.P):null;}

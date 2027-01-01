@@ -21,15 +21,6 @@ function miaule(sr,al=Math.random){
     const br=al()*2-1,w=PI2*F[1]/sr;s1+=w*(br-s2-s1*.55);s2+=w*s1;const rau=1-0.02*Math.max(0,u-.72)*3.5*(.5+.5*Math.sin(ph[1]/2));        // la voix se casse un peu à la fin
     o[n]=(s*rau+s1*0.321*(.4+u))*force;}
   let m=0;for(const v of o)m=Math.max(m,Math.abs(v));const fi=Math.floor(.012*sr);for(let i=0;i<N;i++){o[i]/=m;if(i<fi)o[i]*=i/fi;if(N-i<fi*2)o[i]*=(N-i)/(fi*2);}return o;}
-// La sonnette d'un vieux téléphone : un marteau qui bat entre deux timbres de laiton, 25 allers et retours par seconde ; chaque timbre a ses partiels, non harmoniques, qui s'éteignent d'autant plus vite qu'ils sont aigus.
-function sonnette(sr){
-  const D=1.15,N=Math.ceil((D+.75)*sr),o=new Float32Array(N),V=25.26,T=[1181,1660],M=[[1,1,.42],[1.006,.6,.36],[2.71,0.69,.22],[5.15,0.54,.10],[8.2,0.37,.05]];
-  let x=7;const al=()=>(x=Math.imul(x,1103515245)+12345>>>0)/4294967296;const c=T.map(()=>M.map(()=>[0,0]));let pro=0,qui=0;let cl=0,b1=0;
-  const rot=T.map(f=>M.map(([r,,d])=>{const w=2*Math.PI*f*r/sr,e=Math.exp(-1/(d*1.36*sr));return f*r<sr*.47?[e*Math.cos(w),e*Math.sin(w)]:null;}));
-  for(let n=0;n<N;n++){const t=n/sr;if(t<D&&t>=pro){const force=(.8+.4*al())*Math.min(1,.5+t*8);M.forEach(([,a],i)=>{const z=c[qui][i],p=al()*6.283*.15;z[0]+=a*force*Math.sin(p);z[1]+=a*force*Math.cos(p);});cl=force;qui=1-qui;pro+=1/(2*V)*(.94+.12*al());}
-    let s=0;for(let g=0;g<2;g++)for(let i=0;i<M.length;i++){const r=rot[g][i];if(!r)continue;const z=c[g][i],a=z[0]*r[0]-z[1]*r[1],b=z[0]*r[1]+z[1]*r[0];z[0]=a;z[1]=b;s+=b;}
-    cl*=.9965;const br=(al()*2-1)*cl;b1+=(br-b1)*.35;o[n]=s+(br-b1)*.08;}
-  let m=0;for(const v of o)m=Math.max(m,Math.abs(v));for(let i=0;i<N;i++)o[i]*=1/m*Math.min(1,(N-i)/(.05*sr));return o;}
 // Du papier qu'on froisse : beaucoup de petits craquements secs, très inégaux, serrés en deux ou trois gestes de la main, sur un léger frottement. ouvre : plus long, et plus ample.
 function froisse(sr,ouvre){const D=ouvre?.85:.42,N=sr*D|0,o=new Float32Array(N),G=ouvre?[[.09,.06,1],[.33,.1,.75],[.6,.08,.5]]:[[.07,.05,1],[.24,.07,.55]],env=t=>G.reduce((s,[m,l,a])=>s+a*Math.exp(-Math.pow((t-m)/l,2)),0);
   for(let k=0,n=ouvre?230:110;k<n;k++){const [m,l]=G[Math.random()*G.length|0],t=m+l*(Math.random()+Math.random()+Math.random()-1.5)*1.5,i0=t*sr|0;if(i0<0||i0>=N)continue;const a=Math.pow(Math.random(),3.2)*env(t),d=sr*(.0006+.0042*Math.random()**2),f=2*Math.PI*(1500+5200*Math.random())/sr,p=Math.random()*6.28;let b=0;
@@ -124,7 +115,6 @@ class Son{
     // la porte vagabonde : trois coups frappés, puis elle claque ; portée ramenée à 14 m au plus, sinon la géométrie du lieu les rendrait inaudibles
     else if(e==='voix'){const g=this.place(M.k,M.R,d.d,d.a,1.2,6);for(let i=0;i<5;i++)this.bruit(t+i*.17+.03*Math.random(),.12,.42,[430,560,390,610,350][i],5,g);}      // un vieux monsieur marmonne, de son côté
     else if(e==='toc'){const g=this.place(M.k,M.R,Math.min(14,d.d),d.a,1.6,6);for(let i=0;i<3;i++){this.bruit(t+i*.24,.09,.6,330,3,g);this.bruit(t+i*.24,.02,.4,1500,1.2,g);}}
-    else if(e==='tel'){const x=this.sn||(this.sn=sonnette(24000)),b=this.ac.createBuffer(1,x.length,24000),n=this.ac.createBufferSource(),q=this.ac.createGain(),g=this.place(M.k,M.R,Math.min(11,d.d),d.a,1,8);b.getChannelData(0).set(x);n.buffer=b;q.gain.value=.28;n.connect(q);q.connect(g);n.start(t);}   // derrière une fenêtre, quelque part
     else if(e==='relais'){const g=this.place(M.k,M.R,Math.min(14,d.d),d.a,1,6);this.bruit(t,.02,.5,2600,3,g);this.note(98,t,.08,.05,'sine',g);}
     else if(e==='claque'){const g=this.place(M.k,M.R,Math.min(14,d.d),d.a,1.8,6);this.bruit(t,.3,.8,130,1,g);this.bruit(t,.05,.6,900,1,g);this.bruit(t+.09,.05,.3,2100,2,g);}
     else if(e==='traverse'){                                                                // à travers le papier peint : la feuille se tend, se déchire par à-coups, retombe
