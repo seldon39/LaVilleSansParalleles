@@ -39,7 +39,7 @@ Object.assign(Jeu.prototype,{
     if(x>.8)this.fondu=Math.max(this.fondu||0,(x-.8)*5);if(v.tt>=T){this.sombre=1;this.fondu=1;this.ev('silence');this.suivant();}
     // le regard est tiré vers le bas, et la nacelle tourne ; on peut encore résister un peu
     return {...Z,tourne:(E.tourne||0)*.6+.32*x*dt,leve:(E.leve||0)*.6+(-1.25-this.regard)*dt*.7*Math.min(1,v.tt/3)};},
-  entreVide(){this.vol={et:'vide',tt:0,h:90,vh:0,x:0,y:0,sacs:0,sable:0,chute:[],poses:[]};this.cibles=[];this.ballon=90;this.regard=0;this.ev('silence');this.dis('vide1',5);this.suite(['vide2',5],['planM',8]);},
+  entreVide(){this.vol={et:'vide',tt:0,h:90,vh:0,x:0,y:0,sacs:0,sable:0,chute:[],poses:[]};this.cibles=[];this.ballon=90;this.regard=0;this.ev('silence');this.dis('vide2',5);this.suite(['planM',8]);},
   // La fin, sur la sphère. L'espace au-dessus des rues est une boule dont le bord est la ville : à la hauteur πR/2 on est à son centre, et tous les points de la ville sont à la même distance.
   // Le ballon y monte tout seul une fois vide, puis perd son gaz : on a ce temps-là pour déplier le plan. Une faute, ou plus de gaz, et il retombe dans la rue.
   centreVol(){return Math.PI*.5*this.M.R;},

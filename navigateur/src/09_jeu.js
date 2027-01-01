@@ -366,7 +366,7 @@ class Jeu{
     if(g==='longe'){this.longe={b:this.M.P.cleBloc(this.home.a,0),n:0,pages:0,coins:o.coins};this.dis('longe',6);this.placePage();}
     if(g==='tends'){this.dis('vient',6);this.deFace();}
     if(g==='plie'&&!o.vide)this.dis('planM',10);
-    if(g==='tour'&&this.nom==='envers'){this.dis('roles',6);}
+    
     if(g==='dernier'){this.homme=null;this.absent=0;this.guette();this.buts=[{etre:this.attend,genre:'destin'}];this.dis('dernier',6);this.suite(['grand',6]);}
     if(g==='deplie'&&o.vol&&this.vol){if(!this.depli||this.depli.vu>0)this.nouveauPlan();const q=this.depli;q.vu=q.av=0;q.i=-1;q.t=0;this.plis=0;this.message=null;this.auCentre();this.dis('volZ4',8);}
     else if(g==='deplie'){this.message=null;this.ev('lettre');this.poseHomme(3);this.nouveauPlan();const h=this.homme;if(h){h.rouge=1;h.et='fixe';h.t=this.depli.vu;h.att=0;}}   // il est là, il vous fixe : le temps de lire la combinaison
@@ -396,7 +396,7 @@ class Jeu{
     const e=3-q.eb-q.ef;q.entree={cle:c.cle,k:this.cleBord(c,e)};this.portesQuai();if(reprise)this.P=mul3(mul3(this.M.P.rot[e],avance(this.M.k,this.M.a-1.1*this.M.U)),tourne(Math.PI)),q.vs.push(this.passant(q));else{this.roule={e,t:0};this.fRoule(0);this.ev('escal',{D:4});}this.reseau=null;this.jaune=null;
     // à l'aller, l'homme-lettre est au rendez-vous une fois et une seule, dans une section tirée au hasard ; le rendez-vous survit à une capture
     if(!this.rdv||this.rdv.o!==o)this.rdv=(this.nom==='metro'||o.inv)&&o.an.includes('lettre')?{o,k:1+Math.floor(this.al()*(o.n-1)),vu:0}:null;
-    if(o!==this.dernQ)this.message=null;this.dernQ=o;if(o.calme)this.dis('quaiC',7);if(o.mot)this.dis(o.mot,5);if(o.inv)o.mot?this.suite(['quaiI',7]):this.dis('quaiI',7);}      // tout l'envers suit la règle retournée, vers Demain comme vers Hier
+    if(o!==this.dernQ)this.message=null;this.dernQ=o;if(o.calme)this.dis('quaiC',7);if(o.mot)this.dis(o.mot,5);if(o.regle)this.suite(['quaiI',7]);}      // tout l'envers suit la règle retournée, vers Demain comme vers Hier
   bordDe(c,k){for(let e=0;e<this.M.p;e++)if(this.cleBord(c,e)===k)return e;return -1;}
   sasVers(c,e,sens){const v=this.voisin(c,e),k0=this.cleBord(c,e);return {cle:v.cle,k0,k1:this.cleBord(v,(this.bordDe(v,k0)+sens)%this.M.p)};}
   ouvre(s,c){const p=this.M.p,q=this.quai;s.eb=this.bordDe(c,s.kb);s.ef=(s.eb+(s.sec.an==='cote'?p-q.tour:q.tour))%p;s.kf=this.cleBord(c,s.ef);s.B=this.sasVers(c,s.ef,q.tour);s.B.fl={k:s.kf,av:s.sec.an!=='dir',i:(s.ef-s.eb+p)%p===1?1:0};}      // fl : la plaque « direction » à l'entrée du sas ; ce qu'elle annonce, et sur quel mur
