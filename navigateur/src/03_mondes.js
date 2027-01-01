@@ -5,7 +5,7 @@
 // ---------------------------------------------------------------------------------------------
 const FACADES=[[184,84,60],[217,163,90],[90,127,168],[111,154,112],[199,127,142],[216,205,180],[138,143,160],[138,106,168],[207,122,62],[79,143,150]];   // les dix teintes de la console, telles quelles
 const VERTS=[[92,140,70],[74,122,66],[110,150,72],[84,134,88],[66,112,74],[120,146,64],[96,130,58],[78,128,78],[104,140,86],[88,120,62]];
-// La Poste et sa lanterne sont dans la Ville, toujours {4,5}. On n'en change que par le métro : les autres lieux ont une station (gare) à la place.
+// La Poste et sa lanterne sont à la sortie 5, {4,5}. On n'en change que par le métro : les autres lieux ont une station (gare) à la place.
 const MONDES={
   plaine:{gare:1,p:4,q:4,R:30,style:'ville',s:4,etages:[3,4],brume:[26,30,42],portee:150,ciel:[[10,12,26],[44,46,66],[92,74,70]],lampe:[255,196,120],amb:[56,62,88],lune:.35,pluie:1,mus:4,rampe:'soir'},
   ville:{p:4,q:5,R:28,style:'ville',station:[3,2],s:4,etages:[3,4],brume:[45,49,97],portee:175,ciel:[[11,15,42],[35,42,94],[104,82,140]],lampe:[255,182,96],amb:[44,54,98],lune:.5,mus:5,rampe:'nuit'},
@@ -40,7 +40,7 @@ const MONDES={
   // deux arrêts de cette ligne : les douze feuilles et le jardin, à l'encre bleue eux aussi
   feuillesE:{cache:1,encre:1,gare:1,p:3,q:5,R:41,style:'ville',s:4.2,etages:[3,4],brume:[18,40,104],portee:400,ciel:[[18,40,104],[18,40,104],[18,40,104]],lampe:[226,238,255],amb:[126,146,196],lune:0,mus:5,rampe:'bleu'},
   parcE:{cache:1,encre:1,gare:1,p:5,q:3,R:30,style:'jardin',s:2.6,etages:[3,4],teintes:VERTS,brume:[18,40,104],portee:400,ciel:[[18,40,104],[18,40,104],[18,40,104]],lampe:[226,238,255],amb:[126,146,196],lune:0,mus:3,rampe:'bleu'},
-  // l'épilogue : Quadria, un matin sec ; la même ville plane que la première nuit, mais avec sa Poste
+  // l'épilogue : la ville plane, un matin sec ; la même ville plane que la première nuit
   matin:{cache:1,p:4,q:4,R:30,style:'ville',s:4,etages:[3,4],jour:1,clair:1.12,brume:[196,208,216],portee:190,ciel:[[84,136,204],[150,190,226],[236,232,214]],lampe:[255,240,210],amb:[136,142,156],lune:.62,sol:[1,.9,.68],mus:4,rampe:'midi'},
 };
 // un pavage quelconque, pour l'exploration libre
@@ -48,8 +48,9 @@ function mondeLibre(p,q,L=15){const P=new Pavage(p,q),k=P.k,o={p,q,style:'ville'
   o.R=k?L/P.a:30;Object.assign(o,k>0?{brume:[70,54,40],portee:400,ciel:MONDES.ballon.ciel,lampe:[255,206,130],amb:[116,96,78],rampe:'sepia'}:k?{brume:[20,26,52],portee:Math.min(200,6.2*o.R),ciel:MONDES.ville.ciel,lampe:[255,182,96],amb:[44,54,98],rampe:'nuit'}:{...MONDES.plaine,p,q,R:30,s:4,mus:q});
   o.p=p;o.q=q;o.L=L;o.gare=p===4&&q===5?0:1;return o;}
 // Le plan qu'on ouvre se rapproche, dans chaque ville, juste assez pour que les noms aient la place.
-const ZOOM={caillou:1.95,plaine:1.4,matin:1.4,ville:1.1,sept:1.5,ailleurs:1.22,ballon:2.4,feuillesE:2.5,globe:1.7,enversB:1.7,trois:1.8,planete:1.6,envers:1.25,enversA:1.4,ruche:1.9};
-// Jusqu'où la carte se laisse glisser, en rues. Le nombre de rues explose avec la distance (à Quintiaville, 446 à trois rues, 11 000 à six) : on s'arrête là où chacune peut encore porter un nom à elle.
+MONDES.veille={...MONDES.plaine,gare:0,station:[0,1,2],cache:1};                                              // la première nuit : la ville plane, avec sa Poste, avant que le métro ne la change
+const ZOOM={veille:1.4,caillou:1.95,plaine:1.4,matin:1.4,ville:1.1,sept:1.5,ailleurs:1.22,ballon:2.4,feuillesE:2.5,globe:1.7,enversB:1.7,trois:1.8,planete:1.6,envers:1.25,enversA:1.4,ruche:1.9};
+// Jusqu'où la carte se laisse glisser, en rues. Le nombre de rues explose avec la distance (à la sortie 5, 446 à trois rues, 11 000 à six) : on s'arrête là où chacune peut encore porter un nom à elle.
 const GLISSE={ville:3,six:2.6,sept:3.5,etoile:1.7,ailleurs:1.7,infini:2.3,jardin:2,arbre:3.5};
 class Monde{
   constructor(def,nom){

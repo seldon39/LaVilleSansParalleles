@@ -107,7 +107,7 @@ class Jeu{
   nomRue(a,e){const {v,s}=this.nomme(a,e);return this.langue?v[1].replace('%s',SAV_EN[s]||s):v[0]+s;}
   // les trois rues de l'envers, telles qu'on les lira une fois le plan plié : pour la carte que l'on plie
   nomsPli(){const N=new Jeu(()=>{});N.graine=this.graine;N.langue=this.langue;N.nom='envers';N.M=new Monde(MONDES.envers,'envers');const P=N.M.P,a=P.origine();return [[a,1],[a,0],[P.va(a,0),1]].map(([a,e])=>N.plaqueRue(a,e));}
-  // le verso : les rues de Quadriaville autour de la Poste, avec leurs vrais noms
+  // le verso : les rues de la ville plane autour de la Poste, avec leurs vrais noms
   nomsVerso(){const N=new Jeu(()=>{});N.graine=this.graine;N.langue=this.langue;N.nom='matin';N.M=new Monde(MONDES.matin,'matin');const P=N.M.P,a=P.origine(),n=(a,e)=>N.plaqueRue(a,e),g=P.va(a,3);return {v0:n(a,0),h0:n(a,1),vg:n(g,1),vd:n(P.va(a,1),1),vgg:n(P.va(g,2),1),hh:n(P.va(a,0),1),hb:n(P.va(a,2),1)};}
   // les pâtés des deux côtés du plan, avec la teinte qu'ils ont dans la ville (un pâté est un seul bâtiment) ; un square est vert, comme sur la carte.
   // Au verso, la clé est la place du centre du pâté autour de la Poste, à droite et en haut, en demi-rues ; au recto, le sommet du cube.
@@ -325,9 +325,10 @@ class Jeu{
   // la ville d'une tournée ou d'un défi : le tri d'origine, sur les mots d'origine, pour que les liens déjà envoyés mènent aux mêmes villes
   graineJuste(){const M=this.M,V=(VOIES_LIEU[this.nom]||VOIES).slice(0,VOIES_LIEU[this.nom]?{etoile:2}[this.nom]||3:5);for(let t=0;t<200;t++,this.graine++){const N=new Map();let ok=true;for(const c of this.vus_){if(c.n>1||N.size>24)break;for(let e=0;e<M.p&&ok;e++){const k=this.cleR(c.a,e),h=hache(k,this.graine,8),s=V[(h>>>10)%V.length][0]+h%48;if(N.has(s)&&N.get(s)!==k)ok=false;N.set(s,k);}if(!ok)break;}if(ok)break;}this.decors.clear();this.nomsS.clear();}
   decorDe(){const n=this.nom+'|'+this.M.p+'|'+this.M.q+'|'+this.M.R;const c=Jeu.cacheD||(Jeu.cacheD=new Map());if(!c.has(n)){if(c.size>5)c.clear();c.set(n,new Decor(this.M,Jeu.tx,Jeu.ts));}return c.get(n);}
-  tournee(){const c=this.cp=(this.cp||0)+1,m=['ville','six','ruche','sept','ballon','etoile','planete','ville','infini','globe','caillou','ailleurs'][(c-1)%12],n=Math.min(m==='caillou'?3:6,2+(c>>1));return {m,n,t:[`${T.tournee[0]} ${c}`,`${T.tournee[1]} ${c}`],c:(m==='ville'?T.tourneeC:T.tourneeM).map((s,i)=>s.replace('%n',n).replace('%v',T.mondes[m][i])),f:T.tourneeF,h:c>1&&MONDES[m].p*0===0&&new Pavage(MONDES[m].p,MONDES[m].q).k<=0?{d:3}:null,o:[{t:'livre',n,d:[1,m==='caillou'?1:m==='sept'?2:3],fleche:c<4?1:0},{t:'rentre',fleche:1}]};}
+  sortie(m){const q=MONDES[m].q;return q===Infinity?'∞':q;}                                   // le numéro de la sortie : les côtés d'un pâté
+  tournee(){const c=this.cp=(this.cp||0)+1,m=['ville','six','ruche','sept','ballon','etoile','planete','ville','infini','globe','caillou','ailleurs'][(c-1)%12],n=Math.min(m==='caillou'?3:6,2+(c>>1));return {m,n,t:[`${T.tournee[0]} ${c}`,`${T.tournee[1]} ${c}`],c:(m==='ville'?T.tourneeC:T.tourneeM).map((s,i)=>s.replace('%n',n).replace('%v',this.sortie(m))),f:T.tourneeF,h:c>1&&MONDES[m].p*0===0&&new Pavage(MONDES[m].p,MONDES[m].q).k<=0?{d:3}:null,o:[{t:'livre',n,d:[1,m==='caillou'?1:m==='sept'?2:3],fleche:c<4?1:0},{t:'rentre',fleche:1}]};}
   // Le défi : un nombre donne la ville, les adresses et les façades ; tous ceux qui ont le même nombre ont la même tournée.
-  leDefi(g){const L=['ville','plaine','six','ville','ballon','etoile','ruche','ville','globe','ailleurs'],m=L[hache(g,1)%L.length],n=3+hache(g,2)%2,k=new Pavage(MONDES[m].p,MONDES[m].q).k;return {m,n,t:T.defiT,c:T.defiC.map((s,i)=>s.replace('%n',n).replace('%v',T.mondes[m][i])),f:T.defiF,h:k<=0?{d:3}:null,o:[{t:'livre',n,d:[1,m==='ville'||m==='plaine'||m==='six'?3:2],fleche:1},{t:'rentre',fleche:1}]};}
+  leDefi(g){const L=['ville','plaine','six','ville','ballon','etoile','ruche','ville','globe','ailleurs'],m=L[hache(g,1)%L.length],n=3+hache(g,2)%2,k=new Pavage(MONDES[m].p,MONDES[m].q).k;return {m,n,t:T.defiT,c:T.defiC.map((s,i)=>s.replace('%n',n).replace('%v',this.sortie(m))),f:T.defiF,h:k<=0?{d:3}:null,o:[{t:'livre',n,d:[1,m==='ville'||m==='plaine'||m==='six'?3:2],fleche:1},{t:'rentre',fleche:1}]};}
   sauvePos(){return {anc:this.anc,H:this.H,P:this.P,cielA:this.cielA};}
   ramene_(){const d=this.debut;this.anc=d.anc;this.H=d.H;this.P=d.P;this.cielA=d.cielA;this.vit=this.lat=0;this.regard=0;this.rayon();}
   suivant(){
@@ -338,7 +339,7 @@ class Jeu{
     const h=o.h||(this.etape===0||o.m?this.N.h:null);if(h){this.poseHomme(h.d);if(this.homme){this.homme.att=h.vient?6:o.t==='trouve'?14:4;this.homme.vient=h.vient;}}else if(o.m){this.homme=null;this.absent=0;}
     if(o.m&&o.m!==M0)this.rare=null;if(this.passages&&!this.quai&&o.m&&o.m!==M0&&typeof this.i==='number')this.rareT=this.i===8||this.rareV||!this.rareO?0:2+5*alea(this.sel||0,this.i,77);   // dedans : seulement s'il ne s'est rien passé dehors ; pas dans la livraison du chat noir, où il a déjà son rôle
     const g=o.t;this.fleche=o.fleche;this.delai=o.temps||0;
-    if(g==='tour'){this.tour={b:this.M.P.cleBloc(this.home.a,0),n:0,q:this.M.q,faux:false,zone:true};this.dis('t0',6);}
+    if(g==='tour'){this.tour={b:this.M.P.cleBloc(this.home.a,0),n:0,q:this.M.q,faux:false,zone:true};}
     if(g==='livre'){for(const b of this.tireBalcons(o.n,o.d))this.buts.push(b);if(this.nom==='sept')this.dis('zigzag',7);if(this.nom==='ballon')this.dis('sphere',6);}
     if(g==='vol')this.prepareVol(o);if(o.vide)this.entreVide();
     if(o.passeur)this.posePasseur();
@@ -353,7 +354,7 @@ class Jeu{
     if(g==='cherche'){const c=this.fonds(1,1)[0];this.guide=this.etre(c,'facteur');this.guide.attend=1;this.situe(this.guide);this.buts.push({etre:this.guide,genre:'facteur'});this.dis('cherche',6);}
     if(g==='sortie'){const v=this.verte;this.buts.push(v);if(this.nom==='appart'){this.dis('service',7);if(this.route2)this.suite([this.T('serviceM').replace('%s',this.enfilade(this.route2)),8]);}else if(!this.indice){if(!o.ramene)this.dis(this.N.o.length===2?'seul':'sortie',5);}
       else{const q=this.T(o.ramene?'indiceR':'indiceM').replace('%s',this.indiceDit());if(this.N.o.length===2){this.dis('seul',5);this.suite([q,8]);}else if(o.ramene){this.parole=q;this.suite([q,8]);}else this.dis(q,8);}}
-    if(g==='station'){if(o.arret){const S=new Set([this.cles.maison]),dj=this.M.square()?[...this.chem.values()].filter(x=>x.n>0&&x.n<=o.d[1]+1&&[...Array(this.M.p).keys()].some(i=>this.vide(x.c,i)&&!this.sqB.has(this.M.P.cleBloc(x.c.a,i)))).sort((a,b)=>b.n-a.n)[0]:null,c=dj?dj.c:this.tire(1,o.d,1,S)[0]||this.tire(1,[1,9],1,S)[0];this.gare=this.metro(c.a,c.cle,this.Hde(c));this.cles.gare=c.cle;this.decors.clear();}this.buts.push({...this.gare});this.dis(o.mot||'station',o.mot?8:6);}
+    if(g==='station'){if(o.arret){const S=new Set([this.cles.maison]),dj=this.M.square()?[...this.chem.values()].filter(x=>x.n>0&&x.n<=o.d[1]+1&&[...Array(this.M.p).keys()].some(i=>this.vide(x.c,i)&&!this.sqB.has(this.M.P.cleBloc(x.c.a,i)))).sort((a,b)=>b.n-a.n)[0]:null,c=dj?dj.c:this.tire(1,o.d,1,S)[0]||this.tire(1,[1,9],1,S)[0];this.gare=this.metro(c.a,c.cle,this.Hde(c));this.cles.gare=c.cle;this.decors.clear();}this.buts.push({...this.gare});if(!o.carte)this.dis(o.mot||'station',o.mot?8:6);}
     if(g==='immeuble'){const N=new Set();for(const c of this.vus_)if(c.n<=1)for(let e=0;e<this.M.p;e++)N.add(this.nomRue(c.a,e));let b=null;for(let i=0;i<40;i++){b=this.porte(this.tire(1,o.d)[0],Math.floor(this.al()*this.M.p),0,'immeuble');const x=this.nomRue(b.a,b.j),y=this.angle(b);if(x!==y&&(N.has(x)||N.has(y)))break;}this.buts.push({...b});      // une adresse dont une rue au moins est sur le plan dès le départ, et deux noms différents
      this.dis('jour',7);}
     if(g==='salon'){                                                                              // la table, à deux pièces au moins de l'entrée et à trois au moins de l'escalier de service ; à défaut, le plus loin possible de lui
@@ -626,11 +627,11 @@ class Jeu{
     const M=this.M,c=this.vus_.carte.get(this.cles.maison);if(!c)return false;const F=M.gare&&this.metros[0].F,m=F?mul3(this.rel(this.metros[0]),F):M.gare?c.rel:mul3(mul3(c.rel,M.P.rot[M.P.calage(this.home.a,c.a)]),this.devant(0,0,1.5)),p=col3(m,2),d=this.loin(p);
     return d<(M.gare?4:3)||d<(F?27:20)&&Math.abs(direction(M.k,this.P,p))<.5&&this.ligneDroite({c,m});}
   fTour(p){const T_=this.tour,M=this.M,P=M.P,c=this.ici.a;let dans=-1;for(let j=0;j<M.p;j++)if(P.cleBloc(c,j)===T_.b)dans=j;
-    if(dans<0){if(!T_.faux){T_.faux=true;this.dis('faux',4);}return;}
+    if(dans<0){if(!T_.faux){T_.faux=true;this.dis(this.M.k<0?'faux':'fauxE',4);}return;}
     if(T_.faux){T_.faux=false;this.message=null;}
     if(T_.c!==this.ici.cle){T_.c=this.ici.cle;if(!T_.vus)T_.vus=[this.ici.cle];const i=T_.vus.indexOf(this.ici.cle);if(i<0)T_.vus.push(this.ici.cle);
-      const n=T_.vus.length-1,q=M.q,nom=T.nb[this.langue][n];
-      if(i<0){this.ev('coin',n);if(this.nom==='envers'&&n===2)this.dis('coinn',4,nom);else if(n===1)this.dis('coin1',4);else if(this.nom==='ville'&&n===4)this.dis('manque',6);else if(this.nom==='six'&&n===5)this.dis('plusE',5);else if(n===(this.nom==='ville'||this.nom==='six'?3:q-1))this.dis('presque',5,nom);else this.dis('coinn',4,nom);}
+      const n=T_.vus.length-1,q=M.q;
+      if(i<0){this.ev('coin',n);if(this.nom==='ville'&&n===4)this.dis('manque',6);}      // on compte les coins, sans rien dicter ; le quatrième surprend
       if(i===0&&T_.vus.length>=q)T_.boucle=1;}
     if(T_.boucle&&!T_.fait&&this.lanterneEnVue()){{const q=M.q;this.ev('coin',q);this.dis(this.nom==='envers'?'troisE':M.gare?'revenuM':'revenu',4);T_.fait=1;if(this.N.o.length===1){this.buts=[this.poste()];this.o={t:'rentre',fleche:1};this.fleche=1;}else this.suivant();}}}
   // le numéro de chaque coin du pâté sans fin, compté depuis le départ en tournant toujours à droite

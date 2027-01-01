@@ -11,7 +11,7 @@ class Pli{
       let x={i,d,j,e,rue:n[1]?0:n[0]?1:2};const D=[d[0]*S[i][0],d[1]*S[i][1]];if(D[0]+D[1]<0)x={i:j,d:e,j:i,e:d,rue:x.rue};E.push(x);}});}));this.bords=E;this.sens=S;}
   // la lettre à l'abscisse s du nom (de -1, au milieu du premier carré, à 1, au milieu du second) : sa face, sa place, l'avant et le haut
   lettre(b,s){const S=this.sens,un=s<0,i=un?b.i:b.j,c=un?b.d:b.e,k=un?1+s:1-s,a=un?c:[-c[0],-c[1]],D=[a[0]*S[i][0],a[1]*S[i][1]];return {i,p:[c[0]*k,c[1]*k],a,h:[-D[1]*S[i][0],D[0]*S[i][1]]};}
-  // Le verso, qu'on ne voit qu'en dépliant dans l'ordre : les six carrefours de Quadriaville autour de la Poste. Les noms, de gauche à droite et de bas en haut quand on regarde ce côté-là ; places comptées sur la feuille à plat, côté recto.
+  // Le verso, qu'on ne voit qu'en dépliant dans l'ordre : les six carrefours de la ville plane autour de la Poste. Les noms, de gauche à droite et de bas en haut quand on regarde ce côté-là ; places comptées sur la feuille à plat, côté recto.
   nomsVerso(){const n=this.dos,l=(s,x,y,h,m)=>({s,x,y,h,m});return !n?[]:[l(n.h0,1,0,1,1.5),l(n.h0,-1,0,1,1.5),l(n.h0,3,0,1,1.5),l(n.v0,0,1,0,1.5),l(n.v0,0,-1,0,1.5),l(n.vg,2,.6,0,.72),l(n.vd,-2,.6,0,.72),l(n.vgg,4,.6,0,.72),l(n.hh,.6,2,1,.72),l(n.hh,-.6,2,1,.72),l(n.hb,.6,-2,1,.72),l(n.hb,-.6,-2,1,.72)];}
   // vs : null quand on plie ; en dépliant, les secondes depuis que la feuille est à plat (elle se retourne, puis on plonge vers la Poste)
   dessine(t,larg,haut,vs=null){

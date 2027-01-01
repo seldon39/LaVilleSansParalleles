@@ -42,20 +42,20 @@ Les commandes se changent dans les réglages. Le jeu marche aussi au doigt, sur 
 
 | | |
 |---|---|
-| ![Quintiaville](images/quintia.png) | ![Triaville](images/triaville.png) |
+| ![Sortie 5](images/sortie5.png) | ![Sortie 3](images/sortie3.png) |
 
 ### La géométrie
 Un même moteur dessine les trois géométries de courbure constante : plane, hyperbolique, sphérique.
 
-| Ville | Pavage | |
+| Sortie | Pavage | |
 |---|---|---|
-| Quadriaville | {4,4}, plan | 4 coins par pâté de maisons |
-| Quintiaville | {4,5}, hyperbolique | 5 coins par pâté, la ville de la Poste |
-| Triaville | {8,3}, hyperbolique | 3 coins par pâté, 8 rues par carrefour |
-| Sextiaville | {4,6}, hyperbolique | 6 coins par pâté |
-| Septiaville | {3,7}, hyperbolique | 7 coins par pâté, 3 rues par carrefour |
+| Sortie 4 | {4,4}, plan | 4 coins par pâté de maisons |
+| Sortie 5 | {4,5}, hyperbolique | 5 coins par pâté, là où est la Poste |
+| Sortie 3 | {8,3}, hyperbolique | 3 coins par pâté, 8 rues par carrefour |
+| Sortie 6 | {4,6}, hyperbolique | 6 coins par pâté |
+| Sortie 7 | {3,7}, hyperbolique | 7 coins par pâté, 3 rues par carrefour |
 
-Le nom d'une ville dit le nombre de côtés de ses pâtés de maisons. Quand deux villes ont le même, un surnom les distingue : Triaville-le-Globe, Quintiaville-le-Ballon, Sextiaville-la-Ruche…
+Il n'y a qu'une ville, « la Ville » : c'est le métro qui la fait changer de géométrie. Le numéro d'une sortie est le nombre de côtés des pâtés de maisons qu'on y trouve. C'est aussi le nombre de couloirs à franchir pour y arriver. Quand deux sorties ont le même numéro, le mode exploration les distingue par un surnom : sortie 3, le Globe ; sortie 5, le Ballon ; sortie 6, la Ruche…
 
 Ici, {p,q} veut dire p rues par carrefour et q coins par pâté. Le mode « Explorer la géométrie » propose une vingtaine de lieux, des leçons avec formules, des instruments de mesure et des exercices.
 
