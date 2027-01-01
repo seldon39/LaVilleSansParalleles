@@ -26,13 +26,14 @@ Ou télécharger [`index.html`](index.html) et l'ouvrir : tout tient dans ce seu
 | Courir | Maj | clic du stick gauche |
 | Agir | E ou Espace | A ou X |
 | Carte | M ou B | Y |
-| Sur la carte : crayon, puis tracer un itinéraire de point en point, ou poser un repère | clic, viser, clic | A, stick droit, A |
-| Sur la carte : la déplacer sans crayon | G, puis la souris | clic du stick droit, puis stick droit |
-| Sur la carte : changer de repère | molette ou 1 à 5 | LB |
-| Sur la carte : revenir à soi | clic droit | B |
+| Sur la carte : tracer un itinéraire, de point en point | clic | stick gauche pour viser, A |
+| Sur la carte : poser un repère | clic droit | X |
+| Sur la carte : changer de repère | molette, 1 à 5, ou l'icône | LB, RB |
+| Sur la carte : la déplacer | glisser, ou les touches pour marcher | stick droit |
+| Sur la carte : recentrer, ranger | C, M | presser un stick, B |
 | Menu | Tab | Menu |
 
-Quand la rue cherchée n'est pas écrite sur la carte, un halo bleu, au bord, dit de quel côté elle se trouve.
+Ouvrir la carte arrête le jeu : on y trace son itinéraire, qui se retrouve au sol, et l'on pose ses repères, visibles de la rue ; recommencer au même endroit enlève. Quand la rue cherchée n'est pas écrite sur la carte, un halo bleu, au bord, dit de quel côté la déplacer ; il s'éteint quand le nom apparaît.
 
 Les commandes se changent dans les réglages. Le jeu marche aussi au doigt, sur téléphone : carte ouverte, on touche les rues l'une après l'autre pour tracer son itinéraire, on glisse pour déplacer le plan. Un casque aide : on entend de quel côté viennent les pas.
 

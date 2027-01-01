@@ -1,7 +1,8 @@
-// Le bord bleu dans la vraie page, livraison 4 (passage Euclide, qui n'est pas écrit sur le plan au départ) : il glisse sans saut quand on tourne, qu'on marche et qu'on déplace la carte ; il s'efface dès que la rue est écrite ; il est expliqué une seule fois.
-[0,1].map(L=>({n:'halo '+L,w:1000,h:640,ls:{langue:L,v:8,nuit:15,carte:1,crayon:3},f:async(p,ph,a)=>{let ko=0;const ok=(b,m)=>{if(!b){ko++;console.log('ECHEC',m);}};
-  await p.evaluate(()=>{const u=jeu;u.prepare(3);u.a_commence();const J=u.J;J.roule=null;J.absent=1e9;});await a(500);
-  await p.evaluate(()=>{const J=jeu.J;J.buts=J.buts.filter(b=>/Euclid/.test(J.adresse(b)));J.message=null;J.file=null;jeu.grande(1);});await a(1200);
+// Le bord bleu dans la vraie page, dans une tournée où la rue cherchée n'est pas écrite sur le plan au départ : il glisse sans saut quand on tourne, qu'on marche et qu'on déplace la carte ; il s'efface dès que la rue est écrite ; il est expliqué une seule fois.
+[0,1].map(L=>({n:'halo '+L,w:1000,h:640,ls:{langue:L,v:8,nuit:15,carte:1,crayon:4},f:async(p,ph,a)=>{let ko=0;const ok=(b,m)=>{if(!b){ko++;console.log('ECHEC',m);}};
+  await p.evaluate(()=>{const u=jeu,J=u.J;const k_=b=>{const k=J.M.k,C=new Carte(document.createElement('canvas')),f=()=>{C.dessine(J,'poincare',600,{grand:true});return C.rueEcrite(J);};J.buts=[b];J.but=b;if(f()||C.zone(J)===null)return false;const q=J.point(b),v=vise(k,[0,0,1],q);C.D=inv3(k,mul3(mul3(inv3(k,J.P),v),avance(k,dist(k,[0,0,1],q))));return f();};
+    let ok=0;for(let i=0;i<60&&!ok;i++){J.cp=i;u.prepare('fin');u.a_commence();J.roule=null;J.absent=1e9;if(!(J.M.k<0)||J.M.p!==4)continue;J.vis({avant:0,cote:0,tourne:0,court:0,action:0,leve:0},1/60);if(u.neuf)u.charge();for(const b of J.buts.slice())if(k_(b)){ok=1;break;}}if(!ok)console.log('ECHEC aucune rue ne convient');});await a(500);
+  await p.evaluate(()=>{const J=jeu.J;J.message=null;J.file=null;jeu.grande(1);});await a(1200);
   const m=await p.evaluate(()=>[jeu.J.message&&jeu.J.message.s,jeu.o.halo,jeu.C.H_.a,document.getElementById('butT').textContent]);ok(m[0]&&/Bord bleu|Blue edge/.test(m[0])&&m[1]===1,'expliqué '+m);ok(m[2]===1,'visible');console.log(m[3],'|',m[0]);await p.screenshot({path:`/tmp/halo_${L}.png`});
   await p.evaluate(()=>{jeu.grande(0);jeu.J.message=null;jeu.grande(1);});await a(900);ok(!await p.evaluate(()=>jeu.J.message&&/Bord bleu|Blue edge/.test(jeu.J.message.s)),'une seule fois');
   // image par image, 20 par seconde : le bleu lu sur les pixels du bord (intensité et milieu)

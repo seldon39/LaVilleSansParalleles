@@ -1,0 +1,17 @@
+// Ouvrir la carte arrête tout : ni le joueur, ni l'homme, ni les délais, ni le ballon n'avancent ; les touches pour marcher déplacent le plan, mais seulement une fois relâchées puis pressées de nouveau, et tout repart quand on la range. La musique et la rue s'éloignent, le papier qu'on déplie s'entend.
+(process.env.T?[+process.env.T]:[0,1]).map(t=>({n:'fige '+t,w:t?390:1100,h:t?800:640,tact:t,m:t,d:t?2:1,ls:{langue:0,v:9,nuit:16,carte:1,crayon:4,halo:1},f:async(p,ph,a)=>{let ko=0;const ok=(b,...m)=>{if(!b){ko++;console.log('ECHEC',...m);}};
+  const etat=()=>p.evaluate(()=>{const J=jeu.J,h=J.homme;return JSON.stringify([J.anc,J.P,J.H,J.t,J.duree,J.vague,J.delai,h&&h.m,J.vol&&[J.vol.h,J.vol.tt],J.course]);}),
+   touche=(c,b)=>p.evaluate(([c,b])=>dispatchEvent(new KeyboardEvent(b?'keydown':'keyup',{code:c,key:'z',bubbles:true})),[c,b]);
+  for(const [n,quoi,ec] of [[3,'ville'],[4,'poursuite'],[6,'porte jaune'],[11,'ballon'],[12,'envers',3]]){
+    await p.evaluate(([n,t,quoi,ec])=>{const u=jeu;u.grande(0);u.prepare(n);u.a_commence();if(t){u.tact=true;document.body.classList.add('tactile');}const J=u.J;while(J.etape<ec)J.suivant();if(u.neuf)u.charge();J.roule=null;J.fondu=0;if(quoi==='ballon'){J.vol.et='air';J.vol.h=18;}},[n,t,quoi,ec||0]);await a(500);
+    const a0=await etat();await touche('KeyW',1);await a(300);const a1=await etat();ok(a0!==a1,quoi,'le jeu avance, carte fermée');
+    await p.evaluate(()=>jeu.grande(1));await a(350);ok(await p.evaluate(()=>!jeu.C.D),quoi,'la touche encore tenue ne déplace rien');await touche('KeyW',0);await a(60);await touche('KeyW',1);await a(100);const b0=await etat(),D0=await p.evaluate(()=>JSON.stringify(jeu.C.D));await a(700);const b1=await etat(),x=await p.evaluate(()=>({D:JSON.stringify(jeu.C.D),c:!!jeu.crayon,gr:jeu.gr,inv:!document.getElementById('invite').hidden||!document.getElementById('agir').hidden,op:getComputedStyle(document.getElementById('vue')).opacity}));
+    ok(b0===b1,quoi,'tout est arrêté');ok(x.gr,quoi,'carte ouverte');ok(x.D!==D0&&x.D!=='null',quoi,'les touches déplacent le plan');ok(!x.inv,quoi,'aucune action proposée');ok(+x.op<.6,quoi,'la ville s\'éteint à demi');
+    await touche('KeyW',0);const m=await p.evaluate(()=>{const J=jeu.J;J.file=null;J.dis('t0',.3);return J.t;});await a(700);ok(await p.evaluate(()=>!jeu.J.message),quoi,'les messages passent');
+    await p.evaluate(()=>jeu.recentre());ok(await p.evaluate(()=>jeu.gr&&!jeu.C.D),quoi,'recentrée');await p.keyboard.press('Escape');await a(60);ok(await p.evaluate(()=>!jeu.gr&&jeu.etat==='jeu'),quoi,'Échap range la carte, sans ouvrir le menu');
+    await a(300);ok(await etat()!==b1,quoi,'tout repart');}
+  // le son
+  const s=await p.evaluate(async()=>{const S=jeu.son;jeu.grande(0);S.allume();const at=ms=>new Promise(r=>setTimeout(r,ms)),o={};if(!S.ac)return null;try{await S.ac.resume();}catch(e){}const v=()=>[S.sourd.gain.value,S.voile.frequency.value,S.net.gain.value].map(x=>+x.toFixed(2));await at(400);o.av=v();jeu.grande(1);await at(900);o.ou=v();jeu.grande(0);await at(1600);o.ap=v();o.et=S.ac.state;
+    const x=froisse(44100,1),y=froisse(44100,0),f=x=>{let m=0,e=0;for(const q of x){m=Math.max(m,Math.abs(q));e+=q*q;}return [x.length/44100,m,Math.sqrt(e/x.length)].map(q=>+q.toFixed(3));};o.f=[f(x),f(y)];return o;});
+  console.log('son',JSON.stringify(s));if(s&&s.et==='running'){ok(s.ou[0]<.35&&s.ou[1]<1200,'étouffé',s.ou);ok(s.ap[0]>.9&&s.ap[1]>15000,'revenu',s.ap);ok(s.ou[2]===s.av[2],'le papier reste net');}
+  console.log('fige',ko?ko+' ÉCHECS':'OK');}}))

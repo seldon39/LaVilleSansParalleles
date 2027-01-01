@@ -30,6 +30,12 @@ function sonnette(sr){
     let s=0;for(let g=0;g<2;g++)for(let i=0;i<M.length;i++){const r=rot[g][i];if(!r)continue;const z=c[g][i],a=z[0]*r[0]-z[1]*r[1],b=z[0]*r[1]+z[1]*r[0];z[0]=a;z[1]=b;s+=b;}
     cl*=.9965;const br=(al()*2-1)*cl;b1+=(br-b1)*.35;o[n]=s+(br-b1)*.08;}
   let m=0;for(const v of o)m=Math.max(m,Math.abs(v));for(let i=0;i<N;i++)o[i]*=1/m*Math.min(1,(N-i)/(.05*sr));return o;}
+// Du papier qu'on froisse : beaucoup de petits craquements secs, très inégaux, serrés en deux ou trois gestes de la main, sur un léger frottement. ouvre : plus long, et plus ample.
+function froisse(sr,ouvre){const D=ouvre?.85:.42,N=sr*D|0,o=new Float32Array(N),G=ouvre?[[.09,.06,1],[.33,.1,.75],[.6,.08,.5]]:[[.07,.05,1],[.24,.07,.55]],env=t=>G.reduce((s,[m,l,a])=>s+a*Math.exp(-Math.pow((t-m)/l,2)),0);
+  for(let k=0,n=ouvre?230:110;k<n;k++){const [m,l]=G[Math.random()*G.length|0],t=m+l*(Math.random()+Math.random()+Math.random()-1.5)*1.5,i0=t*sr|0;if(i0<0||i0>=N)continue;const a=Math.pow(Math.random(),3.2)*env(t),d=sr*(.0006+.0042*Math.random()**2),f=2*Math.PI*(1500+5200*Math.random())/sr,p=Math.random()*6.28;let b=0;
+    for(let i=0;i<d*6&&i0+i<N;i++){b+=((Math.random()*2-1)-b)*.6;o[i0+i]+=a*Math.exp(-i/d)*(.6*b+.55*Math.sin(f*i+p));}}
+  let l=0,m=0;for(let i=0;i<N;i++){const w=Math.random()*2-1;l+=(w-l)*.35;o[i]+=(w-l)*.045*env(i/sr);o[i]*=Math.min(1,i/(sr*.004),(N-i)/(sr*.03));m=Math.max(m,Math.abs(o[i]));}
+  for(let i=0;i<N;i++)o[i]/=m;return o;}
 class Son{
   constructor(){this.ac=null;this.vol=.8;this.mus=.7;this.mode=null;this.temps=0;this.peur=0;this.efface=0;}
   // En arrière-plan, le moteur de son est fermé (sinon le vent et la pluie continuent sans le jeu). Au retour, il est rouvert ;
@@ -40,14 +46,16 @@ class Son{
   allume(){if(document.hidden)return;if(this.ac){if(this.ac.state==='running'){this.relance=0;return;}const t=performance.now();if(!this.relance)this.relance=t;
       if(t-this.relance<600){this.ac.resume().catch(()=>{});return;}this.endort();}                        // toujours muet malgré la relance : on repart d'un moteur neuf
     this.dort=0;this.relance=0;
-    try{const A=window.AudioContext||window.webkitAudioContext;const a=this.ac=new A();const cp=a.createDynamicsCompressor();cp.threshold.value=-16;cp.ratio.value=5;this.sortie=a.createGain();this.sortie.gain.value=this.vol;this.sortie.connect(cp);cp.connect(a.destination);
+    try{const A=window.AudioContext||window.webkitAudioContext;const a=this.ac=new A();const cp=a.createDynamicsCompressor();cp.threshold.value=-16;cp.ratio.value=5;this.sortie=a.createGain();this.sortie.gain.value=this.vol;this.voile=a.createBiquadFilter();this.voile.type='lowpass';this.voile.frequency.value=20000;this.voile.Q.value=.3;this.sourd=a.createGain();this.sortie.connect(this.voile);this.voile.connect(this.sourd);this.sourd.connect(cp);this.net=a.createGain();this.net.gain.value=this.vol;this.net.connect(cp);this.etouf=0;cp.connect(a.destination);
       const n=a.sampleRate*2.6|0,b=a.createBuffer(2,n,a.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2);}const cv=a.createConvolver();cv.buffer=b;this.rev=a.createGain();this.rev.gain.value=.5;this.rev.connect(cv);cv.connect(this.sortie);
       this.gm=a.createGain();this.gm.gain.value=this.mus;this.gm.connect(this.sortie);this.gmr=a.createGain();this.gmr.gain.value=.55;this.gm.connect(this.gmr);this.gmr.connect(this.rev);
       const m=a.sampleRate*2,w=a.createBuffer(1,m,a.sampleRate),d=w.getChannelData(0);for(let i=0;i<m;i++)d[i]=Math.random()*2-1;this.blanc=w;
       const s=a.createBufferSource();s.buffer=w;s.loop=true;this.vf=a.createBiquadFilter();this.vf.type='bandpass';this.vf.frequency.value=320;this.vf.Q.value=.7;this.vg=a.createGain();this.vg.gain.value=0;s.connect(this.vf);this.vf.connect(this.vg);this.vg.connect(this.sortie);s.start();
       this.ng=a.createGain();this.ng.gain.value=0;const nf=a.createBiquadFilter();nf.type='lowpass';nf.frequency.value=900;for(const [f,g] of [[100,.5],[200,.25],[50,.3]]){const o=a.createOscillator();o.type='sawtooth';o.frequency.value=f;const q=a.createGain();q.gain.value=g;o.connect(q);q.connect(nf);o.start();}nf.connect(this.ng);this.ng.connect(this.sortie);
       this.prochain=a.currentTime+.2;this.i=this.i||0;if(a.state!=='running')a.resume().catch(()=>{});if(this.ou)this.ambiance();}catch(e){this.ac=null;}}
-  regle(v,m){this.vol=v;this.mus=m;if(this.ac){this.sortie.gain.value=v;this.gm.gain.value=m;}}
+  // carte ouverte : la musique et la rue s'éloignent, comme derrière une porte ; le papier, lui, reste tout près (net)
+  etouffe(oui){if(!this.ac||!!this.etouf===!!oui)return;this.etouf=oui?1:0;const t=this.ac.currentTime;this.sourd.gain.setTargetAtTime(oui?.3:1,t,oui?.1:.22);this.voile.frequency.setTargetAtTime(oui?750:20000,t,oui?.1:.16);}
+  regle(v,m){this.vol=v;this.mus=m;if(this.ac){this.sortie.gain.value=this.net.gain.value=v;this.gm.gain.value=m;}}
   note(m,t,d,v,type,out){const a=this.ac,f=440*Math.pow(2,(m-69)/12),g=a.createGain();g.connect(out||this.gm);
     if(type==='vibra'){const o=a.createOscillator(),h=a.createOscillator(),k=a.createGain();o.frequency.value=f;h.frequency.value=f*4;k.gain.value=.16;o.connect(g);h.connect(k);k.connect(g);k.gain.setValueAtTime(.2,t);k.gain.exponentialRampToValueAtTime(.001,t+.3);for(const x of [o,h]){x.start(t);x.stop(t+d+.1);}}
     else if(type==='cloche'){const o=a.createOscillator(),h=a.createOscillator(),k=a.createGain();o.frequency.value=f;h.frequency.value=f*2.76;k.gain.setValueAtTime(f*1.4,t);k.gain.exponentialRampToValueAtTime(1,t+d);h.connect(k);k.connect(o.frequency);o.connect(g);for(const x of [o,h]){x.start(t);x.stop(t+d+.1);}}
@@ -92,7 +100,7 @@ class Son{
     if(l.on!==G.on){G.on=l.on;G.nerf=a.currentTime;const t=a.currentTime;if(l.on){this.bruit(t,.03,.55*f,4200,2,G.g);this.bruit(t,.012,.6*f,1900,3,G.g);this.note(98,t,.09,.05*f,'sine',G.g);}else this.bruit(t,.018,.3*f,2600,3,G.g);}
     const n=Math.max(0,1-(a.currentTime-G.nerf)/.8);G.met(G.b.gain,(l.on?.075+.11*n:.012)*f,l.on?.012:.02);}
   ev(e,d,M){
-    if(!this.ac)return;const t=this.ac.currentTime,s=this.sortie;
+    if(!this.ac)return;const t=this.ac.currentTime,s=this.etouf?this.net:this.sortie;
     if(e==='pas'){const c=d.c,v=d.court?.16:.08;this.bruit(t,.07,v,c?240:900+Math.random()*300,1.2);this.bruit(t,.03,v*.6,c?500:2600,1);if(!c)this.bruit(t,.16,v*.35,1500,.6,this.rev);}
     else if(e==='pasH'){this.efface=t+.28;const c=this.cour,g=this.place(M.k,M.R,d.d,d.a,(c?1.5:1.2)*(d.suit?1.3:1),c?6:4);this.bruit(t,.10,.6,190,1.1,g);this.bruit(t,.035,.5,c?820:1300,1.3,g);this.bruit(t+.045,.03,.22,c?1300:2100,1.5,g);}
     else if(e==='tempete'){const x=d||0;this.vg.gain.linearRampToValueAtTime(.09+.2*x,t+.9);this.vf.frequency.linearRampToValueAtTime(2600-2000*x,t+.9);this.bruit(t,1.7,.05+.13*x,260+Math.random()*160,.8,undefined,'bandpass',620);}else if(e==='silence'){for(const p of [this.vg.gain,this.ng.gain]){p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);p.linearRampToValueAtTime(0,t+1.5);}}
@@ -127,6 +135,7 @@ class Son{
     else if(e==='faux'){this.bruit(t,.14,.32,190,1.2,s);this.bruit(t+.02,.2,.12,1100,.8,s,'bandpass',320);}
     else if(e==='froisse'){this.bruit(t,.07,.1,2600+Math.random()*1600,1.1,s,'bandpass',1400);}
     else if(e==='jalon'){(d&&d.fin?[64,71,76]:[64,71]).forEach((n,i)=>this.note(n,t+i*.11,.35,.05,'sine',s));}
+    else if(e==='froisse'){const x=froisse(this.ac.sampleRate,d),b=this.ac.createBuffer(1,x.length,this.ac.sampleRate),n=this.ac.createBufferSource(),q=this.ac.createGain();b.getChannelData(0).set(x);n.buffer=b;n.playbackRate.value=.94+.12*Math.random();q.gain.value=d?.34:.2;n.connect(q);q.connect(this.net);n.start(t);}      // le plan qu'on déplie, puis qu'on range
     else if(e==='papier'){this.bruit(t,.22,.12,3400,.7,s,'bandpass',1500);}
   }
 }
