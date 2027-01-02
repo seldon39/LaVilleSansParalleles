@@ -40,24 +40,51 @@ Opening the map pauses the game, except for countdowns. You plot your route on i
 
 Controls can be changed in the settings. The game also works by touch, on a phone: with the map open, tap the streets one after the other to plot your route, drag to move the map, and rotate it with two fingers. A short tutorial shows all this at the third delivery, when the map really becomes useful. Headphones help: you can hear which side the footsteps are coming from.
 
-| | |
+| Flat: exit 4 | Hyperbolic: exit 5 |
 |---|---|
-| ![Exit 5](images/sortie5.png) | ![Exit 3](images/sortie3.png) |
+| ![Exit 4, flat](images/sortie4.png) | ![Exit 5, hyperbolic](images/sortie5.png) |
+| **Hyperbolic: exit 3** | **Spherical: exit 5, the Ball** |
+| ![Exit 3, hyperbolic](images/sortie3.png) | ![Exit 5, the Ball, spherical](images/ballon.png) |
 
 ### The geometry
-A single engine draws the three geometries of constant curvature: flat, hyperbolic and spherical.
+There is only one city, “the City”: it is the metro that changes its geometry. A single engine draws the three geometries of constant curvature: flat, hyperbolic and spherical.
 
-| Exit | Tiling | |
-|---|---|---|
-| Exit 4 | {4,4}, flat | 4 corners per block |
-| Exit 5 | {4,5}, hyperbolic | 5 corners per block, where the Post Office is |
-| Exit 3 | {8,3}, hyperbolic | 3 corners per block, 8 streets per crossing |
-| Exit 6 | {4,6}, hyperbolic | 6 corners per block |
-| Exit 7 | {3,7}, hyperbolic | 7 corners per block, 3 streets per crossing |
+The number of an exit is the number of sides of the blocks you find there. In the story, it is also the number of corridors to get through to reach it. Several exits can have the same number, because the number of streets at each crossing matters too: blocks with four sides make a flat city with 4 streets per crossing, a sphere with 3, and a hyperbolic city with 6. The exploration mode tells them apart with a nickname.
 
-There is only one city, “the City”: it is the metro that changes its geometry. The number of an exit is the number of sides of the blocks you find there. It is also the number of corridors to get through to reach it. When two exits have the same number, the exploration mode tells them apart with a nickname: exit 3, the Globe; exit 5, the Ball; exit 6, the Hive…
+Below, {p,q} means p streets per crossing and q corners per block. The geometry depends on (p − 2)(q − 2): equal to 4, the city is flat; greater than 4, hyperbolic; less than 4, spherical.
 
-Here, {p,q} means p streets per crossing and q corners per block. The “Explore the geometry” mode offers about twenty places, lessons with formulas, measuring instruments and exercises.
+**Flat.** The city goes on forever, and parallel streets stay parallel.
+
+| Exit | Tiling | Corners per block | Streets per crossing |
+|---|---|---|---|
+| Exit 4 | {4,4} | 4 | 4 |
+| Exit 3, the Plain | {6,3} | 3 | 6 |
+| Exit 6, the Hive | {3,6} | 6 | 3 |
+
+**Hyperbolic.** The city goes on forever, and there is far more room than in the plane: streets that start side by side drift apart.
+
+| Exit | Tiling | Corners per block | Streets per crossing |
+|---|---|---|---|
+| Exit 5, where most of the story takes place | {4,5} | 5 | 4 |
+| Exit 3 | {8,3} | 3 | 8 |
+| Exit 4, the Star | {6,4} | 4 | 6 |
+| Exit 6 | {4,6} | 6 | 4 |
+| Exit 7 | {3,7} | 7 | 3 |
+| Exit ∞ | {4,∞} | the block never ends | 4 |
+
+**Spherical.** The city is finite: a straight line comes back to where it started.
+
+| Exit | Tiling | Corners per block | Streets per crossing | Crossings in all |
+|---|---|---|---|---|
+| Exit 3, the Rock | {3,3} | 3 | 3 | 4 |
+| Exit 4, the Planet | {3,4} | 4 | 3 | 8 |
+| Exit 3, the Globe | {5,3} | 3 | 5 | 12 |
+| Exit 5, the Ball | {3,5} | 5 | 3 | 20 |
+| The other side of the City | {4,3} | 3 | 4 | 6 |
+
+These are the five Platonic solids, blown up into spheres.
+
+The metro, the corridors, the apartment and the gardens have tilings of their own. The “Explore the geometry” mode gives access to all these places, with lessons and formulas, measuring instruments and exercises.
 
 ![Exploration mode](images/exploration.png)
 
