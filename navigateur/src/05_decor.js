@@ -516,7 +516,7 @@ class Decor{
           B.mat(T.blanc,K_UNI,ap?[126,96,52]:[84,92,94]);B.quad([q(a,r,.075),q(a,r*1.16,.05),q(b,r*1.16,.05),q(b,r,.075)],N_,z);B.quad([q(a,r*1.16,.05),q(a,r*1.16,0),q(b,r*1.16,0),q(b,r*1.16,.05)],plat(col3(tourne((a+b)/2),1).map(t=>-t)),z);}
         return;}
       const r=.62*U,a=0,b=2*Math.PI/M.p;const P=[[0,0,1],polaire(k,a,r),polaire(k,(a+b)/2,r*1.42),polaire(k,b,r)];B.mat(T.blanc,K_LAMPE,[255,250,220]);B.quad(P.map(p=>leve(k,p,(HM-.03)*U)),P.map(p=>up(p).map(t=>-t)),[[0,0],[1,0],[1,1],[0,1]]);});
-    if(!ha)this.atrium(T,S);
+    if(!ha&&this.M.V0)this.atrium(T,S);                                                       // un bloc à une infinité de coins n'a pas de centre : pas d'atrium
     // ce qui ferme un passage, posé au milieu du bord 0
     if(ap)for(const n of ['close','verte'])for(let i=0;i<3;i++)this.lot(n+(i||''),B=>{const pa=x['salon'+(i||'')],po=x['s'+n+(i||'')];const R=avance(k,M.a),s=M.s*1.02/U,o=.92,pt=(X,h)=>leve(k,col3(mul3(R,droite(k,X*U)),2),h*U),nn=plat(col3(R,1)),q=(a,b,t,U0,U1)=>{B.mat(t,K_FACADE);B.quad([pt(a,0),pt(b,0),pt(b,HM),pt(a,HM)],nn,[[U0,1],[U1,1],[U1,0],[U0,0]]);};q(-s,-o,pa,-s/1.08,-o/1.08);q(o,s,pa,o/1.08,s/1.08);q(-o,o,po,0,1);});
     for(const n of ap?[]:['close','tache','verte',...(me?['jaune2','nue']:[])])if(!me)this.lot(n,B=>{const R=avance(k,M.a),x=M.s*1.02/U,o=Math.min(x,this.lm/2),pt=(X,h)=>leve(k,col3(mul3(R,droite(k,X*U)),2),h*U),nn=plat(col3(R,1)),q=(a,b,t,U0,U1)=>{B.mat(t);B.quad([pt(a,HL),pt(b,HL),pt(b,HM+.05),pt(a,HM+.05)],nn,[[U0,54/80],[U1,54/80],[U1,0],[U0,0]]);B.mat(T.lambris,K_PORTE);B.quad([pt(a,0),pt(b,0),pt(b,HL),pt(a,HL)],nn,[[U0,1],[U1,1],[U1,54/80],[U0,54/80]]);},u=(x-o)/this.lm;
