@@ -82,7 +82,7 @@ Below, {p,q} means p streets per crossing and q corners per block. The geometry 
 
 These are the five Platonic solids, blown up into spheres.
 
-The metro, the corridors, the apartment and the gardens have tilings of their own. The “Explore the geometry” mode gives access to all these places, with lessons and formulas, measuring instruments and exercises.
+The metro, the corridors, the apartment and the gardens have tilings of their own. The “Explore the geometry” mode gives access to all these places, with lessons and formulas, measuring instruments and exercises, and a note on what each tiling is used for outside the game: quantum codes, weather models, viruses, graphene…
 
 ![Exploration mode](images/exploration.png)
 
