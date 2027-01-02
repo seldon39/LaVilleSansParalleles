@@ -364,7 +364,7 @@ class Jeu{
     if(g==='rentre'){this.buts.push(this.M.gare?{...this.gare}:this.poste());this.dis(o.mot||(this.sousLune()&&!o.gare?this.motLune():o.gare?'nuitR':this.M.gare?'rentreM':'rentre'),o.gare||o.mot?7:4.5);
       if(o.arrive)this.dmax=8;if(o.loin){const c=[...this.chem.values()].filter(x=>x.n===o.loin).map(x=>x.c)[0],m=this.ici;this.anc=c.a;this.H=mul3(inv3(this.M.k,c.rel),this.H);this.rayon();const d=direction(this.M.k,this.M.P.rot[0],col3(this.vus_.carte.get(m.cle).rel,2));this.P=mul3(mul3(this.M.P.rot[0],tourne(d)),avance(this.M.k,-3*this.M.U));   // l'épilogue commence à deux rues de la Poste, un collègue devant la porte
         const h=this.vus_.carte.get(m.cle);this.guide=this.etre(h,'facteur',mul3(mul3(this.M.P.rot[this.M.P.calage(this.home.a,h.a)],this.devant(0,0,1.7)),mul3(droite(this.M.k,1.5*this.M.U),tourne(-Math.PI/2))));this.guide.attend=1;this.situe(this.guide);}if(o.arrive)this.arriveVol();}
-    if(g==='longe'){this.longe={b:this.M.P.cleBloc(this.home.a,0),n:0,pages:0,coins:o.coins};this.dis('longeA',7);this.placePage();}
+    if(g==='longe'){this.longe={b:this.M.P.cleBloc(this.home.a,0),n:0,pages:0,coins:o.coins};this.dis('longeA',10);this.placePage();}
     if(g==='tends'){this.dis('vient',6);this.deFace();}
     if(g==='plie'&&!o.vide)this.dis('planM',10);
     
