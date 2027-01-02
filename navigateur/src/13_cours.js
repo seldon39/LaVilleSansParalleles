@@ -230,8 +230,7 @@ parc:FI('sphere',S_`<p>Le jardin de la livraison, sur une très petite planète.
 globe:FI('sphere',S_`<p>Les rues sont les arêtes d'un <b>icosaèdre</b> gonflé : douze carrefours à cinq rues, trente rues, vingt pâtés triangulaires d'angles $\frac{2\pi}5$. L'aire d'un pâté est $R^2\left(\frac{6\pi}5-\pi\right)=\frac\pi5R^2$, un vingtième de la sphère.</p><p>C'est le dual de la <b>sortie 5, le Ballon</b>. Son groupe de rotations a soixante éléments et est isomorphe au groupe alterné $A_5$.</p>`,S_`<p>The streets are the edges of an inflated <b>icosahedron</b>: twelve crossings of five streets, thirty streets, twenty triangular blocks with angles $\frac{2\pi}5$. The area of a block is $R^2\left(\frac{6\pi}5-\pi\right)=\frac\pi5R^2$, one twentieth of the sphere.</p><p>It is the dual of <b>exit 5, the Ball</b>. Its rotation group has sixty elements and is isomorphic to the alternating group $A_5$.</p>`),
 ballon:FI('sphere',S_`<p>Les rues sont les arêtes d'un <b>dodécaèdre</b> gonflé : vingt carrefours, trente rues, douze pâtés à cinq coins, comme un ballon.</p><p>Cinq coins aussi à la sortie 5, mais les angles changent tout : $\frac{2\pi}3$ ici, $\frac\pi2$ là-bas. Un pâté a pour aire $R^2\left(5\cdot\frac{2\pi}3-3\pi\right)=\frac\pi3R^2$, un douzième de la sphère.</p>`,S_`<p>The streets are the edges of an inflated <b>dodecahedron</b>: twenty crossings, thirty streets, twelve blocks with five corners, like a ball.</p><p>Five corners at exit 5 too, but the angles change everything: $\frac{2\pi}3$ here, $\frac\pi2$ there. A block has area $R^2\left(5\cdot\frac{2\pi}3-3\pi\right)=\frac\pi3R^2$, one twelfth of the sphere.</p>`),
 };
-// À quoi sert le pavage de chaque lieu, hors du jeu. Sources : Pastawski, Yoshida, Harlow, Preskill 2015 (ville) ; Breuckmann et al. 2017 (jardin) ; Kollár, Fitzpatrick, Houck 2019 (sept) ;
-// Yu, De Sa 2019 (etoile) ; projet EPINET (six) ; Higgott, Breuckmann 2023 (metro) ; Hales 1999 (ruche) ; GFDL, FV3 (planete) ; Nature Communications 2019, doi 10.1038/s41467-019-12367-3 (globe) ; USGS (ballon) ; Szalay et al. 2007 (envers).
+// À quoi sert le pavage de chaque lieu, hors du jeu ; les sources sont dans LIENS, affichées sous la note.
 const USAGES={
 plaine:["Les pixels d'un écran, les cases d'un tableur, la plupart des villes neuves. Et l'un des premiers codes correcteurs quantiques : le <b>code torique</b>, avec un bit quantique par rue.","The pixels of a screen, the cells of a spreadsheet, most newly built cities. And one of the first quantum error-correcting codes: the <b>toric code</b>, with one quantum bit per street."],
 ruche:["Le <b>graphène</b> : un atome de carbone par carrefour. Les abeilles aussi : à aires égales, aucun découpage du plan n'a besoin de moins de murs. On l'a deviné dans l'Antiquité, et démontré en 1999.","<b>Graphene</b>: one carbon atom per crossing. Bees too: for equal areas, no partition of the plane needs less wall. It was guessed in antiquity, and proved in 1999."],
@@ -255,6 +254,26 @@ ballon:["L'<b>hydrate de méthane</b>, une glace qui brûle, au fond des océans
 metroS:["Le même pavage que la <b>sortie 5, le Ballon</b>, donc les mêmes usages.","The same tiling as <b>exit 5, the Ball</b>, hence the same uses."],
 envers:["Les <b>catalogues du ciel</b>. Pour retrouver une étoile parmi des centaines de millions, on découpe la voûte céleste en ces huit triangles, puis chacun en quatre, et ainsi de suite.","<b>Catalogues of the sky</b>. To find one star among hundreds of millions, the celestial sphere is cut into these eight triangles, then each into four, and so on."],
 };
+// auteurs et année, adresse ; une chaîne renvoie aux liens d'un lieu qui a le même pavage, ou le pavage dual
+const LIENS={
+plaine:[['A. Kitaev, 1997','https://arxiv.org/abs/quant-ph/9707021']],
+ruche:[['A. Castro Neto et al., 2009','https://arxiv.org/abs/0709.1163'],['T. Hales, 1999','https://arxiv.org/abs/math/9906042']],
+trois:[['H.-C. Chang, L.-C. Wang, 2010','https://arxiv.org/abs/1009.4322']],
+ville:[['F. Pastawski et al., 2015','https://arxiv.org/abs/1503.06237']],couloirs:'ville',
+jardin:[['N. Breuckmann et al., 2017','https://arxiv.org/abs/1703.00590']],
+six:[['EPINET','https://epinet.anu.edu.au/page/epinet2_mathematics']],appart:'six',
+etoile:[['T. Yu, C. De Sa, 2019','https://proceedings.neurips.cc/paper_files/paper/2019/file/82c2559140b95ccda9c6ca4a8b981f1e-Paper.pdf']],
+sept:[['A. Kollár, M. Fitzpatrick, A. Houck, 2019','https://arxiv.org/abs/1802.09549']],
+metro:[['O. Higgott, N. Breuckmann, 2023','https://arxiv.org/abs/2308.03750']],ailleurs:'metro',
+infini:[['M. Ostilli, 2012','https://arxiv.org/abs/1109.6725']],
+arbre:[['M. Nickel, D. Kiela, 2017','https://arxiv.org/abs/1705.08039']],
+caillou:[['OpenStax, Organic Chemistry','https://openstax.org/books/organic-chemistry/pages/1-6-sp3-hybrid-orbitals-and-the-structure-of-methane']],
+planete:[['W. Putman, S.-J. Lin, 2007','https://www.weather.gov/media/sti/nggps/Putman_Lin_Finite_Volume_Cubed_Sphere_Grid_JCompPhys_2007.pdf'],['NOAA GFDL','https://www.gfdl.noaa.gov/fv3/fv3-grids/']],
+globe:[['R. Twarock, A. Luque, 2019','https://pmc.ncbi.nlm.nih.gov/articles/PMC6765026']],parc:'globe',
+ballon:[['USGS','https://www.usgs.gov/media/images/hydrate-molecule'],['Physics Today','https://physicstoday.aip.org/features/clathrate-hydrates-under-pressure']],metroS:'ballon',
+envers:[['A. Szalay et al., 2007','https://arxiv.org/abs/cs/0701164']],
+};
+const liens=n=>typeof LIENS[n]==='string'?LIENS[LIENS[n]]:LIENS[n];
 const LIVRES=[['J. W. Cannon, W. J. Floyd, R. Kenyon, W. R. Parry','Hyperbolic Geometry'],['J. W. Anderson','Hyperbolic Geometry'],['J. G. Ratcliffe','Foundations of Hyperbolic Manifolds'],['H. S. M. Coxeter','Regular Polytopes']];
 // texte avec $...$ et $$...$$ -> HTML
 function maths(s){const k=(t,d)=>katex.renderToString(t,{displayMode:d,throwOnError:false,output:'html'});return s.replace(/\$\$([\s\S]+?)\$\$/g,(_,t)=>`<div class="fo">${k(t,true)}</div>`).replace(/\$([^$]+?)\$/g,(_,t)=>k(t,false));}
