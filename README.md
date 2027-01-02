@@ -47,9 +47,7 @@ Controls can be changed in the settings. The game also works by touch, on a phon
 | ![Exit 3, hyperbolic](images/sortie3.png) | ![Exit 5, the Ball, spherical](images/ballon.png) |
 
 ### The geometry
-There is only one city, “the City”: it is the metro that changes its geometry. A single engine draws the three geometries of constant curvature: flat, hyperbolic and spherical.
-
-The number of an exit is the number of sides of the blocks you find there. In the story, it is also the number of corridors to get through to reach it. Several exits can have the same number, because the number of streets at each crossing matters too: blocks with four sides make a flat city with 4 streets per crossing, a sphere with 3, and a hyperbolic city with 6. The exploration mode tells them apart with a nickname.
+A single engine draws the three geometries of constant curvature: flat, hyperbolic and spherical.
 
 Below, {p,q} means p streets per crossing and q corners per block. The geometry depends on (p − 2)(q − 2): equal to 4, the city is flat; greater than 4, hyperbolic; less than 4, spherical.
 
