@@ -261,7 +261,7 @@ ruche:[['A. Castro Neto et al., 2009','https://arxiv.org/abs/0709.1163'],['T. Ha
 trois:[['H.-C. Chang, L.-C. Wang, 2010','https://arxiv.org/abs/1009.4322']],
 ville:[['F. Pastawski et al., 2015','https://arxiv.org/abs/1503.06237']],couloirs:'ville',
 jardin:[['N. Breuckmann et al., 2017','https://arxiv.org/abs/1703.00590']],
-six:[['EPINET','https://epinet.anu.edu.au/page/epinet2_mathematics']],appart:'six',
+six:[['EPINET','https://epinet.anu.edu.au/page/epinet2_mathematics_covering_maps']],appart:'six',
 etoile:[['T. Yu, C. De Sa, 2019','https://proceedings.neurips.cc/paper_files/paper/2019/file/82c2559140b95ccda9c6ca4a8b981f1e-Paper.pdf']],
 sept:[['A. Kollár, M. Fitzpatrick, A. Houck, 2019','https://arxiv.org/abs/1802.09549']],
 metro:[['O. Higgott, N. Breuckmann, 2023','https://arxiv.org/abs/2308.03750']],ailleurs:'metro',
@@ -270,8 +270,8 @@ arbre:[['M. Nickel, D. Kiela, 2017','https://arxiv.org/abs/1705.08039']],
 caillou:[['OpenStax, Organic Chemistry','https://openstax.org/books/organic-chemistry/pages/1-6-sp3-hybrid-orbitals-and-the-structure-of-methane']],
 planete:[['W. Putman, S.-J. Lin, 2007','https://www.weather.gov/media/sti/nggps/Putman_Lin_Finite_Volume_Cubed_Sphere_Grid_JCompPhys_2007.pdf'],['NOAA GFDL','https://www.gfdl.noaa.gov/fv3/fv3-grids/']],
 globe:[['R. Twarock, A. Luque, 2019','https://pmc.ncbi.nlm.nih.gov/articles/PMC6765026']],parc:'globe',
-ballon:[['USGS','https://www.usgs.gov/media/images/hydrate-molecule'],['Physics Today','https://physicstoday.aip.org/features/clathrate-hydrates-under-pressure']],metroS:'ballon',
-envers:[['A. Szalay et al., 2007','https://arxiv.org/abs/cs/0701164']],
+ballon:[['USGS','https://www.usgs.gov/media/images/hydrate-molecule'],['W. Mao et al., 2007','https://physicstoday.aip.org/features/clathrate-hydrates-under-pressure']],metroS:'ballon',
+envers:[['A. Szalay et al., 2005','https://arxiv.org/abs/cs/0701164']],
 };
 const liens=n=>typeof LIENS[n]==='string'?LIENS[LIENS[n]]:LIENS[n];
 const LIVRES=[['J. W. Cannon, W. J. Floyd, R. Kenyon, W. R. Parry','Hyperbolic Geometry'],['J. W. Anderson','Hyperbolic Geometry'],['J. G. Ratcliffe','Foundations of Hyperbolic Manifolds'],['H. S. M. Coxeter','Regular Polytopes']];
